@@ -8,13 +8,13 @@
 <meta name="theme-color" content="#0c0e12">
 <title>ドライブ＆ビュー 3D</title>
 <meta name="claude:search" content="ブラウザで遊ぶ3Dのオープンワールド・ドライブゲーム。人で街を歩き、車に乗って自由に走り、サーキット場ではCPU5台と3周のレースができる。スマホ横画面向けの操作、ミニマップと目的地案内、時間帯と天気、ブラウザへの自動セーブ。">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=M+PLUS+1p:wght@500;700;800&family=Outfit:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=M+PLUS+1p:wght@500;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* ===== design tokens: one quiet look for every panel, label and button ===== */
 :root{color-scheme:dark;
   --pan:rgba(12,14,18,.56);--pan2:rgba(16,18,23,.9);--line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.32);
   --fill:rgba(255,255,255,.08);--fill2:rgba(255,255,255,.16);--ink:#fff;--mute:rgba(255,255,255,.72);--acc:#cfdae6;--pri:#eef1f4;--priInk:#15181d;
-  --r:14px;--fs:14px;--ui:"Outfit","Zen Kaku Gothic New","M PLUS 1p",system-ui,sans-serif;--num:"Outfit","Zen Kaku Gothic New",sans-serif;
+  --r:14px;--fs:14px;--ui:"Inter","Noto Sans JP",sans-serif;--num:"Inter","Noto Sans JP",sans-serif;
   --st:max(10px,env(safe-area-inset-top));--sb:max(10px,env(safe-area-inset-bottom));--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right))}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;background:#0c0e12;color:var(--ink);font:500 var(--fs)/1.5 var(--ui);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
@@ -329,7 +329,7 @@ body:not(.touch) .vehH{bottom:calc(var(--sb) + 20px)}body.drive.touch.veh .vehH{
 .sgrid .opt>.seg{flex:0 1 auto;max-width:100%;min-width:0;margin-left:auto}.sgrid .opt>.seg button{min-width:46px;padding:0 9px}
 
 /* ===== app icons, lobby, compact prompts ===== */
-.phIcon i svg{position:relative;width:36px;height:36px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25))}.phIcon i::before{opacity:.55}.phIcon .phN{font:600 11.5px "Outfit",var(--ui);letter-spacing:.1px}
+.phIcon i svg{position:relative;width:36px;height:36px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25))}.phIcon i::before{opacity:.55}.phIcon .phN{font:600 11.5px var(--ui);letter-spacing:.1px}
 .phIcon i{border-radius:16px;box-shadow:0 4px 10px rgba(0,0,0,.28),inset 0 0 0 .5px rgba(255,255,255,.25)}
 .prTop .prAv{width:46px;height:46px;border-radius:50%;background:linear-gradient(160deg,#9aa3b2,#5d6573);display:block;flex:none}
 #lobby{margin:4px 0 12px}#lobby .lbH{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 2px 8px;font:700 15px var(--ui);letter-spacing:.3px}#lobby .lbH em{font:500 12px var(--ui);color:var(--mute);font-style:normal}
@@ -341,6 +341,44 @@ body:not(.touch) .vehH{bottom:calc(var(--sb) + 20px)}body.drive.touch.veh .vehH{
 .entB{min-height:32px;padding:5px 11px;font-size:12.5px;border-width:1px;border-radius:16px;max-width:min(200px,42vw)}
 body:not(.touch) .act::after{content:'E';display:inline-grid;place-items:center;margin-left:8px;width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.9);color:#111;font:700 11px var(--ui)}
 body.mlook{cursor:none}
+
+/* ===== minimal HUD: time, money, minimap ===== */
+.hud .tr #viewB,.hud .tr #phoneB,body:not(.touch) .hud .tr #menuB{display:none!important}body.tutPh .hud .tr #phoneB{display:flex!important}
+body.touch .hud .tr #menuB{font-size:0;padding:0;width:38px;min-width:0}body.touch .hud .tr #menuB::before{content:'☰';font-size:18px}
+.hudPill,.hud .tr #invB{height:34px;min-height:0;padding:0 12px;border-radius:17px;background:rgba(10,12,16,.42);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;gap:6px;box-shadow:none}
+.hudPill b{font:600 14px var(--num);letter-spacing:.3px;font-variant-numeric:tabular-nums}.hud .tr #invB small{display:none}.hud .tr #invB span{font:600 14px var(--num);font-variant-numeric:tabular-nums}
+body.touch .hud .tr #menuB{height:34px;border-radius:17px;background:rgba(10,12,16,.42);border:1px solid rgba(255,255,255,.16)}
+.hud .tr{gap:6px;align-items:center}
+.wpnH,body.fight:not(.touch) .wpnH{display:none!important}
+#ldPill{font:500 10px var(--ui)!important;padding:2px 8px!important;max-width:150px!important;background:rgba(10,12,16,.4)!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 6px)!important;left:50%!important;transform:translateX(-50%);opacity:.8}
+body:not(.touch) .emB{display:none!important}
+/* the old buttons stay for their logic; the pill below is what you see and press */
+.act,.entB{display:none!important}
+#prox{position:fixed;left:50%;bottom:calc(var(--sb) + 26px);transform:translate(-50%,8px);z-index:6;display:flex;align-items:center;gap:9px;height:38px;padding:0 16px 0 6px;border-radius:19px;border:0;background:rgba(8,10,14,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:500 14px var(--ui);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;white-space:nowrap;max-width:80vw}
+#prox.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#prox i{display:grid;place-items:center;min-width:26px;height:26px;border-radius:13px;background:#fff;color:#111;font:700 12px var(--ui);font-style:normal}#prox span{overflow:hidden;text-overflow:ellipsis}
+body.touch #prox{bottom:calc(var(--sb) + 18px)}body.drive.touch #prox{bottom:calc(var(--sb) + 150px)}@media (orientation:portrait){body.touch #prox{bottom:calc(var(--sb) + 172px)}}body.menu #prox,body.gar #prox{display:none}
+#infoT,#hint,#parkT,#achT{visibility:hidden!important}
+#notes{position:fixed;right:calc(var(--sr) + 8px);top:calc(var(--st) + 46px);z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:none;max-width:min(300px,70vw)}
+#notes .note{padding:6px 11px;border-radius:12px;background:rgba(8,10,14,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font:500 12px/1.4 var(--ui);opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s}#notes .note.on{opacity:1;transform:none}
+h1,h2,h3,b,strong,.logo{font-weight:700}body{font-weight:400}
+
+/* ===== waiting room ===== */
+#lobbyX{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;padding:calc(var(--st) + 6px) calc(var(--sr) + 12px) calc(var(--sb) + 12px) calc(var(--sl) + 12px);background:linear-gradient(90deg,rgba(14,17,22,.97) 0%,rgba(14,17,22,.9) 52%,rgba(14,17,22,.15) 74%,rgba(14,17,22,0) 100%);color:#fff;font-family:var(--ui)}
+#lobbyX[hidden]{display:none}body.lobbyOn .hud,body.lobbyOn .joy,body.lobbyOn .ctl,body.lobbyOn .jumpB,body.lobbyOn .crB,body.lobbyOn .emB,body.lobbyOn .atkB,body.lobbyOn .wpnB,body.lobbyOn #prox,body.lobbyOn #notes{display:none!important}
+.lbTop{display:flex;align-items:center;gap:12px;min-height:44px}.lbBrand{font:700 18px var(--ui);letter-spacing:.3px}.lbBrand span{font:700 12px var(--ui);margin-left:4px;opacity:.7}
+.lbMe{margin-left:auto;text-align:right;line-height:1.25}.lbMe b{display:block;font:700 14px var(--ui)}.lbMe small{display:block;font:400 11.5px var(--ui);color:rgba(255,255,255,.62)}#lbId{cursor:pointer;font-size:10.5px!important;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lbSet{width:40px;height:40px;border-radius:20px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}#lbSet svg{width:22px;height:22px}
+.lbBody{flex:1;display:flex;gap:16px;min-height:0;align-items:stretch}
+.lbCards{flex:0 0 64%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:center}
+.lbC{display:flex;flex-direction:column;gap:8px;padding:16px 14px 14px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);min-width:0}
+.lbC.lbNow{border-color:rgba(255,255,255,.55)}body.lobbyOn #title,body.lobbyOn .sheet{visibility:hidden!important}.lbI{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}.lbI svg{width:24px;height:24px}
+.lbC h3{margin:2px 0 0;font:700 16px var(--ui)}.lbC p{margin:0;font:400 12.5px/1.55 var(--ui);color:rgba(255,255,255,.72);flex:1}
+.lbPlay{height:42px;border-radius:21px;border:0;background:#fff;color:#111;font:700 15px var(--ui);cursor:pointer}.lbSub{height:30px;border-radius:15px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:500 12px var(--ui);cursor:pointer}
+.lbPrev{flex:1;position:relative;min-width:0}#lbLook{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);height:34px;padding:0 16px;border-radius:17px;border:1px solid rgba(255,255,255,.3);background:rgba(10,12,16,.55);color:#fff;font:500 12.5px var(--ui);white-space:nowrap;cursor:pointer}
+body.port #lobbyX,#lobbyX.port{background:linear-gradient(180deg,rgba(14,17,22,0) 0%,rgba(14,17,22,.2) 30%,rgba(14,17,22,.96) 52%)}
+@media (orientation:portrait){#lobbyX{background:linear-gradient(180deg,rgba(14,17,22,.6) 0%,rgba(14,17,22,0) 12%,rgba(14,17,22,.15) 40%,rgba(14,17,22,.97) 55%)}.lbBody{flex-direction:column-reverse;gap:10px}.lbCards{flex:0 0 auto;gap:8px}.lbPrev{flex:1;min-height:200px}
+  .lbC{padding:10px 8px;gap:6px;border-radius:14px}.lbI{width:30px;height:30px;border-radius:9px}.lbI svg{width:18px;height:18px}.lbC h3{font-size:13px}.lbC p{font-size:10.5px;line-height:1.45}.lbPlay{height:36px;font-size:13.5px}.lbSub{height:28px;font-size:10.5px}}
+@media (max-height:430px) and (orientation:landscape){.lbC{padding:10px 10px;gap:5px}.lbC p{font-size:11px;line-height:1.45}.lbI{width:30px;height:30px}.lbPlay{height:36px}.lbC h3{font-size:14px}}
 </style>
 </head>
 <body>
@@ -433,15 +471,15 @@ body.mlook{cursor:none}
     <div class="mhead"><div class="logo">ドライブ＆ビュー<span>3D</span></div><div class="cur"><i id="curDot"></i><span id="curCar"></span></div></div>
     <div class="mgrid" id="mMain">
       <button class="pri" data-m="drive" id="driveB">はじめる<small>駅前から歩いてスタート</small></button>
+      <button data-m="lobby">サーバーを変える<small>待機画面に戻る</small></button>
       <button data-m="garageSel">車を選ぶ<small>ガレージで受け取る</small></button>
       <button data-m="toGarage">ガレージに戻る<small>今の車と一緒に一瞬で</small></button>
       <button data-m="retire" id="retireB" hidden>リタイア<small>レースをやめて戻る</small></button>
-      <button data-m="inv">持ち物<small>所持金と持ち物を見る（キー：I）</small></button>
+      <button data-m="inv">インベントリ<small>持ち物・服・車（キー：I）</small></button>
       <button data-m="set">設定<small>音・時間・天気・マップ・カメラ</small></button>
-      <button data-m="help">操作方法</button>
+      <button data-m="help">操作方法<small>キーボード・マウス・スマホ</small></button>
       <button data-m="logout">ログアウト<small id="whoS">アカウントを切り替える</small></button>
       <button data-m="restart">最初からやり直す<small>セーブを消して駅前から</small></button>
-      <button data-m="old">前の版で遊ぶ<small>作り直す前のゲーム</small></button>
     </div>
     <div id="mSet" hidden style="display:grid;gap:8px">
       <div class="sgrid">
@@ -451,7 +489,7 @@ body.mlook{cursor:none}
         <div class="opt"><span>天気</span><div class="seg" id="segW"><button data-v="clear">晴れ</button><button data-v="cloudy">曇り</button><button data-v="rain">雨</button><button data-v="snow">雪</button></div></div>
         <div class="opt"><span>天気の変化</span><div class="seg" id="segWA"><button data-v="0">固定</button><button data-v="1">自動で変わる</button></div></div>
         <div class="opt"><span>雨・雪の強さ</span><div class="seg" id="segWI"><button data-v="0">弱</button><button data-v="1">中</button><button data-v="2">強</button></div></div>
-        <div class="opt"><span>カメラ感度</span><div class="seg" id="segC"><button data-v="0.6">低</button><button data-v="1">中</button><button data-v="1.6">高</button></div></div>
+        <div class="opt"><span>カメラ感度</span><div class="seg" id="segC"><button data-v="0.4">1</button><button data-v="0.7">2</button><button data-v="1">3</button><button data-v="1.4">4</button><button data-v="2">5</button></div></div>
         <div class="opt"><span>ミニマップの位置</span><div class="seg" id="segMP"><button data-v="TL">左上</button><button data-v="TR">右上</button><button data-v="BL">左下</button><button data-v="BR">右下</button></div></div>
         <div class="opt"><span>人の多さ</span><div class="seg" id="segPQ"><button data-v="0">少なめ</button><button data-v="1">普通</button><button data-v="2">多め</button></div></div>
         <div class="opt"><span>車の多さ</span><div class="seg" id="segCQ"><button data-v="0">少なめ</button><button data-v="1">普通</button><button data-v="2">多め</button></div></div>
@@ -472,8 +510,8 @@ body.mlook{cursor:none}
       <div class="help">
         <section><b>人（スマホ）</b><p><span>移動</span>スティック側の半分に指を置いて倒す（初期は左下）。大きく倒すと走る</p><p><span>カメラ</span>反対側の半分をドラッグ</p><p><span>ジャンプ</span>「ジャンプ」ボタン</p><p><span>お店</span>店の前で「〜に入る」</p></section>
         <section><b>運転（スマホ）</b><p><span>ハンドル</span>左下の ◀ ▶</p><p><span>アクセル・ブレーキ</span>右下。止まってブレーキを押し続けるとバック</p><p><span>クラクション</span>ハンドルの上の「ホーン」</p></section>
-        <section><b>PC</b><p><span>移動・運転</span>矢印キー / WASD</p><p><span>走る</span>Shift</p><p><span>ジャンプ（人）・サイド（車）</span>Space</p><p><span>クラクション</span>H</p><p><span>持ち物</span>I</p><p><span>スマホ</span>P</p><p><span>アクション</span>E</p><p><span>カメラ</span>ドラッグ ・ ホイール</p><p><span>視点 ・ メニュー</span>C ・ Esc</p></section>
-        <section><b>共通</b><p><span>乗る・降りる・話す</span>右下のボタン</p><p><span>マップ</span>右上を押すと大きく表示。行きたい場所を押すと案内</p></section>
+        <section><b>パソコン（キーボードとマウス）</b><p><span>移動</span>W A S D（カメラの向きが前）</p><p><span>走る</span>Shift を押しながら移動</p><p><span>ジャンプ</span>Space</p><p><span>話す・乗る・入る</span>E</p><p><span>ポーズ（メニュー）</span>Esc</p><p><span>マップ</span>M</p><p><span>カメラを回す</span>マウスでドラッグ</p><p><span>近づく・離れる</span>マウスホイール</p><p><span>カメラ感度</span>設定 →「カメラ感度」</p><p><span>そのほか</span>I インベントリ ・ P スマホ ・ X しゃがむ ・ G エモート ・ Z パンチ ・ C 視点</p></section>
+        <section><b>共通</b><p><span>乗る・降りる・話す</span>画面下の真ん中に出る表示（パソコンは E）</p><p><span>マップ</span>右上を押すと大きく表示。行きたい場所を押すと案内</p></section>
       </div>
       <button class="back" data-m="back">戻る</button>
     </div>
@@ -491,9 +529,13 @@ body.mlook{cursor:none}
   const why=c=>{c=String(c||'');return /operation-not-allowed|admin-restricted/.test(c)?'Firebase の「Authentication」で「匿名」ログインが有効になっていません':/not-found|failed-precondition/.test(c)?'Firebase の「Firestore」データベースがまだ作られていません':/permission-denied/.test(c)?'Firebase の Firestore の「ルール」がまだ入っていないか、違っています':/load|network|unavailable/.test(c)?'インターネットにつながらないか、Firebase を読み込めません':'Firebase につながりません（'+c+'）'};
   let shown=false;const say=c=>{window.CR3D_NETERR=c;if(shown)return;shown=true;const go=()=>{if(!document.body){setTimeout(go,500);return}const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#7a1f1f;color:#fff;font:600 13px/1.5 sans-serif;padding:10px 14px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.4)';d.textContent='⚠ オンラインにつながりません：'+why(c)+'（1人で遊ぶ部分はそのまま遊べます）';d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),15000)};go()};
   const js=u=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>ng({code:'load'});document.head.appendChild(s)});
-  const init=()=>P||(P=(async()=>{for(const m of['app','auth','firestore'])await js('https://www.gstatic.com/firebasejs/'+V+'/firebase-'+m+'-compat.js');
-    const fb=window.firebase;if(!fb.apps.length)fb.initializeApp(C);const au=fb.auth();
-    const uid=await new Promise((ok,ng)=>{const un=au.onAuthStateChanged(u=>{if(u){un();ok(u.uid)}else au.signInAnonymously().catch(ng)})});const fs=fb.firestore();fs.doc('cfg/admin').get().catch(e=>say(e&&e.code));return{fs,uid}})().catch(e=>{P=null;say(e&&e.code);throw e}));
+  let LD=null;const load=()=>LD||(LD=(async()=>{for(const m of['app','auth','firestore'])await js('https://www.gstatic.com/firebasejs/'+V+'/firebase-'+m+'-compat.js');
+    const fb=window.firebase;if(!fb.apps.length)fb.initializeApp(C);return fb})().catch(e=>{LD=null;throw e}));
+  // the first auth state (a saved login, or nobody yet)
+  let A0=null;const ready=()=>A0||(A0=load().then(fb=>new Promise(ok=>{const au=fb.auth();let un=null;un=au.onAuthStateChanged(u=>{if(un)un();ok(u)})})));
+  // the game's database: uses the logged-in account; a guest gets an anonymous sign-in
+  const init=()=>P||(P=(async()=>{const fb=await load();const au=fb.auth();await ready();if(!au.currentUser)await au.signInAnonymously();
+    const fs=fb.firestore();fs.doc('names/_probe').get().catch(e=>say(e&&e.code));return{fs,au,get uid(){return au.currentUser&&au.currentUser.uid}}})().catch(e=>{P=null;say(e&&e.code);throw e}));
   const dec=d=>{const x=d.data();if(!x)return x;if(typeof x.j==='string'){try{return JSON.parse(x.j)}catch(e){return{}}}return x};
   const snap=d=>({id:d.id,exists:d.exists,data:()=>dec(d)});
   const err=e=>{const c=e&&e.code==='permission-denied'?'invalid_argument':e&&e.code==='resource-exhausted'?'quota_exceeded':(e&&e.code)||'error';const x=new Error(e&&e.message||c);x.code=c;return x};
@@ -501,8 +543,38 @@ body.mlook{cursor:none}
       set:async v=>{const{fs,uid}=await init();try{await fs.doc(p).set({j:JSON.stringify(v),by:uid,t:Date.now()})}catch(e){throw err(e)}}}),
     collection:c=>({onSnapshot:(cb,er)=>{let un=null,dead=false;init().then(({fs})=>{if(dead)return;un=fs.collection(c).onSnapshot(s=>cb({docs:s.docs.map(snap),metadata:{fromCache:s.metadata.fromCache}}),e=>er&&er(err(e)))}).catch(e=>er&&er(err(e)));return()=>{dead=true;if(un)un()}}})};
   const user={id:async()=>(await init()).uid,can:async()=>true,
-    // the first one to register the admin account here owns it (only that browser may change it later)
-    isOwner:async()=>{try{const{fs,uid}=await init();const d=await fs.doc('cfg/admin').get();return!d.exists||(d.data()||{}).by===uid}catch(e){return false}}};
+    // admin = a logged-in account whose ID is listed in admins/ (the list can only be changed from the Firebase console, never from the game)
+    isOwner:async()=>{try{const{fs,au}=await init();const u=au.currentUser;if(!u||u.isAnonymous)return false;const d=await fs.doc('admins/'+u.uid).get();return!!d.exists}catch(e){return false}}};
+
+  // ---- accounts on Firebase Authentication: the same name + password works on any device / URL ----
+  // name → a fixed sign-in address (case, spaces and full/half width do not matter); the password is turned into a long
+  // derived key before it leaves the page, and Firebase keeps only its own hash of that. names/ says which names exist.
+  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),te=t=>new TextEncoder().encode(t);
+  const nk=t=>String(t||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase();
+  const sha=async t=>hex(await crypto.subtle.digest('SHA-256',te(t)));
+  const kdf=async(pw,salt)=>{const k=await crypto.subtle.importKey('raw',te(pw),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:te(salt),iterations:100000,hash:'SHA-256'},k,256))};
+  const ids=async(name,pw)=>{const key=nk(name),h=(await sha('cr3d-name:'+key)).slice(0,40);return{key,h,email:'u'+h+'@users.drive-view-3d.firebaseapp.com',pass:pw==null?null:'P'+await kdf(pw,'cr3d-fb:'+key)}};
+  const T=(p,ms)=>Promise.race([p,new Promise((_,ng)=>setTimeout(()=>ng({code:'timeout'}),ms||12000))]);
+  const K=e=>{const c=String(e&&e.code||e&&e.message||e||'');return /operation-not-allowed|admin-restricted|configuration-not-found/.test(c)?{kind:'setup',why:'auth',code:c}:/permission-denied/.test(c)?{kind:'setup',why:'rules',code:c}:/not-found|failed-precondition/.test(c)&&!/user-not-found/.test(c)?{kind:'setup',why:'db',code:c}:{kind:'net',code:c}};
+  const pers=async(fb,keep)=>{try{await fb.auth().setPersistence(keep?fb.auth.Auth.Persistence.LOCAL:fb.auth.Auth.Persistence.SESSION)}catch(e){}};
+  const AU={nk,
+    async lookup(name){let fb;try{fb=await T(load())}catch(e){throw K(e)}const I=await ids(name);try{const d=await T(fb.firestore().doc('names/'+I.h).get());return d.exists?Object.assign({h:I.h},d.data()):null}catch(e){throw K(e)}},
+    async signIn(name,pw,keep){const n=await AU.lookup(name);if(!n)throw{kind:'notfound'};const fb=await load(),au=fb.auth(),I=await ids(name,pw);await pers(fb,keep);
+      try{const r=await T(au.signInWithEmailAndPassword(I.email,I.pass));return{uid:r.user.uid,name:n.name||name}}
+      catch(e){const c=String(e&&e.code||'');if(/wrong-password|invalid-credential|invalid-login|invalid-password/.test(c))throw{kind:'badpw'};if(/user-not-found/.test(c))throw{kind:'notfound'};if(/too-many-requests/.test(c))throw{kind:'many'};throw K(e)}},
+    async create(name,pw,keep){if(await AU.lookup(name))throw{kind:'taken'};const fb=await load(),au=fb.auth(),fs=fb.firestore(),I=await ids(name,pw);await pers(fb,keep);let u;
+      try{u=(await T(au.createUserWithEmailAndPassword(I.email,I.pass))).user}catch(e){if(/email-already-in-use/.test(String(e&&e.code))){try{u=(await T(au.signInWithEmailAndPassword(I.email,I.pass))).user}catch(_){throw{kind:'taken'}}}else throw K(e)}
+      try{await u.updateProfile({displayName:name})}catch(e){}
+      try{await T(fs.doc('names/'+I.h).set({uid:u.uid,name,t:Date.now()}))}catch(e){const n=await AU.lookup(name).catch(()=>null);if(n&&n.uid!==u.uid){try{await u.delete()}catch(_){}throw{kind:'taken'}}if(!n)throw K(e)}
+      return{uid:u.uid,name}},
+    // a login kept from last time (not a guest)
+    async current(){try{const u=await T(ready(),8000);return u&&!u.isAnonymous?{uid:u.uid,name:u.displayName||''}:null}catch(e){return null}},
+    async loadSave(uid){const fb=await load();const d=await T(fb.firestore().doc('saves/'+uid).get());return d.exists?d.data():null},
+    async putSave(uid,v){const fb=await load();await T(fb.firestore().doc('saves/'+uid).set(v),20000)},
+    // old accounts kept in players/ cards (before this change), to move them over
+    async oldCards(){const fb=await load();const q=await T(fb.firestore().collection('players').get(),15000);const o=[];q.forEach(d=>{try{const x=d.data(),j=typeof x.j==='string'?JSON.parse(x.j):x;if(j&&Array.isArray(j.acc))o.push(...j.acc)}catch(e){}});return o},
+    async signOut(){try{const fb=await load();await fb.auth().signOut()}catch(e){}}};
+  window.CR3D_AUTH=AU;
   window.claude={use:async k=>k==='db'?db:k==='user'?user:null};window.CR3D_ONLINE='firebase'})();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1099,9 +1171,9 @@ function fascia(g,x,y,W,H,n,c){const B=BRAND[n]||[n,''],base=new T3.Color(c),lum
   const mg=g.createLinearGradient(0,y,0,y+3);mg.addColorStop(0,'#d9dcdf');mg.addColorStop(1,'#8f9499');g.fillStyle=mg;g.fillRect(x,y,W,Math.max(2,H*.04));g.fillRect(x,y+H-Math.max(2,H*.04),W,Math.max(2,H*.04));
   const ink=lum>.62?'#1d1f23':'#ffffff',sub=lum>.62?'rgba(29,31,35,.62)':'rgba(255,255,255,.7)',R=H*.32,cx=x+H*.2+R,cy=y+H*.5;
   g.fillStyle=lum>.62?'#1d1f23':'#ffffff';g.beginPath();g.arc(cx,cy,R,0,6.283);g.fill();g.fillStyle='#'+base.getHexString();const ini=[...String(B[0]).replace(/^[^A-Za-z0-9\u3040-\u30ff\u4e00-\u9fff]+/,'')][0]||'・';
-  g.font='900 '+Math.round(R*1.25)+'px "Zen Kaku Gothic New","Outfit","M PLUS 1p",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ini,cx,cy+R*.05);
-  const tx0=cx+R+H*.22,maxW=W-(tx0-x)-W*.04;let f=Math.round(H*.46);const fam='"Zen Kaku Gothic New","Outfit","M PLUS 1p",sans-serif';g.font='900 '+f+'px '+fam;while(g.measureText(B[0]).width>maxW*.95&&f>10){f-=2;g.font='900 '+f+'px '+fam}
-  g.textAlign='left';g.fillStyle=ink;g.fillText(B[0],tx0,y+H*(B[1]?.43:.52));if(B[1]){g.font='600 '+Math.round(H*.17)+'px "Outfit",sans-serif';g.fillStyle=sub;const t=String(B[1]).toUpperCase().split('').join(String.fromCharCode(8202));g.fillText(t,tx0+1,y+H*.77)}}
+  g.font='900 '+Math.round(R*1.25)+'px "Noto Sans JP","Inter",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ini,cx,cy+R*.05);
+  const tx0=cx+R+H*.22,maxW=W-(tx0-x)-W*.04;let f=Math.round(H*.46);const fam='"Noto Sans JP","Inter",sans-serif';g.font='900 '+f+'px '+fam;while(g.measureText(B[0]).width>maxW*.95&&f>10){f-=2;g.font='900 '+f+'px '+fam}
+  g.textAlign='left';g.fillStyle=ink;g.fillText(B[0],tx0,y+H*(B[1]?.43:.52));if(B[1]){g.font='600 '+Math.round(H*.17)+'px "Inter",sans-serif';g.fillStyle=sub;const t=String(B[1]).toUpperCase().split('').join(String.fromCharCode(8202));g.fillText(t,tx0+1,y+H*.77)}}
 const SIGNT=tex(1024,2048,(g)=>{g.fillStyle='#202226';g.fillRect(0,0,1024,2048);SHOPS2.forEach(([n,c],i)=>{const x=(i%2)*512,y=(i/2|0)*72;if(!n.includes('組')){fascia(g,x,y,512,72,n,c);return}g.fillStyle=c;g.fillRect(x,y,512,72);
   const gold=n.includes('組');g.fillStyle=gold?'#d4b25a':'rgba(255,255,255,.12)';g.fillRect(x,y+66,512,6);const ic=SHOPICON[n],tx=SIGNTXT[n]||n,iw=ic?74:0;let f=62;g.font='800 '+f+'px "M PLUS 1p",sans-serif';while(g.measureText(tx).width>490-iw&&f>24){f-=3;g.font='800 '+f+'px "M PLUS 1p",sans-serif'}
   g.textBaseline='middle';const tw=g.measureText(tx).width,x0=x+256-(tw+iw)/2;
@@ -2502,8 +2574,10 @@ const carOb=()=>({t:0,x:pos.x,z:pos.z,hx:SPEC.W/2+.05,hz:SPEC.L/2+.05,c:Math.cos
 function walkStep(dt,live){if(CSEQ||ME.door>0){ME.v=0;return}if(ME.veh){vehStep(dt,live);return}if(ME.fall&&!ME.down){fallStep(dt);return}if(ME.riding||ME.fish||ME.down||ME.pT>0||(window.ORD_&&ORD_.on)){ME.v=0;return}
   if(live&&JOY.m>.15){const cy=VIEW==='chase'||VIEW==='hood'||VIEW==='top'?camH:camH+oy,th=cy-Math.atan2(JOY.x,JOY.y);let d=th-ME.h;d=Math.atan2(Math.sin(d),Math.cos(d));
     ME.h+=d*Math.min(1,dt*10);const run=JOY.m>.75,tv=(run?4:1.4*clamp((JOY.m-.15)/.45,.4,1))*Math.max(.35,Math.cos(d));ME.v+=clamp(tv-ME.v,-8*dt,(run?6:5)*dt)}
-  else{const st=live?inp.left-inp.right:0,fw=live?(inp.up?1:inp.down?-1:0):0,run=live&&inp.hb;
-  ME.h+=st*dt*(run?2.1:2.6);const tv=fw>0?(run?4:1.4):fw<0?-.9:0;ME.v+=clamp(tv-ME.v,-8*dt,(run?6:5)*dt)}
+  else{// keyboard: W A S D move relative to the camera (W = away from the camera); Shift runs
+  const jx=live?(inp.right?1:0)-(inp.left?1:0):0,jy=live?(inp.up?1:0)-(inp.down?1:0):0,run=live&&inp.hb;
+  if(jx||jy){const cy=VIEW==='chase'||VIEW==='hood'||VIEW==='top'?camH:camH+oy,th=cy-Math.atan2(jx,jy);let d=th-ME.h;d=Math.atan2(Math.sin(d),Math.cos(d));ME.h+=d*Math.min(1,dt*10);
+    const tv=(run?4:1.6)*Math.max(.3,Math.cos(d));ME.v+=clamp(tv-ME.v,-8*dt,(run?6:5)*dt)}else ME.v+=clamp(-ME.v,-8*dt,5*dt)}
   const px0=ME.p.x,pz0=ME.p.z;ME.p.x+=Math.sin(ME.h)*ME.v*dt;ME.p.z+=Math.cos(ME.h)*ME.v*dt;OB_Y=ME.yb||0;
   for(let it=0;it<2;it++){let b=null;const co=carOb();for(const[a,q]of[[.28,0],[-.28,0],[0,.28],[0,-.28],[.2,.2],[-.2,.2],[.2,-.2],[-.2,-.2]]){const x=ME.p.x+a,z=ME.p.z+q,c=obstPen(x,z,(ME.jy||0)>.45)||penOb(co,x,z);if(c&&(!b||c.pen>b.pen))b=c}
     if(b){ME.p.x-=b.nx*b.pen;ME.p.z-=b.nz*b.pen}}
@@ -3449,11 +3523,11 @@ const TSTEPS=[
    glow:()=>null,prog:()=>mode==='walk'&&Math.hypot(ME.p.x-TUT.ring.x,ME.p.z-TUT.ring.z)<1.8?1:0,end(){TRING.visible=false}},
   {t:'② スマホを開こう',ach:'phone',p:()=>'右上の光っている「スマホ」を押してみよう。地図・ミッション・お店の情報が見られます。',glow:()=>$('phoneB'),prog:()=>PH.on?1:0},
   {t:'③ ガレージで最初の車を選ぼう',ach:'firstcar',ev:'pick',
-   p:()=>!$('gar').hidden?'光っている ◀ ▶ で、好きな車を選ぼう。':PH.on?'スマホを閉じて（もう一度「スマホ」）、光の柱のガレージへ向かおう。':'地面の線と光の柱をたどってガレージへ。着いたら光るボタンで開きます。',
+   p:()=>!$('gar').hidden?'光っている ◀ ▶ で、好きな車を選ぼう。':PH.on?'スマホを閉じて（スマホの「✕ 閉じる」）、光の柱のガレージへ向かおう。':'地面の線と光の柱をたどってガレージへ。着いたら光るボタンで開きます。',
    init(){const g=tutNearestGar();if(g)setNavPt('ガレージ',g.x,g.z)},
-   glow:()=>!$('gar').hidden?$('gar').querySelector('.pick'):ENT&&ENT[1]===openGarage?vis('entB'):ACT&&ACT[1]===openGarage?vis('act'):null,prog:()=>TUT.did?1:0},
+   glow:()=>!$('gar').hidden?$('gar').querySelector('.pick'):(ENT&&ENT[1]===openGarage)||(ACT&&ACT[1]===openGarage)?vis('prox'):null,prog:()=>TUT.did?1:0},
   {t:'④ 色を決めよう',ach:'paint',ev:'paint',p:()=>$('gar').hidden?'もう一度ガレージを開いて、色を選ぼう。':'光っている色の中から、好きな色を1つ押そう。',
-   glow:()=>!$('gar').hidden?$('sw'):ENT&&ENT[1]===openGarage?vis('entB'):ACT&&ACT[1]===openGarage?vis('act'):null,prog:()=>TUT.did?1:0},
+   glow:()=>!$('gar').hidden?$('sw'):(ENT&&ENT[1]===openGarage)||(ACT&&ACT[1]===openGarage)?vis('prox'):null,prog:()=>TUT.did?1:0},
   {t:'⑤ サーキットで1周しよう',ach:'lap',ev:'lap',
    p(){if(!$('gar').hidden)return '光っているボタンで車を受け取ろう。';if(AREA==='course')return '1周走ろう！'+(touchDev?'右下のアクセル、左下の ◀ ▶ でハンドル。':'↑ アクセル、← → でハンドル。');
      if(AREA==='circuit')return vis('entB')?'光っている「レースを申し込む」を押して、コースを選ぼう。':'受付スタッフのところへ歩こう（旗の建物の中）。';
@@ -3693,6 +3767,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-23b',d:'12月23日（2）',t:['ログインを直しました：同じ名前とパスワードなら、別のスマホ・パソコン・新しいURLでも入れます（GitHub版）','名前の大文字・小文字や前後の空白は同じ名前として扱います','「アカウントが見つかりません」「パスワードが違います」「通信できません」を分けて表示','セーブ・所持金・車・キャラクターはアカウントごとにオンラインに保存（GitHub版）','前のアカウントは、名前とパスワードを一度入れると、セーブごと新しい仕組みに移ります','管理者はサーバー側で決めた1人だけ（画面の入力では変えられません）','ログイン後は待機画面：公開・個人・一部公開サーバーのカードと、回るキャラクター、右上に設定','画面の表示を時刻・所持金・ミニマップだけに。近くの対象は下の小さな帯（例：E 車に乗る）、お知らせは隅に4秒','パソコン：WASDで移動、Shiftで走る、Spaceでジャンプ、Eで乗る・話す、Escでポーズ、Mでマップ、ドラッグで視点、ホイールで距離。設定にカメラ感度','文字を Noto Sans JP と Inter に','「前の版で遊ぶ」を削除、「持ち物」は「インベントリ」に']},
  {v:'2026-12-23a',d:'12月23日',t:['ログインしたら待機画面：公開・個人・一部公開サーバーを選んで遊べます','スマホのアプリを本物風のアイコンと英語名に（Maps・Messages・Inventory など）。管理者にはAdminアプリ','Messages はトークとフレンドだけに。「持ち物」は「インベントリ」になり、スマホでも見られます','パソコン：画面をクリックするとマウスで視点、左クリックでパンチ（Escで解除）','文字のフォントを新しく。頭の上の名前と「乗る」の表示を小さく見やすく','お店の看板・日よけ・植木・立て看板・玄関マットで本物の店らしく。ヘリのつや・ガラス・回転翼のぶれ・ライト','「前の版で遊ぶ」を削除']},
  {v:'2026-12-22h',d:'12月22日',t:['服・髪型の17体を最新版に差し替え（ジャンプでポケットが伸びる問題の修正、振りかぶって殴る大きなパンチ）','しゃがむボタン（パソコンはX）：しゃがんだまま歩くとゆっくり進みます','😀 エモート（パソコンはG）：手を振る・お辞儀・ダンス・座る（ベンチの前で）・拍手・いいね','地面に写真の素材：アスファルト・歩道のコンクリートとタイル・駅前の石畳・商店街のレンガ・公園の芝生と土、横断歩道とマンホール。遠くは軽い版','車から降りた時、体の向きが勝手に変わらないように（座っていた時の向きのまま降ります）']},
  {v:'2026-12-22g',d:'12月22日',t:['道路と歩道の境目に縁石と側溝の汚れを付け、遠くでも道路に芝生が透けて見えないように','車・人・木・電柱・街灯の足元に影を付けて、浮いて見えないように','夕方は暖かい色の低い光と長い影に。街灯と窓の明かりも夕方から点きます','遠くの窓に空の映り込みと、カーテン・ブラインド・レースの違い。店のガラスは中の棚や照明が見えるように','車の塗装に深み（下地＋クリア）、タイヤの溝、穴あきのブレーキ。運転者の頭が屋根を突き抜けないように','木の葉を「塊」から、枝先の小枝と葉の集まりに。公園のケヤキと桜も作り直し、木ごとに形と色が少しずつ違います']},
@@ -5672,7 +5747,9 @@ let OWNER=false,ADMREG=null;
 const admTab=()=>{const has=PGRP.chat.some(t=>t[0]==='admin');if((ADMIN||OWNER)&&!has)PGRP.chat.push(['admin','🛡️ 管理者']);if(!ADMIN&&!OWNER&&has)PGRP.chat=PGRP.chat.filter(t=>t[0]!=='admin')};
 const admKick=()=>{if(MYSRV.type==='admin'&&!ADMIN){MYSRV={id:'pub',type:'pub'};srvSave();srvPush()}};
 async function admCheck(){try{if(!NET2.db){admKick();return}const d=await NET2.db.doc('cfg/admin').get();ADMREG=d.exists?d.data():null;
-  ADMIN=!!(ADMREG&&ADMREG.h&&window.CR3D_AK&&(await sha('adm:'+window.CR3D_AK))===ADMREG.h)}catch(_){ADMIN=false}admTab();admKick()}
+  // GitHub copy: OWNER already means this logged-in account is listed in admins/ (set only from the Firebase console).
+  // Claude copy: you must be the game's owner (checked by Claude) AND logged in to the registered admin account.
+  ADMIN=window.CR3D_ONLINE==='firebase'?OWNER:!!(OWNER&&ADMREG&&ADMREG.h&&window.CR3D_AK&&(await sha('adm:'+window.CR3D_AK))===ADMREG.h)}catch(_){ADMIN=false}admTab();admKick();try{appsSync()}catch(_){}}
 (async()=>{admKick();for(let i=0;i<120&&!NET2.ready;i++)await new Promise(r=>setTimeout(r,500));
   try{const u=window.claude&&await window.claude.use('user');OWNER=!!(u&&await u.isOwner())}catch(_){}await admCheck()})();
 async function admRegister(){if(!OWNER||!window.CR3D_AK||!NET2.db)return;try{await NET2.db.doc('cfg/admin').set({h:await sha('adm:'+window.CR3D_AK),name:String(window.CR3D_USER||'').slice(0,20),t:Date.now()});await admCheck();flashToast(ADMIN?'🛡️ このアカウントを管理者にしました':'登録できませんでした',2600);phOpen('admin')}catch(_){flashToast('登録できませんでした',2400)}}
@@ -5837,40 +5914,15 @@ phHome=function(){PH.app=null;phLeaveSettings();$('phApp').hidden=true;$('phHome
 // Inventory: from the menu / I key it opens in the phone
 openInv=function(){if(talkOn||bigOn)return;phToggle(true);phOpen('inv')};
 
-// ---- lobby: the menu is the waiting room; pick public / private / friends server, then play ----
-{const T=$('title').querySelector('.box'),M=$('mMain');const L=document.createElement('div');L.id='lobby';L.innerHTML=`<div class="lbH"><span>サーバーを選んで遊ぶ</span><em id="lbWho"></em></div><div class="lbG">
-  <button data-s="pub"><b>公開サーバー</b><small>誰でも入れる。街でほかのプレイヤーと会えます</small></button>
-  <button data-s="solo"><b>個人サーバー</b><small>自分だけ。ほかの人は入れません</small></button>
-  <button data-s="fr"><b>一部公開サーバー</b><small>フレンドIDで招待した友達とだけ</small></button></div><p id="lbNow"></p>`;T.insertBefore(L,M);
-  const draw=()=>{const t=MYSRV.type;for(const b of L.querySelectorAll('.lbG button'))b.classList.toggle('on',b.dataset.s===(t==='pub'?'pub':t==='solo'?'solo':t==='admin'?'':'fr'));
-    $('lbNow').textContent='いま：'+srvName()+(NET2.ready?'':'（オンライン未接続のときは1人で遊べます）');$('lbWho').textContent=(window.CR3D_USER||PNAME)+(ADMIN?'・管理者':'')};
-  L.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;audio();const k=b.dataset.s;
-    if(k==='pub')srvJoin({id:'pub',type:'pub'});else if(k==='solo')srvJoin({id:'solo:'+(NET2.uid||'me'),type:'solo'},'🔒 個人サーバーに入りました。ほかのプレイヤーは見えません');
-    else{showMenu(false);phToggle(true);phOpen('server')}draw()});
-  const s0=showMenu;showMenu=function(on){s0(on);if(on)draw()};setTimeout(draw,800);setInterval(()=>{if(inMenu)draw()},3000)}
-// the old version is gone
-{const b=document.querySelector('[data-m="old"]');if(b)b.remove();const iv=document.querySelector('[data-m="inv"]');if(iv)iv.innerHTML='インベントリ<small>持ち物・服・車（キー：I）</small>'}
-{const b=document.createElement('button');b.dataset.m='lobby';b.innerHTML='サーバーを変える<small>公開・個人・一部公開</small>';const r=document.querySelector('[data-m="garageSel"]');if(r)r.parentElement.insertBefore(b,r);
-  b.addEventListener('click',e=>{e.stopPropagation();audio();$('lobby').scrollIntoView({behavior:'smooth',block:'start'})})}
-
 // ---- name over the head: small, clean pill ----
-nameCanvas=function(t){const c=document.createElement('canvas'),g=c.getContext('2d'),F='700 34px "Zen Kaku Gothic New","Outfit",sans-serif';g.font=F;const w=Math.ceil(g.measureText(t).width)+46;c.width=w;c.height=60;g.font=F;
+nameCanvas=function(t){const c=document.createElement('canvas'),g=c.getContext('2d'),F='700 34px "Noto Sans JP","Inter",sans-serif';g.font=F;const w=Math.ceil(g.measureText(t).width)+46;c.width=w;c.height=60;g.font=F;
   g.fillStyle='rgba(10,12,16,.55)';g.beginPath();if(g.roundRect)g.roundRect(1,8,w-2,44,22);else g.rect(1,8,w-2,44);g.fill();g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=2;g.stroke();
   g.fillStyle='#5ee07a';g.beginPath();g.arc(22,30,6,0,6.283);g.fill();g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.fillText(t,34,31);return c};
 {const sc=s=>{s.scale.multiplyScalar(.62)};retag(NTAG,PNAME);sc(NTAG);const r0=retag;retag=function(s,t){r0(s,t);sc(s)}}
 
-// ---- PC: click the game to steer the camera with the mouse; left click punches; Esc lets go ----
-if(!touchDev){const cvs=R.domElement;let lockT=0;
-  const can=()=>!inMenu&&!PH.on&&!bigOn&&!talkOn&&$('gar').hidden&&!(CCR&&CCR.on)&&!CSEQ;
-  cvs.addEventListener('mousedown',e=>{if(e.button!==0)return;if(document.pointerLockElement===cvs){if(mode==='walk'){try{attack()}catch(_){}}return}if(can()){try{cvs.requestPointerLock()}catch(_){}lockT=performance.now()}});
-  document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==cvs)return;if(!can()){document.exitPointerLock();return}const dx=e.movementX||0,dy=e.movementY||0;if(Math.abs(dx)+Math.abs(dy)<1)return;
-    toOrbit();toy-=dx*.0034*CAMS;top_=clamp(top_+dy*.0028*CAMS,.04,1.2);oy=toy;op=top_;camDragT=performance.now()});
-  document.addEventListener('pointerlockchange',()=>{document.body.classList.toggle('mlook',document.pointerLockElement===cvs);if(document.pointerLockElement===cvs)showHint('マウスで視点・左クリックでパンチ・Escで解除',4)});
-  setInterval(()=>{if(document.pointerLockElement===cvs&&!can())document.exitPointerLock()},300);
-  setTimeout(()=>{try{showHint('画面をクリックするとマウスで視点を動かせます（WASDで移動・Eで乗る/話す・Pでスマホ）',6)}catch(_){}},9000)}
 
 // ================= signs redrawn once the new fonts are in; helicopters: glossy paint, tinted glass, rotor blur, navigation lights =================
-try{document.fonts&&document.fonts.load('900 40px "Zen Kaku Gothic New"').then(()=>document.fonts.load('600 20px "Outfit"')).then(()=>{try{const c=SIGNT.image,g=c.getContext('2d');
+try{document.fonts&&document.fonts.load('900 40px "Noto Sans JP"').then(()=>document.fonts.load('600 20px "Inter"')).then(()=>{try{const c=SIGNT.image,g=c.getContext('2d');
   SHOPS2.forEach(([n,c2],i)=>{const x=(i%2)*512,y=(i/2|0)*72;if(!n.includes('組'))fascia(g,x,y,512,72,n,c2)});SIGNT.needsUpdate=true}catch(_){}})}catch(_){}
 const HBLUR=tex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);const r=g.createRadialGradient(64,64,6,64,64,63);r.addColorStop(0,'rgba(30,30,32,0)');r.addColorStop(.1,'rgba(30,30,32,.6)');r.addColorStop(.85,'rgba(40,40,44,.42)');r.addColorStop(1,'rgba(40,40,44,0)');g.fillStyle=r;g.fillRect(0,0,w,h);
   g.strokeStyle='rgba(20,20,22,.3)';g.lineWidth=2;for(let k=0;k<5;k++){g.beginPath();g.arc(64,64,20+k*9,0,6.283);g.stroke()}});HBLUR.wrapS=HBLUR.wrapT=T3.ClampToEdgeWrapping;
@@ -5885,6 +5937,60 @@ function heliDress(V){if(V._dr||!V.g||!V.m)return;V._dr=1;
 {const v0=vehStepAll;vehStepAll=function(dt){v0(dt);const t=performance.now()/1000;for(const V of VEH){if(V.kind!=='heli'||!V.g||!V.g.visible)continue;heliDress(V);
   if(V.blur){const r=V.rpm||0;V.blur.material.opacity=Math.min(.9,r*r*.9);if(V.rotor)V.rotor.visible=r<.75;V.blur.rotation.y+=dt*r*20}
   if(V.beacon)V.beacon.visible=((t*1.3)%1)<.12}}}
+
+// ================= the screen: the town is the main thing. Always shown: time, money, minimap. One small pill at the bottom for the nearest thing to do =================
+{const tr=document.querySelector('.tr');const ck=document.createElement('div');ck.id='clk';ck.className='hudPill';ck.innerHTML='<b id="clkT">--:--</b>';tr.insertBefore(ck,tr.firstChild);
+  setInterval(()=>{try{$('clkT').textContent=clockLabel()}catch(_){}},1000)}
+// nearest action: one pill, bottom centre; key on the left, words on the right; fades in and out
+{const P=document.createElement('button');P.id='prox';P.innerHTML='<i id="proxK">E</i><span id="proxT"></span>';document.body.appendChild(P);let cur=null;
+  const pick=()=>{const busy=talkOn||bigOn||inMenu||!$('gar').hidden||PH.on||(window.CCR&&CCR.on)||document.body.classList.contains('lobbyOn');if(busy)return null;
+    if(ENT&&!$('entB').hidden)return{t:ENT[0],f:()=>$('entB').click()};if(ACT&&!$('act').hidden)return{t:ACT[0],f:()=>$('act').click()};return null};
+  const words=t=>String(t).replace(/^[EF]：/,'').replace(new RegExp('^'+(SPEC&&SPEC.name||'@@')+'に乗る$'),'車に乗る').replace(/^🅿️\s*|^🚗\s*/,'');
+  setInterval(()=>{const c=pick();cur=c;if(c){const t=words(c.t);if($('proxT').textContent!==t)$('proxT').textContent=t;$('proxK').textContent=touchDev?'●':'E';P.classList.add('on')}else P.classList.remove('on')},100);
+  P.addEventListener('click',e=>{e.preventDefault();audio();if(cur)cur.f()});
+  addEventListener('keydown',e=>{if(e.code!=='KeyE'||e.repeat)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;if(cur&&P.classList.contains('on')){e.preventDefault();e.stopImmediatePropagation();cur.f()}},true)}
+// notices: small, in the corner, gone after 4 seconds
+{const box=document.createElement('div');box.id='notes';document.body.appendChild(box);const seen=new Map();
+  window.cornerNote=(t,ms=4000)=>{t=String(t||'').trim();if(!t)return;const now=performance.now();if(seen.get(t)>now-1500)return;seen.set(t,now);const d=document.createElement('div');d.className='note';d.textContent=t;box.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));
+    while(box.children.length>3)box.firstChild.remove();setTimeout(()=>{d.classList.remove('on');setTimeout(()=>d.remove(),350)},Math.min(ms,4000))};
+  const ob=(el)=>{if(!el)return;new MutationObserver(()=>{if(el.classList.contains('on')&&el.textContent.trim()){cornerNote(el.textContent);el.classList.remove('on')}}).observe(el,{attributes:true,attributeFilter:['class'],childList:true,characterData:true,subtree:true})};
+  ob($('infoT'));ob($('hint'));ob($('parkT'));ob($('achT'))}
+addEventListener('keydown',e=>{if(e.code!=='KeyM'||e.repeat)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;if(inMenu||PH.on)return;e.preventDefault();if(bigOn)closeBig();else openBig()});
+
+// ================= waiting room after login: three server cards side by side (each with a line and a 「遊ぶ」 button), your character turning on the right, settings at the top right =================
+const LOBBY={on:false,played:false,back:false};
+{const L=document.createElement('div');L.id='lobbyX';L.hidden=true;L.innerHTML=`<div class="lbTop"><div class="lbBrand">ドライブ＆ビュー<span>3D</span></div><div class="lbMe"><b id="lbName"></b><small id="lbSrv"></small><small id="lbId" hidden></small></div><button id="lbSet" aria-label="設定"><svg viewBox="0 0 24 24"><path d="${'M12 8.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4Zm8.2 2.3-1.7-.4-.5-1.3.9-1.5-1.7-1.7-1.5.9-1.3-.5-.4-1.7h-2.4l-.4 1.7-1.3.5-1.5-.9-1.7 1.7.9 1.5-.5 1.3-1.7.4v2.4l1.7.4.5 1.3-.9 1.5 1.7 1.7 1.5-.9 1.3.5.4 1.7h2.4l.4-1.7 1.3-.5 1.5.9 1.7-1.7-.9-1.5.5-1.3 1.7-.4v-2.4Z'}" fill="currentColor" fill-rule="evenodd"/></svg></button></div>
+  <div class="lbBody"><div class="lbCards" id="lbCards">
+    <div class="lbC" data-s="pub"><i class="lbI" style="background:#2f6fdc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.4 5.9 12 3.5Z" fill="none" stroke="#fff" stroke-width="1.6"/></svg></i><h3>公開サーバー</h3><p>誰でも入れるサーバーです。街でほかのプレイヤーと会い、チャットや交流ができます。</p><button class="lbPlay">遊ぶ</button></div>
+    <div class="lbC" data-s="solo"><i class="lbI" style="background:#5b6472"><svg viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.2" fill="#fff"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="#fff" stroke-width="1.9"/></svg></i><h3>個人サーバー</h3><p>あなただけのサーバーです。ほかのプレイヤーは入れず、街を1人で自由に遊べます。</p><button class="lbPlay">遊ぶ</button></div>
+    <div class="lbC" data-s="fr"><i class="lbI" style="background:#1f9e6a"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2" fill="#fff"/><circle cx="16.5" cy="10" r="2.6" fill="#fff"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5ZM13.8 19c.3-1.8 1-3.1 2.1-3.9 2.4-.3 4.1 1.1 4.6 3.9Z" fill="#fff"/></svg></i><h3>一部公開サーバー</h3><p>フレンドIDで招待した友達だけが入れます。サーバーIDとパスワードで入ることもできます。</p><button class="lbPlay">遊ぶ</button><button class="lbSub">作る・IDで入る</button></div>
+  </div><div class="lbPrev" id="lbPrev"><button id="lbLook">キャラクターを変える</button></div></div>`;document.body.appendChild(L);
+  const draw=()=>{$('lbName').textContent=(window.CR3D_USER||PNAME)+(typeof ADMIN!=='undefined'&&ADMIN?'（管理者）':'');$('lbSrv').textContent='前回：'+srvName();const u=window.CR3D_UID;$('lbId').hidden=!u;if(u)$('lbId').textContent='アカウントID：'+u+'（タップでコピー）';for(const c of L.querySelectorAll('.lbC'))c.classList.toggle('lbNow',c.dataset.s===(MYSRV.type==='solo'?'solo':MYSRV.type==='pub'?'pub':MYSRV.type==='admin'?'':'fr'))};
+  window.lobbyOpen=()=>{if(LOBBY.on)return;if(PH.on)phToggle(false);LOBBY.on=true;draw();L.hidden=false;document.body.classList.add('lobbyOn');ccInit();CCR.L=Object.assign({},LOOK);CCR.mode='lobby';CCR.on=true;CCR.yaw=.3;ccModel()};
+  window.lobbyClose=()=>{if(!LOBBY.on)return;LOBBY.on=false;L.hidden=true;document.body.classList.remove('lobbyOn');CCR.on=false;CCR.mode='cc';ccClear();CCR.req++};
+  const play=k=>{audio();if(k==='pub')srvJoin({id:'pub',type:'pub'});else if(k==='solo')srvJoin({id:'solo:'+(NET2.uid||'me'),type:'solo'},'🔒 個人サーバーに入りました');
+    else if(MYHOST)srvJoin({id:MYHOST.id,type:'fr',name:MYHOST.name,host:NET2.uid});else{LOBBY.played=true;lobbyClose();go();setTimeout(()=>{phToggle(true);phOpen('server')},300);return}
+    LOBBY.played=true;lobbyClose();go()};
+  const go=()=>{if(!window.__GO&&$('driveB'))$('driveB').click();else if(inMenu)showMenu(false)};
+  L.addEventListener('click',e=>{const pb=e.target.closest('.lbPlay'),sb=e.target.closest('.lbSub');if(pb){play(pb.closest('.lbC').dataset.s);return}if(sb){audio();LOBBY.played=true;lobbyClose();go();setTimeout(()=>{phToggle(true);phOpen('server')},300)}});
+  $('lbId').addEventListener('click',()=>{try{navigator.clipboard.writeText(window.CR3D_UID||'');cornerNote('アカウントIDをコピーしました')}catch(_){}});
+  $('lbSet').addEventListener('click',()=>{audio();LOBBY.back=true;lobbyClose();showMenu(true);const b=document.querySelector('[data-m="set"]');if(b)b.click()});
+  $('lbLook').addEventListener('click',()=>{audio();LOBBY.back=true;lobbyClose();ccOpen(false)});
+  // back to the waiting room after settings / the look screen, until you have chosen where to play
+  {const s0=showMenu;showMenu=function(on){s0(on);if(!on&&LOBBY.back&&!LOBBY.played){LOBBY.back=false;setTimeout(lobbyOpen,50)}}}
+  {const c0=ccClose;ccClose=function(sv){c0(sv);if(LOBBY.back&&!LOBBY.played){LOBBY.back=false;setTimeout(lobbyOpen,50)}}}
+  // the menu's 「サーバーを変える」 opens it again
+  {const b=document.querySelector('[data-m="lobby"]');if(b){const nb=b.cloneNode(true);b.replaceWith(nb);nb.addEventListener('click',e=>{e.stopPropagation();audio();LOBBY.played=false;lobbyOpen()})}}
+  // first arrival after logging in (and after the first look screen)
+  {const t=setInterval(()=>{if(LOBBY.played||LOBBY.on){clearInterval(t);return}if(!document.getElementById('boot')&&!CCR.on&&!document.getElementById('login')&&$('cc').hidden){clearInterval(t);lobbyOpen()}},400)}}
+// the preview: the character stands to the right of the cards and turns slowly
+{const f0=ccFrame;ccFrame=function(dt){if(CCR.mode!=='lobby')return f0(dt);if(CCR.mix)CCR.mix.update(dt);CCR.yaw+=dt*.45;CCR.grp.rotation.y=CCR.yaw;const W=innerWidth,H=innerHeight,r=$('lbPrev').getBoundingClientRect(),c=CCR.cam,t=Math.tan(c.fov*Math.PI/360);c.aspect=W/H;
+  const pw=Math.max(80,r.width),ph=Math.max(80,r.height),d=Math.max(2.15/(2*t*(ph/H)),1.0/(2*t*c.aspect*(pw/W)));const ox=W/2-(r.left+r.width/2),oy=H/2-(r.top+r.height/2);
+  c.position.set(0,.95,d);c.lookAt(0,.88,0);c.setViewOffset(W,H,ox,oy,W,H);c.updateProjectionMatrix();R.render(CCR.S,c)}}
+// the phone button only shows while the tutorial asks you to open the phone; otherwise the phone is in the menu (☰ / Esc) and on the P key
+setInterval(()=>{const st=TUT.on&&TSTEPS[TUT.i];document.body.classList.toggle('tutPh',!!(st&&st.ach==='phone'&&!PH.on))},400);
+{const b=document.createElement('button');b.dataset.m='phone';b.innerHTML='スマホ<small>地図・トーク・インベントリ（キー：P）</small>';const r=document.querySelector('[data-m="inv"]');if(r)r.parentElement.insertBefore(b,r);
+  b.addEventListener('click',e=>{e.stopPropagation();audio();showMenu(false);phToggle(true)})}
 const Q='hi';function setQ(q){R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));R.setSize(innerWidth,innerHeight);const m=coarse?1024:2048;sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 setQ(Q);if(GFXQ!=='hi')applyGfx(GFXQ);LD_done('ready');
 applyEnv();placeStart();
@@ -5941,9 +6047,12 @@ Math.random=_MR;requestAnimationFrame(loop);
   async function myCard(o){try{const d=await tmo(o.db.doc('players/'+o.uid).get(),4000);return d&&d.exists?d.data():null}catch(e){return null}}
   const allCards=db=>new Promise(r=>{let u=null,done=false;const fin=o=>{if(done)return;done=true;setTimeout(()=>{try{u&&u()}catch(e){}},0);r(o)};setTimeout(()=>fin({}),5000);try{u=db.collection('players').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();fin(o)},()=>fin({}))}catch(e){fin({})}});
   const cardAccs=d=>d&&Array.isArray(d.acc)?d.acc.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.salt==='string'&&typeof x.v==='string'):[];
+  const NK=t=>String(t||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase(),FB=window.CR3D_AUTH||null;
+  const MSG={notfound:'アカウントが見つかりません。名前をもう一度確かめてください',badpw:'パスワードが違います',net:'通信できません。インターネットの接続を確かめて、もう一度お試しください',many:'何度も間違えたため、少し待ってからもう一度お試しください',taken:'その名前はもう使われています。自分のアカウントなら「戻る」→「🔑 ログイン」から入ってください'};
+  const fbMsg=e=>e&&e.kind==='setup'?'サーバーの準備がまだ終わっていません（'+(e.why==='auth'?'Firebase の「メール/パスワード」ログインが有効になっていません':e.why==='rules'?'Firebase のルールが新しくなっていません':'Firebase のデータベースがありません')+'）':MSG[e&&e.kind]||MSG.net;
   let begun=false;
   function start(a,keep){if(begun)return;begun=true;a.last=Date.now();if(a.id!=='guest')saveAccs(accs().map(x=>x.id===a.id?a:x));sessionStorage.setItem(SK,a.id);if(keep)LS.setItem(AUTO,a.id);else LS.removeItem(AUTO);
-    if(keep)LS.removeItem('cr3d-noauto');window.CR3D_ACC=a.id==='guest'?null:{id:a.id,name:a.name,salt:a.salt,v:a.v||null,keep:!!keep};window.CR3D_ACCS=accs().filter(x=>x.v).slice(-5).map(x=>({id:x.id,name:x.name,salt:x.salt,v:x.v}));window.CR3D_PREFIX='cr3d-u'+a.id+'-';window.CR3D_USER=a.name;window.CR3D_AK=a.id==='guest'?null:(a.ak||null);$('login').remove();
+    if(keep)LS.removeItem('cr3d-noauto');window.CR3D_ACC=a.id==='guest'||FB?null:{id:a.id,name:a.name,salt:a.salt,v:a.v||null,keep:!!keep};window.CR3D_ACCS=FB?[]:accs().filter(x=>x.v&&!x.fb).slice(-5).map(x=>({id:x.id,name:x.name,salt:x.salt,v:x.v}));window.CR3D_UID=a.fb||null;window.CR3D_PREFIX='cr3d-u'+a.id+'-';window.CR3D_USER=a.name;window.CR3D_AK=a.id==='guest'||FB?null:(a.ak||null);$('login').remove();
     const B=document.createElement('div');B.id='boot';B.style.cssText='position:fixed;inset:0;z-index:99999;background:#0e1420;color:#e8eefc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:600 15px system-ui,sans-serif';
     B.innerHTML='<div style="font-size:22px;font-weight:800">ドライブ＆ビュー 3D</div><div style="width:min(70vw,320px);height:10px;border-radius:6px;background:#26314a;overflow:hidden"><i id="bootBar" style="display:block;height:100%;width:3%;background:linear-gradient(90deg,#4f8cff,#7be3ff);transition:width .25s"></i></div><div id="bootT">街を作っています… 3%</div>';document.body.appendChild(B);
     const LD=window.__LD={t:0,d:0,stage:''},t0=performance.now(),show=(p,t)=>{p=Math.max(3,Math.min(100,Math.round(p)));$('bootBar').style.width=p+'%';$('bootT').textContent=t+' '+p+'%'};
@@ -5953,24 +6062,56 @@ Math.random=_MR;requestAnimationFrame(loop);
       const pill=()=>{const P=document.createElement('div');P.id='ldPill';P.style.cssText='position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 58px);max-width:min(250px,62vw);z-index:30;background:rgba(14,20,32,.78);color:#e8eefc;font:700 11px system-ui,sans-serif;padding:4px 10px;border-radius:999px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';document.body.appendChild(P);
         let t1=0;const st=()=>{const rh=document.getElementById('rhud');if(!window.__GO||(rh&&!rh.hidden)){P.style.display='none';setTimeout(st,500);return}P.style.display='';t1=t1||performance.now();const m=LD.t?LD.d/LD.t:1;if(m>=1||performance.now()-t1>300000){P.remove();return}P.textContent='街の人・木・車を読み込み中… '+Math.round(m*100)+'%（'+LD.d+'/'+LD.t+'）';setTimeout(st,400)};st()};show(45,'人や主人公のモデルを読み込み中…');setTimeout(tick,60)}))
     const w=document.getElementById('whoS');if(w)w.textContent=a.name+' でログイン中（切り替え）'}
-  window.CR3D_LOGOUT=()=>{sessionStorage.removeItem(SK);LS.removeItem(AUTO);LS.setItem('cr3d-noauto','1');if(window.CR3D_ACC)window.CR3D_ACC.keep=false;let w=0;try{if(window.__accPush){window.__accPush();w=900}}catch(e){}setTimeout(()=>location.reload(),w)};
+  window.CR3D_LOGOUT=()=>{sessionStorage.removeItem(SK);LS.removeItem(AUTO);LS.setItem('cr3d-noauto','1');if(window.CR3D_ACC)window.CR3D_ACC.keep=false;let w=0;try{if(window.__accPush){window.__accPush();w=900}}catch(e){}const sp=window.__savePush?Promise.race([window.__savePush(),new Promise(r=>setTimeout(r,4000))]):Promise.resolve();sp.then(()=>FB?FB.signOut():0).then(()=>setTimeout(()=>location.reload(),w),()=>location.reload())};
   const guest=()=>start({id:'guest',name:'ゲスト'},false);
   // nothing can be saved here: play straight away as a guest
   if(!realLS){guest();setTimeout(()=>{try{document.getElementById('infoT').textContent='この画面では保存できないため、ゲストで遊んでいます';document.getElementById('infoT').classList.add('on');setTimeout(()=>document.getElementById('infoT').classList.remove('on'),4000)}catch(e){}},1500);return}
+
+  // ---- Firebase accounts (GitHub copy): saves live in the cloud per account ----
+  function fbSync(a,dirty){const P='cr3d-u'+a.id+'-',skip=new Set(['__t','photos']);
+    const snap=()=>{const d={};for(const k of lsKeys())if(k.startsWith(P)&&!skip.has(k.slice(P.length)))d[k.slice(P.length)]=LS.getItem(k);let s=JSON.stringify(d);
+      if(s.length>900000)for(const k of Object.keys(d).sort((x,y)=>d[y].length-d[x].length)){if(s.length<=900000)break;if(k==='save1'||k==='look1'||k==='econ2'||k==='veh1')continue;delete d[k];s=JSON.stringify(d)}return s};
+    let last=dirty?'':snap(),busy=false;
+    const push=async()=>{if(busy)return;const s=snap();if(s===last)return;busy=true;const t=Date.now();try{await FB.putSave(a.fb,{d:s,t});last=s;LS.setItem(P+'__t',String(t))}catch(e){}busy=false};
+    window.__savePush=push;setTimeout(push,5000);setInterval(push,30000);document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});addEventListener('pagehide',()=>{push()})}
+  async function fbStart(u,keep,loc,err,first){if(begun)return;const a={id:'F'+u.uid,name:u.name||'プレイヤー',fb:u.uid,created:Date.now(),last:0},P='cr3d-u'+a.id+'-';
+    err('セーブデータを読み込んでいます…');let cs=null;try{cs=await FB.loadSave(u.uid)}catch(e){}
+    const lt=+LS.getItem(P+'__t')||0,ct=cs?+cs.t||0:0;let dirty=false;
+    if(cs&&typeof cs.d==='string'&&ct>lt){try{const d=JSON.parse(cs.d);for(const k in d)LS.setItem(P+k,d[k]);LS.setItem(P+'__t',String(ct))}catch(e){}}else if(lt>ct)dirty=true;
+    // moving an old account over: copy its saves (the old copy on this device is kept as it was)
+    if(loc&&!cs){const OP='cr3d-u'+loc.id+'-';for(const k of lsKeys())if(k.startsWith(OP))LS.setItem(P+k.slice(OP.length),LS.getItem(k));dirty=true}
+    if(first&&!cs&&!accs().length){for(const k of lsKeys())if(k.startsWith('cr3d-')&&!k.startsWith('cr3d-u')&&k!==AK&&k!==SK&&k!==AUTO&&k!=='cr3d-noauto')LS.setItem(P+k.slice(5),LS.getItem(k));dirty=true}
+    const A=accs().filter(x=>x.id!==a.id).map(x=>loc&&x.id===loc.id?Object.assign(x,{moved:a.id}):x);A.push(a);saveAccs(A);fbSync(a,dirty);start(a,keep)}
+  async function fbMove(name,pw,keep,loc,err){err('新しいログインの仕組みにアカウントを移しています…');try{const u=await FB.create(name,pw,keep);return fbStart(u,keep,loc,err)}catch(e){err(fbMsg(e))}}
+  async function fbLogin(name,pw,keep,err){err('確認しています…');
+    try{const u=await FB.signIn(name,pw,keep);return fbStart(u,keep,null,err)}catch(e){if(!e||e.kind!=='notfound')return err(fbMsg(e))}
+    // not on the new system yet: an old account on this device, or one kept in the old online cards → move it over with the same name + password
+    const key=NK(name),loc=accs().find(a=>!a.moved&&!a.fb&&NK(a.name)===key);
+    if(loc){if(!(await verify(loc,pw)))return err(MSG.badpw);return fbMove(loc.name,pw,keep,loc,err)}
+    err('前のアカウントを探しています…');let C=[];try{C=(await FB.oldCards()).filter(x=>x&&typeof x.v==='string'&&typeof x.salt==='string'&&NK(x.name)===key)}catch(e){return err(MSG.net)}
+    if(!C.length)return err(MSG.notfound);for(const c of C.slice(0,6))if((await pv(pw,c.salt))===c.v)return fbMove(c.name,pw,keep,null,err);return err(MSG.badpw)}
+  async function fbNew(name,pw,keep,err){const key=NK(name);if(accs().some(a=>!a.moved&&NK(a.name)===key))return err('その名前のアカウントがこの端末にあります。自分のアカウントなら「戻る」→「🔑 ログイン」から入ってください');
+    err('名前が使われていないか確認しています…');try{if(await FB.lookup(name))return err(MSG.taken)}catch(e){return err(fbMsg(e))}
+    try{if((await FB.oldCards()).some(x=>x&&NK(x.name)===key))return err(MSG.taken)}catch(e){}
+    err('アカウントを作っています…');let u;try{u=await FB.create(name,pw,keep)}catch(e){return err(fbMsg(e))}return fbStart(u,keep,null,err,true)}
   // a returning player in this tab (or one who chose to stay logged in) goes straight in
-  const sid=sessionStorage.getItem(SK)||LS.getItem(AUTO),known=accs().find(a=>a.id===sid);if(known){start(known,!!LS.getItem(AUTO));return}
+  const sid=sessionStorage.getItem(SK)||LS.getItem(AUTO),known=accs().find(a=>a.id===sid&&!a.moved);if(known&&!FB){start(known,!!LS.getItem(AUTO));return}
   let mode='list',sel=null;
-  function list(){mode='list';$('lgForm').hidden=true;$('lgList').hidden=false;const A=accs();$('lgSub').textContent=A.length?'アカウントを選んでログインしてください':'はじめにアカウントを作ってください';
+  function list(){mode='list';$('lgForm').hidden=true;$('lgList').hidden=false;const A=accs().filter(x=>!x.moved);$('lgSub').textContent=A.length?'アカウントを選んでログインしてください':'はじめにアカウントを作ってください';
     $('lgList').innerHTML='';{const f=document.createElement('div');f.className='lgAcc new lgFind';f.textContent='🔑 ログイン（名前とパスワードを入力）';f.addEventListener('click',()=>form('find'));$('lgList').appendChild(f)}for(const a of A){const b=document.createElement('div');b.className='lgAcc';b.innerHTML=`<i>${a.name.slice(0,1)}</i><div>${a.name.replace(/</g,'&lt;')}<small>${a.last?'前回：'+new Date(a.last).toLocaleDateString('ja-JP'):'まだ遊んでいません'}</small></div><button class="lgDel">削除</button>`;
       b.addEventListener('click',e=>{if(e.target.classList.contains('lgDel'))return form('del',a);form('login',a)});$('lgList').appendChild(b)}
     const n=document.createElement('div');n.className='lgAcc new';n.textContent='＋ 新しいアカウントを作る';n.addEventListener('click',()=>form('new'));$('lgList').appendChild(n);
     const gb=document.createElement('div');gb.className='lgAcc new';gb.style.color='#aab3c5';gb.textContent='アカウントなしで遊ぶ（ゲスト）';gb.addEventListener('click',guest);$('lgList').appendChild(gb)}
   function form(m,a){mode=m;sel=a||null;$('lgList').hidden=true;$('lgForm').hidden=false;$('lgErr').textContent='';$('lgPass').value='';$('lgPass2').value='';
     $('lgNameL').hidden=m!=='new'&&m!=='find';$('lgPass2L').hidden=m!=='new';$('lgName').value='';$('lgKeep').parentNode.hidden=m==='del';
-    $('lgSub').textContent=m==='find'?'前に作ったアカウントの名前とパスワードを入れてください':m==='new'?'名前とパスワードを決めてください':m==='del'?a.name+' を削除します。パスワードを入れてください（セーブも消えます）':a.name+' のパスワードを入れてください';$('lgGo').textContent=m==='new'?'作ってはじめる':m==='del'?'削除する':'ログイン';
+    $('lgSub').textContent=m==='find'?'前に作ったアカウントの名前とパスワードを入れてください':m==='new'?'名前とパスワードを決めてください':m==='del'?(a.fb?a.name+' をこの端末の一覧から外します（アカウントとセーブは消えません）':a.name+' を削除します。パスワードを入れてください（セーブも消えます）'):a.name+' のパスワードを入れてください';$('lgGo').textContent=m==='new'?'作ってはじめる':m==='del'?(a.fb?'外す':'削除する'):'ログイン';if(m==='del'&&a.fb)$('lgPass').parentNode.hidden=true;else $('lgPass').parentNode.hidden=false;
     setTimeout(()=>{const f=m==='new'?$('lgName'):$('lgPass');if(f)f.focus()},50)}
   $('lgBack').addEventListener('click',list);
-  $('lgForm').addEventListener('submit',async e=>{e.preventDefault();const err=t=>$('lgErr').textContent=t,pw=$('lgPass').value;
+  $('lgForm').addEventListener('submit',async e=>{e.preventDefault();const err=t=>$('lgErr').textContent=t,pw=$('lgPass').value,keep=$('lgKeep').checked;
+    if(FB&&mode==='del'&&sel&&sel.fb){saveAccs(accs().filter(x=>x.id!==sel.id));return list()}
+    if(FB&&mode!=='del'){const name=mode==='login'?sel.name:$('lgName').value.trim();if(!name)return err('名前を入れてください');if(!pw)return err('パスワードを入れてください');
+      if(mode==='new'){if(pw.length<4)return err('パスワードは4文字以上にしてください');if(pw!==$('lgPass2').value)return err('パスワードが一致しません');return fbNew(name,pw,keep,err)}
+      return fbLogin(name,pw,keep,err)}
     if(mode==='new'){const name=$('lgName').value.trim();if(!name)return err('名前を入れてください');const nk=t=>String(t||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase(),key=nk(name);if(accs().some(a=>nk(a.name)===key))return err('その名前はもう使われています');
       if(pw.length>=4&&pw===$('lgPass2').value){err('名前が使われていないか確認しています…');const o=await cloud();if(o){const all=await allCards(o.db),mine=await myCard(o);if(mine)all[o.uid]=mine;
         for(const d of Object.values(all)){if(!d)continue;if(nk(d.name)===key||cardAccs(d).some(x=>nk(x.name)===key))return err('その名前はもう使われています。自分のアカウントなら「戻る」→「🔑 ログイン」から入ってください')}}err('')}if(pw.length<4)return err('パスワードは4文字以上にしてください');if(pw!==$('lgPass2').value)return err('パスワードが一致しません');
@@ -5979,15 +6120,20 @@ Math.random=_MR;requestAnimationFrame(loop);
       const A=accs();if(!A.length){for(const k of lsKeys())if(k.startsWith('cr3d-')&&!k.startsWith('cr3d-u')&&k!==AK&&k!==SK&&k!==AUTO)LS.setItem('cr3d-u'+a.id+'-'+k.slice(5),LS.getItem(k))}
       a.ak=await hash(name+':'+pw,'cr3d-admin-v1');a.v=await pv(pw,salt);A.push(a);saveAccs(A);start(a,$('lgKeep').checked)}
     else if(mode==='find'){const name=$('lgName').value.trim();if(!name)return err('名前を入れてください');if(!pw)return err('パスワードを入れてください');
-      const loc=accs().find(a=>a.name===name);if(loc){if(!(await verify(loc,pw)))return err('パスワードが違います');await remember(loc,pw);saveAccs(accs().map(x=>x.id===loc.id?loc:x));return start(loc,$('lgKeep').checked)}
-      err('アカウントを探しています…');const o=await cloud();if(!o)return err('この端末にはそのアカウントがありません（オンラインで探せませんでした）');
-      let C=cardAccs(await myCard(o)).filter(x=>x.name===name);if(!C.length){const all=await allCards(o.db);for(const d of Object.values(all))C=C.concat(cardAccs(d).filter(x=>x.name===name))}
-      if(!C.length)return err('その名前のアカウントが見つかりません');let hit=null;for(const c of C.slice(0,6))if((await pv(pw,c.salt))===c.v){hit=c;break}if(!hit)return err('パスワードが違います');
+      const loc=accs().find(a=>!a.moved&&NK(a.name)===NK(name));if(loc){if(!(await verify(loc,pw)))return err('パスワードが違います');await remember(loc,pw);saveAccs(accs().map(x=>x.id===loc.id?loc:x));return start(loc,$('lgKeep').checked)}
+      err('アカウントを探しています…');const o=await cloud();if(!o)return err(MSG.net);
+      let C=cardAccs(await myCard(o)).filter(x=>NK(x.name)===NK(name));if(!C.length){const all=await allCards(o.db);for(const d of Object.values(all))C=C.concat(cardAccs(d).filter(x=>NK(x.name)===NK(name)))}
+      if(!C.length)return err(MSG.notfound);let hit=null;for(const c of C.slice(0,6))if((await pv(pw,c.salt))===c.v){hit=c;break}if(!hit)return err('パスワードが違います');
       const a={id:hit.id,name:hit.name,salt:hit.salt,v:hit.v,created:Date.now(),last:0};await remember(a,pw);const A=accs().filter(x=>x.id!==a.id);A.push(a);saveAccs(A);start(a,$('lgKeep').checked)}
     else{const a=sel;if(!(await verify(a,pw)))return err('パスワードが違います');if(mode!=='del'){await remember(a,pw);saveAccs(accs().map(x=>x.id===a.id?a:x))}
       if(mode==='del'){for(const k of lsKeys())if(k.startsWith('cr3d-u'+a.id+'-'))LS.removeItem(k);saveAccs(accs().filter(x=>x.id!==a.id));list()}else start(a,$('lgKeep').checked)}});
   try{list()}catch(e){guest()}
-  if(!LS.getItem('cr3d-noauto')){const sub=$('lgSub'),t0=sub.textContent;sub.textContent='前回のログインを確認しています…';
+  if(FB){const sub=$('lgSub'),t0=sub.textContent;
+    if(known&&!known.fb){form('login',known);$('lgSub').textContent='ログインの仕組みが新しくなりました。'+known.name+' のパスワードを一度だけ入れてください（セーブはそのまま引き継ぎます）'}
+    else if((known&&known.fb)||!LS.getItem('cr3d-noauto')){sub.textContent='前回のログインを確認しています…';
+      (async()=>{const u=await FB.current();if(begun)return;if(mode==='list')sub.textContent=t0;if(!u||mode!=='list')return;const k=accs().find(x=>x.id==='F'+u.uid);if(!k&&!u.name)return;
+        fbStart({uid:u.uid,name:(k&&k.name)||u.name},!!LS.getItem(AUTO)||!known,null,t=>{if(mode==='list')sub.textContent=t})})()}}
+  else if(!LS.getItem('cr3d-noauto')){const sub=$('lgSub'),t0=sub.textContent;sub.textContent='前回のログインを確認しています…';
     (async()=>{const o=await cloud(),d=o&&await myCard(o);if(begun)return;sub.textContent=mode==='list'?t0:sub.textContent;if(!d||typeof d.auto!=='string')return;const c=cardAccs(d).find(x=>x.id===d.auto);if(!c||mode!=='list')return;
       let a=accs().find(x=>x.id===c.id);if(!a){a={id:c.id,name:c.name,salt:c.salt,v:c.v,created:Date.now(),last:0};const A=accs();A.push(a);saveAccs(A)}start(a,true)})()}})();
 </script>

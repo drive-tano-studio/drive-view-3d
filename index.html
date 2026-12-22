@@ -8,13 +8,13 @@
 <meta name="theme-color" content="#0c0e12">
 <title>ドライブ＆ビュー 3D</title>
 <meta name="claude:search" content="ブラウザで遊ぶ3Dのオープンワールド・ドライブゲーム。人で街を歩き、車に乗って自由に走り、サーキット場ではCPU5台と3周のレースができる。スマホ横画面向けの操作、ミニマップと目的地案内、時間帯と天気、ブラウザへの自動セーブ。">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=M+PLUS+1p:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=M+PLUS+1p:wght@500;700;800&family=Outfit:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* ===== design tokens: one quiet look for every panel, label and button ===== */
 :root{color-scheme:dark;
   --pan:rgba(12,14,18,.56);--pan2:rgba(16,18,23,.9);--line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.32);
   --fill:rgba(255,255,255,.08);--fill2:rgba(255,255,255,.16);--ink:#fff;--mute:rgba(255,255,255,.72);--acc:#cfdae6;--pri:#eef1f4;--priInk:#15181d;
-  --r:14px;--fs:14px;--ui:"M PLUS 1p",system-ui,sans-serif;--num:"Chakra Petch","M PLUS 1p",sans-serif;
+  --r:14px;--fs:14px;--ui:"Outfit","Zen Kaku Gothic New","M PLUS 1p",system-ui,sans-serif;--num:"Outfit","Zen Kaku Gothic New",sans-serif;
   --st:max(10px,env(safe-area-inset-top));--sb:max(10px,env(safe-area-inset-bottom));--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right))}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;background:#0c0e12;color:var(--ink);font:500 var(--fs)/1.5 var(--ui);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
@@ -327,6 +327,20 @@ body:not(.touch) .vehH{bottom:calc(var(--sb) + 20px)}body.drive.touch.veh .vehH{
 /* settings rows never spill past the panel edge: options shrink, then drop under the label */
 .sgrid .opt{flex-wrap:wrap;row-gap:4px;padding-top:4px;padding-bottom:4px}.sgrid .opt>span{flex:1 1 auto;min-width:5em}
 .sgrid .opt>.seg{flex:0 1 auto;max-width:100%;min-width:0;margin-left:auto}.sgrid .opt>.seg button{min-width:46px;padding:0 9px}
+
+/* ===== app icons, lobby, compact prompts ===== */
+.phIcon i svg{position:relative;width:36px;height:36px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25))}.phIcon i::before{opacity:.55}.phIcon .phN{font:600 11.5px "Outfit",var(--ui);letter-spacing:.1px}
+.phIcon i{border-radius:16px;box-shadow:0 4px 10px rgba(0,0,0,.28),inset 0 0 0 .5px rgba(255,255,255,.25)}
+.prTop .prAv{width:46px;height:46px;border-radius:50%;background:linear-gradient(160deg,#9aa3b2,#5d6573);display:block;flex:none}
+#lobby{margin:4px 0 12px}#lobby .lbH{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 2px 8px;font:700 15px var(--ui);letter-spacing:.3px}#lobby .lbH em{font:500 12px var(--ui);color:var(--mute);font-style:normal}
+#lobby .lbG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#lobby .lbG button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 12px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:#fff;cursor:pointer;min-height:86px}
+#lobby .lbG button b{font:700 14.5px var(--ui)}#lobby .lbG button small{font:500 11.5px/1.45 var(--ui);color:var(--mute)}#lobby .lbG button.on{background:rgba(255,255,255,.92);color:#111;border-color:#fff}#lobby .lbG button.on small{color:#444}
+#lobby #lbNow{margin:8px 2px 0;font:500 12px var(--ui);color:var(--mute)}
+@media (max-width:560px){#lobby .lbG{grid-template-columns:1fr}#lobby .lbG button{min-height:0;padding:10px 12px}}
+.act{min-width:0;min-height:40px;padding:0 16px;font-size:14px;border-radius:20px;letter-spacing:.2px}
+.entB{min-height:32px;padding:5px 11px;font-size:12.5px;border-width:1px;border-radius:16px;max-width:min(200px,42vw)}
+body:not(.touch) .act::after{content:'E';display:inline-grid;place-items:center;margin-left:8px;width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.9);color:#111;font:700 11px var(--ui)}
+body.mlook{cursor:none}
 </style>
 </head>
 <body>
@@ -1078,9 +1092,16 @@ const BRAND={'ラーメン':['麺処 ひなた','RAMEN'],'美容室':['lumière'
  '八百屋':['青果 まるやま','VEGETABLES'],'花屋':['fleur','FLOWER SHOP'],'本屋':['灯台堂書店','BOOKS'],'コンビニ':['DAILY MART','24H'],'床屋':['BARBER 三色','BARBER'],'定食屋':['定食 ふくや','SET MEALS'],'カフェ':['CAFE mokumoku','COFFEE'],'魚屋':['鮮魚 魚吉','FISH'],'銭湯':['松の湯','PUBLIC BATH'],'郵便局':['〒 中央郵便局','POST OFFICE'],
  'チューニング':['GARAGE TUNE','CAR PARTS'],'洋服':['STYLE CLOSET','CLOTHING'],'ケーキ屋':['Pâtisserie Lune','CAKES'],'寿司':['寿司 一心','SUSHI'],'焼き鳥':['やきとり 鳥丸','YAKITORI'],'スーパー':['FRESH MARKET','SUPERMARKET'],'武器屋':['ARMS 武器','SHOOTING'],'靴屋':['SHOE LAB','SHOES'],'眼鏡店':['眼鏡のミライ','EYEWEAR'],
  '電器店':['でんき館','ELECTRONICS'],'雑貨屋':['ZAKKA tete','GENERAL STORE'],'古着屋':['VINTAGE ROOT','USED CLOTHING'],'和菓子':['和菓子 きくや','JAPANESE SWEETS'],'文具店':['文具 ペンと紙','STATIONERY'],'スポーツ用品':['SPORTS BASE','SPORTS']};
-function fascia(g,x,y,W,H,n,c){const B=BRAND[n]||[n,''],dark=new T3.Color(c).multiplyScalar(.35);g.fillStyle='#'+dark.getHexString();g.fillRect(x,y,W,H);g.fillStyle=c;g.fillRect(x,y,Math.max(6,W*.014),H);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x,y,W,2);
-  const ser=/[a-z]/.test(B[0])&&!/[A-Z]{3}/.test(B[0]);let f=Math.round(H*.5);const fam=ser?'Georgia,"Times New Roman",serif':'"M PLUS 1p",sans-serif';g.font=(ser?'italic 600 ':'700 ')+f+'px '+fam;while(g.measureText(B[0]).width>W*.62&&f>10){f-=2;g.font=(ser?'italic 600 ':'700 ')+f+'px '+fam}
-  g.textBaseline='middle';g.textAlign='left';g.fillStyle='#f3efe6';g.fillText(B[0],x+W*.06,y+H*.52);g.font='600 '+Math.round(H*.2)+'px sans-serif';g.fillStyle='rgba(243,239,230,.62)';g.textAlign='right';g.fillText(B[1],x+W*.96,y+H*.54);g.textAlign='left'}
+function fascia(g,x,y,W,H,n,c){const B=BRAND[n]||[n,''],base=new T3.Color(c),lum=base.r*.3+base.g*.59+base.b*.11,top=base.clone().lerp(new T3.Color(1,1,1),.12),bot=base.clone().multiplyScalar(.72);
+  // a real fascia: brand-coloured panel, soft top light, brushed metal edges, round logo with the initial, name + English line
+  const gr=g.createLinearGradient(0,y,0,y+H);gr.addColorStop(0,'#'+top.getHexString());gr.addColorStop(1,'#'+bot.getHexString());g.fillStyle=gr;g.fillRect(x,y,W,H);
+  g.fillStyle='rgba(255,255,255,.14)';g.fillRect(x,y,W,H*.08);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x,y+H*.92,W,H*.08);
+  const mg=g.createLinearGradient(0,y,0,y+3);mg.addColorStop(0,'#d9dcdf');mg.addColorStop(1,'#8f9499');g.fillStyle=mg;g.fillRect(x,y,W,Math.max(2,H*.04));g.fillRect(x,y+H-Math.max(2,H*.04),W,Math.max(2,H*.04));
+  const ink=lum>.62?'#1d1f23':'#ffffff',sub=lum>.62?'rgba(29,31,35,.62)':'rgba(255,255,255,.7)',R=H*.32,cx=x+H*.2+R,cy=y+H*.5;
+  g.fillStyle=lum>.62?'#1d1f23':'#ffffff';g.beginPath();g.arc(cx,cy,R,0,6.283);g.fill();g.fillStyle='#'+base.getHexString();const ini=[...String(B[0]).replace(/^[^A-Za-z0-9\u3040-\u30ff\u4e00-\u9fff]+/,'')][0]||'・';
+  g.font='900 '+Math.round(R*1.25)+'px "Zen Kaku Gothic New","Outfit","M PLUS 1p",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ini,cx,cy+R*.05);
+  const tx0=cx+R+H*.22,maxW=W-(tx0-x)-W*.04;let f=Math.round(H*.46);const fam='"Zen Kaku Gothic New","Outfit","M PLUS 1p",sans-serif';g.font='900 '+f+'px '+fam;while(g.measureText(B[0]).width>maxW*.95&&f>10){f-=2;g.font='900 '+f+'px '+fam}
+  g.textAlign='left';g.fillStyle=ink;g.fillText(B[0],tx0,y+H*(B[1]?.43:.52));if(B[1]){g.font='600 '+Math.round(H*.17)+'px "Outfit",sans-serif';g.fillStyle=sub;const t=String(B[1]).toUpperCase().split('').join(String.fromCharCode(8202));g.fillText(t,tx0+1,y+H*.77)}}
 const SIGNT=tex(1024,2048,(g)=>{g.fillStyle='#202226';g.fillRect(0,0,1024,2048);SHOPS2.forEach(([n,c],i)=>{const x=(i%2)*512,y=(i/2|0)*72;if(!n.includes('組')){fascia(g,x,y,512,72,n,c);return}g.fillStyle=c;g.fillRect(x,y,512,72);
   const gold=n.includes('組');g.fillStyle=gold?'#d4b25a':'rgba(255,255,255,.12)';g.fillRect(x,y+66,512,6);const ic=SHOPICON[n],tx=SIGNTXT[n]||n,iw=ic?74:0;let f=62;g.font='800 '+f+'px "M PLUS 1p",sans-serif';while(g.measureText(tx).width>490-iw&&f>24){f-=3;g.font='800 '+f+'px "M PLUS 1p",sans-serif'}
   g.textBaseline='middle';const tw=g.measureText(tx).width,x0=x+256-(tw+iw)/2;
@@ -1131,7 +1152,14 @@ function groundFloor(f,ax,az,kind){const{L,tx,tz,nx,nz}=f,yaw=Math.atan2(nx,nz),
       if(nm==='八百屋'||nm==='花屋'||nm==='魚屋'){const n2=Math.max(2,Math.floor((w-1)/.9));for(let i=0;i<n2;i++){const sx=m+(i-(n2-1)/2)*.85,[x,y,z]=P(sx,.42,.62);VC.push({g:at(new T3.BoxGeometry(.75,.36,.55),x,y,z,yaw),c:col(nm==='魚屋'?'#d8dde2':'#9a7650')});
         const top=nm==='八百屋'?pick(['#d23a24','#e8a21c','#3f8f2a','#f2d64a','#7a3f8f','#2f6b2a']):nm==='花屋'?pick(['#e85a8a','#f2c12e','#ffffff','#c2457a','#ff8a3c']):pick(['#9fb4c4','#c9d4dc']);
         VC.push({g:at(new T3.BoxGeometry(.66,.12,.46),x,y+.22,z,yaw),c:col(top)})}}
-      const aw=at(new T3.BoxGeometry(w-.2,.06,1.1).rotateX(.26),...P(m,2.62,.55),yaw);VC.push({g:aw,c:col(pick(['#b8241c','#2f5d50','#27406b','#d9a52a','#5a5f66','#e9e6df']))})}
+      {const ac=col(pick(['#b8241c','#2f5d50','#27406b','#d9a52a','#5a5f66','#e9e6df','#1f4a3a','#7a1f2a']));const aw=at(new T3.BoxGeometry(w-.2,.05,1.1).rotateX(.26),...P(m,2.62,.55),yaw);VC.push({g:aw,c:ac});
+        VC.push({g:at(new T3.BoxGeometry(w-.2,.26,.03),...P(m,2.36,1.08),yaw),c:ac.clone().multiplyScalar(.78)});
+        for(const e_ of[-1,1])VC.push({g:at(new T3.BoxGeometry(.03,.03,1.05).rotateX(.6),...P(m+e_*(w/2-.25),2.4,.5),yaw),c:col('#3a3d42')})}
+      if(Math.random()<.55)for(const e_ of[-1,1]){const px=m+e_*(w/2-.45);if(Math.abs(px-m)<.9)continue;const[x,y,z]=P(px,.2,.42);VC.push({g:at(new T3.CylinderGeometry(.2,.16,.4,10),x,y,z,yaw),c:col(pick(['#3a3d42','#e9e6df','#8a5a3a']))});
+        VC.push({g:at(new T3.IcosahedronGeometry(.3,0).scale(1,1.25,1),x,y+.5,z,yaw),c:col(pick(['#2f6b2a','#3f7a32','#2a5a2a']))})}
+      if(/ラーメン|カフェ|定食|居酒屋|パン|ケーキ|寿司|焼き鳥/.test(nm)&&Math.random()<.7){const[x,y,z]=P(m+(Math.random()<.5?-1:1)*Math.min(1.3,w/2-.6),.5,1.05);
+        for(const t_ of[-1,1])VC.push({g:at(new T3.BoxGeometry(.58,.9,.03).translate(0,0,0).rotateX(t_*.2),x,y,z+0,yaw),c:col('#232527')});VC.push({g:at(new T3.BoxGeometry(.5,.7,.035),x,y+.03,z,yaw),c:col('#2e3a33')})}
+      VC.push({g:at(new T3.BoxGeometry(1.4,.02,.7),...P(m,.012,.45),yaw),c:col('#3c3a36')})}
     else if(typ==='shutter'){ATL.push(at(atlasQuad(w-.6,2.55,10),...P(m,1.28,.03),yaw));VC.push({g:at(new T3.BoxGeometry(w-.4,.34,.3),...P(m,2.72,.15),yaw),c:col('#8e9398')})}
     else if(typ==='door'){ATL.push(at(atlasQuad(1.9,2.35,11),...P(m,1.18,.03),yaw));VC.push({g:at(new T3.BoxGeometry(2.9,.14,1.3),...P(m,2.7,.65),yaw),c:col('#d9d6cf')});
       VC.push({g:at(new T3.BoxGeometry(2.6,.12,.05),...P(m,2.82,.02),yaw),c:col('#2a2c30')})}
@@ -3665,6 +3693,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-23a',d:'12月23日',t:['ログインしたら待機画面：公開・個人・一部公開サーバーを選んで遊べます','スマホのアプリを本物風のアイコンと英語名に（Maps・Messages・Inventory など）。管理者にはAdminアプリ','Messages はトークとフレンドだけに。「持ち物」は「インベントリ」になり、スマホでも見られます','パソコン：画面をクリックするとマウスで視点、左クリックでパンチ（Escで解除）','文字のフォントを新しく。頭の上の名前と「乗る」の表示を小さく見やすく','お店の看板・日よけ・植木・立て看板・玄関マットで本物の店らしく。ヘリのつや・ガラス・回転翼のぶれ・ライト','「前の版で遊ぶ」を削除']},
  {v:'2026-12-22h',d:'12月22日',t:['服・髪型の17体を最新版に差し替え（ジャンプでポケットが伸びる問題の修正、振りかぶって殴る大きなパンチ）','しゃがむボタン（パソコンはX）：しゃがんだまま歩くとゆっくり進みます','😀 エモート（パソコンはG）：手を振る・お辞儀・ダンス・座る（ベンチの前で）・拍手・いいね','地面に写真の素材：アスファルト・歩道のコンクリートとタイル・駅前の石畳・商店街のレンガ・公園の芝生と土、横断歩道とマンホール。遠くは軽い版','車から降りた時、体の向きが勝手に変わらないように（座っていた時の向きのまま降ります）']},
  {v:'2026-12-22g',d:'12月22日',t:['道路と歩道の境目に縁石と側溝の汚れを付け、遠くでも道路に芝生が透けて見えないように','車・人・木・電柱・街灯の足元に影を付けて、浮いて見えないように','夕方は暖かい色の低い光と長い影に。街灯と窓の明かりも夕方から点きます','遠くの窓に空の映り込みと、カーテン・ブラインド・レースの違い。店のガラスは中の棚や照明が見えるように','車の塗装に深み（下地＋クリア）、タイヤの溝、穴あきのブレーキ。運転者の頭が屋根を突き抜けないように','木の葉を「塊」から、枝先の小枝と葉の集まりに。公園のケヤキと桜も作り直し、木ごとに形と色が少しずつ違います']},
  {v:'2026-12-22f',d:'12月22日',t:['ほかの人がもう使っている名前では、新しいアカウントを作れないように（全角・半角や大文字・小文字の違いも同じ名前として扱います）']},
@@ -5773,6 +5802,89 @@ async function groundLoad(){if(GND_ON)return;GND_ON=true;const S_=window.__SLABM
     {const t=await gTex('curb','.jpg');if(t&&window.__KERBM){t.repeat.set(1,1);window.__KERBM.map=t;window.__KERBM.color.set(0xffffff);window.__KERBM.needsUpdate=true}}
   }catch(e){console.warn('ground',e)}}
 {const st=()=>{if(window.__GO){setTimeout(groundLoad,coarse?2500:800);return}setTimeout(st,700)};st()}
+
+// ================= look & feel: real app icons with English names, a lobby to pick the server, Inventory, simpler Messages, Admin app, compact labels, mouse play on PC =================
+// ---- phone apps: one clean set; English names; icons drawn as glyphs on coloured tiles (no emoji) ----
+const ICO={
+  map:'<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4v13M15 6.5v13" stroke="#fff" stroke-width="1.8"/><circle cx="17.5" cy="9" r="2.2" fill="#ff3b30" stroke="#fff" stroke-width="1"/>',
+  chat:'<path d="M12 4.5c-4.7 0-8.5 3.1-8.5 7 0 2.1 1.1 4 2.9 5.3L5.6 20l3.7-1.9c.9.3 1.8.4 2.7.4 4.7 0 8.5-3.1 8.5-7s-3.8-7-8.5-7Z" fill="#fff"/>',
+  sns:'<rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3.8" fill="none" stroke="#fff" stroke-width="2"/><circle cx="16.9" cy="7.2" r="1.2" fill="#fff"/>',
+  items:'<path d="M12 3.5 20 7.6v8.8L12 20.5 4 16.4V7.6L12 3.5Z" fill="#fff"/><path d="M4.4 7.8 12 11.7l7.6-3.9M12 11.7v8.6" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.5"/><path d="m8 5.6 7.8 4" stroke="rgba(0,0,0,.2)" stroke-width="1.4"/>',
+  wallet:'<rect x="3.5" y="6" width="17" height="13" rx="3" fill="#fff"/><path d="M3.5 9.5h17" stroke="rgba(0,0,0,.22)" stroke-width="2.4"/><rect x="14" y="12.5" width="6.5" height="3.6" rx="1.8" fill="rgba(0,0,0,.25)"/>',
+  work:'<rect x="3.5" y="8" width="17" height="11" rx="2.5" fill="#fff"/><path d="M9 8V6.2c0-.7.6-1.2 1.2-1.2h3.6c.7 0 1.2.5 1.2 1.2V8" fill="none" stroke="#fff" stroke-width="1.9"/><path d="M3.5 12.5h17" stroke="rgba(0,0,0,.2)" stroke-width="1.6"/>',
+  car:'<path d="M5 15.5V12l1.8-4.2c.3-.7 1-1.1 1.7-1.1h7c.7 0 1.4.4 1.7 1.1L19 12v3.5" fill="#fff"/><rect x="3.8" y="11.5" width="16.4" height="5" rx="1.6" fill="#fff"/><path d="M7.6 8.2h8.8l1.2 3H6.4l1.2-3Z" fill="rgba(0,0,0,.25)"/><circle cx="7.7" cy="17.3" r="1.9" fill="#222" stroke="#fff" stroke-width="1"/><circle cx="16.3" cy="17.3" r="1.9" fill="#222" stroke="#fff" stroke-width="1"/>',
+  notes:'<path d="M12 4a5 5 0 0 0-5 5v3.6L5.3 16h13.4L17 12.6V9a5 5 0 0 0-5-5Z" fill="#fff"/><path d="M10 18a2 2 0 0 0 4 0" fill="none" stroke="#fff" stroke-width="1.9"/>',
+  settings:'<path d="M12 8.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4Zm8.2 2.3-1.7-.4-.5-1.3.9-1.5-1.7-1.7-1.5.9-1.3-.5-.4-1.7h-2.4l-.4 1.7-1.3.5-1.5-.9-1.7 1.7.9 1.5-.5 1.3-1.7.4v2.4l1.7.4.5 1.3-.9 1.5 1.7 1.7 1.5-.9 1.3.5.4 1.7h2.4l.4-1.7 1.3-.5 1.5.9 1.7-1.7-.9-1.5.5-1.3 1.7-.4v-2.4Z" fill="#fff" fill-rule="evenodd"/>',
+  admin:'<path d="M12 3.5 5 6v5.5c0 4.3 3 7.7 7 9 4-1.3 7-4.7 7-9V6l-7-2.5Z" fill="#fff"/><path d="m9 12 2.2 2.2L15.3 10" fill="none" stroke="#1d4ed8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'};
+const APPDEF=[['map','Maps','linear-gradient(160deg,#5ad06a,#1f9e46)'],['chat','Messages','linear-gradient(160deg,#5df07c,#13b544)'],['sns','Snapgram','linear-gradient(45deg,#f9ce34,#ee2a7b 50%,#6228d7)'],
+  ['items','Inventory','linear-gradient(160deg,#ffb340,#ff6a00)'],['wallet','Wallet','linear-gradient(160deg,#2b2d33,#0d0e11)'],['work','Jobs','linear-gradient(160deg,#7d8bff,#3d43d8)'],
+  ['car','Garage','linear-gradient(160deg,#ff5f57,#c4161c)'],['notes','Alerts','linear-gradient(160deg,#ff6b6b,#e0322b)'],['settings','Settings','linear-gradient(160deg,#a9adb6,#5d626e)']];
+HOMEAPPS.length=0;for(const[id,n,c]of APPDEF)HOMEAPPS.push([id,n,ICO[id],c]);
+const ADMAPP=['admin','Admin',ICO.admin,'linear-gradient(160deg,#3b82f6,#1d4ed8)'];
+function appsSync(){APPS.length=0;APPS.push(...HOMEAPPS);if(typeof ADMIN!=='undefined'&&(ADMIN||OWNER))APPS.push(ADMAPP);if(PH.on&&!PH.app)phHome()}
+appsSync();
+// tabs: Inventory first; Messages = Talk + Friends only
+PGRP.items[0][1]='インベントリ';PGRP.chat=[['chat','トーク'],['friends','フレンド']];
+{const a0=admCheck;admCheck=async function(){await a0();PGRP.chat=PGRP.chat.filter(t=>t[0]==='chat'||t[0]==='friends');appsSync()}}
+// the friend tab opens with my own name and friend ID (for swapping IDs)
+{const f0=PHA.friends;PHA.friends=function(){const me=NET2.uid,d=card(`<div class="prTop"><i class="prAv"></i><div><b></b><small>あなたのフレンドID</small><em>${me?FID(me):'—'}</em></div></div><div class="phRow"></div>`);d.querySelector('b').textContent=PNAME;
+  btn(d.querySelector('.phRow'),'IDをコピー',()=>{try{navigator.clipboard.writeText(FID(me));flashToast('コピーしました',1200)}catch(_){flashToast(FID(me),2400)}},'sub');if(!NET2.ready)card('<p class="phMuted">オンラインにつながると、IDを交換して話せます。</p>');f0()}}
+// the phone home: icons are SVG tiles
+phHome=function(){PH.app=null;phLeaveSettings();$('phApp').hidden=true;$('phHome').hidden=false;const H=$('phHome');H.innerHTML='';
+  try{const g=goalNext(),r=goalRate(),b=document.createElement('button');b.className='phGoal';b.innerHTML=g?`<small>次の目標<em>達成率 ${r}%</em></small><b>${g[1]}</b><i><u style="width:${r}%"></u></i>`:`<small>目標<em>達成率 100%</em></small><b>すべての目標を達成しました！</b><i><u style="width:100%"></u></i>`;b.addEventListener('click',()=>{audio();phOpen('ach')});H.appendChild(b)}catch(_){}
+  for(const[id,n,ic,c]of APPS){const b=document.createElement('button');b.className='phIcon';const u=grpB(id);b.innerHTML=`<i style="background:${c}"><svg viewBox="0 0 24 24">${ic}</svg></i><span class="phN">${n}</span>${u?`<u>${u}</u>`:''}`;b.addEventListener('click',()=>{audio();phOpen(id)});H.appendChild(b)}};
+{const po=phOpen;phOpen=function(id){po(id);const H=HOMEAPPS.find(a=>a[0]===grpOf(id))||(id==='admin'?ADMAPP:null);if(H)$('phTitle').textContent=H[1]}}
+// Inventory: from the menu / I key it opens in the phone
+openInv=function(){if(talkOn||bigOn)return;phToggle(true);phOpen('inv')};
+
+// ---- lobby: the menu is the waiting room; pick public / private / friends server, then play ----
+{const T=$('title').querySelector('.box'),M=$('mMain');const L=document.createElement('div');L.id='lobby';L.innerHTML=`<div class="lbH"><span>サーバーを選んで遊ぶ</span><em id="lbWho"></em></div><div class="lbG">
+  <button data-s="pub"><b>公開サーバー</b><small>誰でも入れる。街でほかのプレイヤーと会えます</small></button>
+  <button data-s="solo"><b>個人サーバー</b><small>自分だけ。ほかの人は入れません</small></button>
+  <button data-s="fr"><b>一部公開サーバー</b><small>フレンドIDで招待した友達とだけ</small></button></div><p id="lbNow"></p>`;T.insertBefore(L,M);
+  const draw=()=>{const t=MYSRV.type;for(const b of L.querySelectorAll('.lbG button'))b.classList.toggle('on',b.dataset.s===(t==='pub'?'pub':t==='solo'?'solo':t==='admin'?'':'fr'));
+    $('lbNow').textContent='いま：'+srvName()+(NET2.ready?'':'（オンライン未接続のときは1人で遊べます）');$('lbWho').textContent=(window.CR3D_USER||PNAME)+(ADMIN?'・管理者':'')};
+  L.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;audio();const k=b.dataset.s;
+    if(k==='pub')srvJoin({id:'pub',type:'pub'});else if(k==='solo')srvJoin({id:'solo:'+(NET2.uid||'me'),type:'solo'},'🔒 個人サーバーに入りました。ほかのプレイヤーは見えません');
+    else{showMenu(false);phToggle(true);phOpen('server')}draw()});
+  const s0=showMenu;showMenu=function(on){s0(on);if(on)draw()};setTimeout(draw,800);setInterval(()=>{if(inMenu)draw()},3000)}
+// the old version is gone
+{const b=document.querySelector('[data-m="old"]');if(b)b.remove();const iv=document.querySelector('[data-m="inv"]');if(iv)iv.innerHTML='インベントリ<small>持ち物・服・車（キー：I）</small>'}
+{const b=document.createElement('button');b.dataset.m='lobby';b.innerHTML='サーバーを変える<small>公開・個人・一部公開</small>';const r=document.querySelector('[data-m="garageSel"]');if(r)r.parentElement.insertBefore(b,r);
+  b.addEventListener('click',e=>{e.stopPropagation();audio();$('lobby').scrollIntoView({behavior:'smooth',block:'start'})})}
+
+// ---- name over the head: small, clean pill ----
+nameCanvas=function(t){const c=document.createElement('canvas'),g=c.getContext('2d'),F='700 34px "Zen Kaku Gothic New","Outfit",sans-serif';g.font=F;const w=Math.ceil(g.measureText(t).width)+46;c.width=w;c.height=60;g.font=F;
+  g.fillStyle='rgba(10,12,16,.55)';g.beginPath();if(g.roundRect)g.roundRect(1,8,w-2,44,22);else g.rect(1,8,w-2,44);g.fill();g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=2;g.stroke();
+  g.fillStyle='#5ee07a';g.beginPath();g.arc(22,30,6,0,6.283);g.fill();g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.fillText(t,34,31);return c};
+{const sc=s=>{s.scale.multiplyScalar(.62)};retag(NTAG,PNAME);sc(NTAG);const r0=retag;retag=function(s,t){r0(s,t);sc(s)}}
+
+// ---- PC: click the game to steer the camera with the mouse; left click punches; Esc lets go ----
+if(!touchDev){const cvs=R.domElement;let lockT=0;
+  const can=()=>!inMenu&&!PH.on&&!bigOn&&!talkOn&&$('gar').hidden&&!(CCR&&CCR.on)&&!CSEQ;
+  cvs.addEventListener('mousedown',e=>{if(e.button!==0)return;if(document.pointerLockElement===cvs){if(mode==='walk'){try{attack()}catch(_){}}return}if(can()){try{cvs.requestPointerLock()}catch(_){}lockT=performance.now()}});
+  document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==cvs)return;if(!can()){document.exitPointerLock();return}const dx=e.movementX||0,dy=e.movementY||0;if(Math.abs(dx)+Math.abs(dy)<1)return;
+    toOrbit();toy-=dx*.0034*CAMS;top_=clamp(top_+dy*.0028*CAMS,.04,1.2);oy=toy;op=top_;camDragT=performance.now()});
+  document.addEventListener('pointerlockchange',()=>{document.body.classList.toggle('mlook',document.pointerLockElement===cvs);if(document.pointerLockElement===cvs)showHint('マウスで視点・左クリックでパンチ・Escで解除',4)});
+  setInterval(()=>{if(document.pointerLockElement===cvs&&!can())document.exitPointerLock()},300);
+  setTimeout(()=>{try{showHint('画面をクリックするとマウスで視点を動かせます（WASDで移動・Eで乗る/話す・Pでスマホ）',6)}catch(_){}},9000)}
+
+// ================= signs redrawn once the new fonts are in; helicopters: glossy paint, tinted glass, rotor blur, navigation lights =================
+try{document.fonts&&document.fonts.load('900 40px "Zen Kaku Gothic New"').then(()=>document.fonts.load('600 20px "Outfit"')).then(()=>{try{const c=SIGNT.image,g=c.getContext('2d');
+  SHOPS2.forEach(([n,c2],i)=>{const x=(i%2)*512,y=(i/2|0)*72;if(!n.includes('組'))fascia(g,x,y,512,72,n,c2)});SIGNT.needsUpdate=true}catch(_){}})}catch(_){}
+const HBLUR=tex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);const r=g.createRadialGradient(64,64,6,64,64,63);r.addColorStop(0,'rgba(30,30,32,0)');r.addColorStop(.1,'rgba(30,30,32,.6)');r.addColorStop(.85,'rgba(40,40,44,.42)');r.addColorStop(1,'rgba(40,40,44,0)');g.fillStyle=r;g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(20,20,22,.3)';g.lineWidth=2;for(let k=0;k<5;k++){g.beginPath();g.arc(64,64,20+k*9,0,6.283);g.stroke()}});HBLUR.wrapS=HBLUR.wrapT=T3.ClampToEdgeWrapping;
+function heliDress(V){if(V._dr||!V.g||!V.m)return;V._dr=1;
+  V.m.traverse(o=>{if(!o.isMesh)return;const m=o.material,nm=(m.name||'')+(o.name||'');if(m.transparent||/glass|window|canopy/i.test(nm)){o.material=new T3.MeshPhysicalMaterial({color:col('#1d2a36'),roughness:.04,metalness:.2,clearcoat:1,clearcoatRoughness:.02,transparent:true,opacity:.62,envMapIntensity:1.8})}
+    else if(m.isMeshPhysicalMaterial){m.clearcoat=1;m.clearcoatRoughness=.03;m.roughness=Math.min(m.roughness,.32);m.envMapIntensity=1.5}});
+  const bb=new T3.Box3().setFromObject(V.m),sz=bb.getSize(new T3.Vector3()),R=Math.max(sz.x,sz.z)*.5;
+  const d=new T3.Mesh(new T3.CircleGeometry(1,40).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({map:HBLUR,transparent:true,depthWrite:false,opacity:0,side:T3.DoubleSide}));d.scale.set(R,1,R);
+  if(V.rotor){const rp=V.rotor.getWorldPosition(new T3.Vector3());V.g.worldToLocal(rp);d.position.copy(rp);d.position.y+=.05}else d.position.y=bb.max.y-V.g.position.y;V.g.add(d);V.blur=d;
+  const L=(c,x,y,z,s=.09)=>{const m=new T3.Mesh(new T3.SphereGeometry(s,8,6),new T3.MeshBasicMaterial({color:col(c)}));m.position.set(x,y,z);V.g.add(m);return m};
+  const lx=sz.x*.32,hy=(bb.min.y+bb.max.y)/2-V.g.position.y;V.navL=[L('#ff2a2a',lx,hy,0),L('#2aff5a',-lx,hy,0),L('#ffffff',0,hy+.2,-sz.z*.48,.07)];V.beacon=L('#ff3020',0,bb.max.y-V.g.position.y-.35,-.6,.11)}
+{const v0=vehStepAll;vehStepAll=function(dt){v0(dt);const t=performance.now()/1000;for(const V of VEH){if(V.kind!=='heli'||!V.g||!V.g.visible)continue;heliDress(V);
+  if(V.blur){const r=V.rpm||0;V.blur.material.opacity=Math.min(.9,r*r*.9);if(V.rotor)V.rotor.visible=r<.75;V.blur.rotation.y+=dt*r*20}
+  if(V.beacon)V.beacon.visible=((t*1.3)%1)<.12}}}
 const Q='hi';function setQ(q){R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));R.setSize(innerWidth,innerHeight);const m=coarse?1024:2048;sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 setQ(Q);if(GFXQ!=='hi')applyGfx(GFXQ);LD_done('ready');
 applyEnv();placeStart();

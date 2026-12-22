@@ -30,7 +30,7 @@ GitHub Pages で公開した版のオンライン機能（チャット・ほか�
 
 ## 公開のしかた（GitHub Pages）
 
-1. リポジトリのいちばん上に `index.html`、`README.md`、`old/`、`models/` を、フォルダの形のまま置きます。
+1. リポジトリのいちばん上に `index.html`、`README.md`、`models/` を、フォルダの形のまま置きます。
 2. Settings → Pages で、Branch を `main`、フォルダを `/ (root)` にして保存します。
 3. 少し待つと `https://ユーザー名.github.io/リポジトリ名/` で遊べます。
 

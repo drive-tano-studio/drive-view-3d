@@ -469,6 +469,26 @@ body:not(.touch) .vehH{bottom:calc(var(--sb) + 20px)}body.drive.touch.veh .vehH{
 <span id="navSub" hidden></span>
 <div class="fade" id="fade"></div>
 <div class="rot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M3 9a9 9 0 0 1 4-5M21 15a9 9 0 0 1-4 5"/></svg><b id="rotT">横にしてください</b><small id="rotS">設定で「横」に固定されています</small></div>
+<script>window.CR3D_FB={"apiKey": "AIzaSyBpyFwLTCCCcNTeVjXFIM9AsPUEv2WMrBA", "authDomain": "drive-view-3d.firebaseapp.com", "projectId": "drive-view-3d", "storageBucket": "drive-view-3d.firebasestorage.app", "messagingSenderId": "767464975974", "appId": "1:767464975974:web:f3fbbda5e6fd8c1672c7a7"};</script>
+<script>
+// ---- online outside Claude (the GitHub copy): the same small database API, kept in Firebase (Firestore + anonymous sign-in) ----
+// Only runs when the page carries a Firebase config (window.CR3D_FB) and is not inside Claude. Each document is stored as JSON text.
+(function(){const C=window.CR3D_FB;if(!C||window.claude)return;const V='10.12.2';let P=null;
+  const js=u=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ng;document.head.appendChild(s)});
+  const init=()=>P||(P=(async()=>{for(const m of['app','auth','firestore'])await js('https://www.gstatic.com/firebasejs/'+V+'/firebase-'+m+'-compat.js');
+    const fb=window.firebase;if(!fb.apps.length)fb.initializeApp(C);const au=fb.auth();
+    const uid=await new Promise((ok,ng)=>{const un=au.onAuthStateChanged(u=>{if(u){un();ok(u.uid)}else au.signInAnonymously().catch(ng)})});return{fs:fb.firestore(),uid}})().catch(e=>{P=null;throw e}));
+  const dec=d=>{const x=d.data();if(!x)return x;if(typeof x.j==='string'){try{return JSON.parse(x.j)}catch(e){return{}}}return x};
+  const snap=d=>({id:d.id,exists:d.exists,data:()=>dec(d)});
+  const err=e=>{const c=e&&e.code==='permission-denied'?'invalid_argument':e&&e.code==='resource-exhausted'?'quota_exceeded':(e&&e.code)||'error';const x=new Error(e&&e.message||c);x.code=c;return x};
+  const db={doc:p=>({get:async()=>{const{fs}=await init();return snap(await fs.doc(p).get())},
+      set:async v=>{const{fs,uid}=await init();try{await fs.doc(p).set({j:JSON.stringify(v),by:uid,t:Date.now()})}catch(e){throw err(e)}}}),
+    collection:c=>({onSnapshot:(cb,er)=>{let un=null,dead=false;init().then(({fs})=>{if(dead)return;un=fs.collection(c).onSnapshot(s=>cb({docs:s.docs.map(snap),metadata:{fromCache:s.metadata.fromCache}}),e=>er&&er(err(e)))}).catch(e=>er&&er(err(e)));return()=>{dead=true;if(un)un()}}})};
+  const user={id:async()=>(await init()).uid,can:async()=>true,
+    // the first one to register the admin account here owns it (only that browser may change it later)
+    isOwner:async()=>{try{const{fs,uid}=await init();const d=await fs.doc('cfg/admin').get();return!d.exists||(d.data()||{}).by===uid}catch(e){return false}}};
+  window.claude={use:async k=>k==='db'?db:k==='user'?user:null};window.CR3D_ONLINE='firebase'})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script type="text/plain" id="gameJS">

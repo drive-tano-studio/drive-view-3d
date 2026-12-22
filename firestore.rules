@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{col}/{uid} {
+      allow read: if col in ['posts', 'likes', 'chat', 'players'];
+      allow write: if col in ['posts', 'likes', 'chat', 'players']
+        && request.auth != null && request.auth.uid == uid;
+    }
+    match /cfg/admin {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.by == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.by == request.auth.uid;
+    }
+  }
+}

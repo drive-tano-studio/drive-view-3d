@@ -474,10 +474,12 @@ body:not(.touch) .vehH{bottom:calc(var(--sb) + 20px)}body.drive.touch.veh .vehH{
 // ---- online outside Claude (the GitHub copy): the same small database API, kept in Firebase (Firestore + anonymous sign-in) ----
 // Only runs when the page carries a Firebase config (window.CR3D_FB) and is not inside Claude. Each document is stored as JSON text.
 (function(){const C=window.CR3D_FB;if(!C||window.claude)return;const V='10.12.2';let P=null;
-  const js=u=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ng;document.head.appendChild(s)});
+  const why=c=>{c=String(c||'');return /operation-not-allowed|admin-restricted/.test(c)?'Firebase の「Authentication」で「匿名」ログインが有効になっていません':/not-found|failed-precondition/.test(c)?'Firebase の「Firestore」データベースがまだ作られていません':/permission-denied/.test(c)?'Firebase の Firestore の「ルール」がまだ入っていないか、違っています':/load|network|unavailable/.test(c)?'インターネットにつながらないか、Firebase を読み込めません':'Firebase につながりません（'+c+'）'};
+  let shown=false;const say=c=>{window.CR3D_NETERR=c;if(shown)return;shown=true;const go=()=>{if(!document.body){setTimeout(go,500);return}const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#7a1f1f;color:#fff;font:600 13px/1.5 sans-serif;padding:10px 14px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.4)';d.textContent='⚠ オンラインにつながりません：'+why(c)+'（1人で遊ぶ部分はそのまま遊べます）';d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),15000)};go()};
+  const js=u=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>ng({code:'load'});document.head.appendChild(s)});
   const init=()=>P||(P=(async()=>{for(const m of['app','auth','firestore'])await js('https://www.gstatic.com/firebasejs/'+V+'/firebase-'+m+'-compat.js');
     const fb=window.firebase;if(!fb.apps.length)fb.initializeApp(C);const au=fb.auth();
-    const uid=await new Promise((ok,ng)=>{const un=au.onAuthStateChanged(u=>{if(u){un();ok(u.uid)}else au.signInAnonymously().catch(ng)})});return{fs:fb.firestore(),uid}})().catch(e=>{P=null;throw e}));
+    const uid=await new Promise((ok,ng)=>{const un=au.onAuthStateChanged(u=>{if(u){un();ok(u.uid)}else au.signInAnonymously().catch(ng)})});const fs=fb.firestore();fs.doc('cfg/admin').get().catch(e=>say(e&&e.code));return{fs,uid}})().catch(e=>{P=null;say(e&&e.code);throw e}));
   const dec=d=>{const x=d.data();if(!x)return x;if(typeof x.j==='string'){try{return JSON.parse(x.j)}catch(e){return{}}}return x};
   const snap=d=>({id:d.id,exists:d.exists,data:()=>dec(d)});
   const err=e=>{const c=e&&e.code==='permission-denied'?'invalid_argument':e&&e.code==='resource-exhausted'?'quota_exceeded':(e&&e.code)||'error';const x=new Error(e&&e.message||c);x.code=c;return x};

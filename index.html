@@ -444,6 +444,10 @@ body:not(.touch) #menuB.menuIc{display:none!important}
 .mrSel{width:100%;height:36px;border-radius:10px;border:1px solid #d1d1d6;background:#fff;font:500 14px var(--ui);margin:8px 0 2px;padding:0 8px}
 #rwGo:disabled{background:rgba(255,255,255,.85);color:#111;opacity:1}
 .acRow .acI{display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:0}.acRow .acI b{font:700 14px var(--ui);max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acRow .acI small{font:500 12px var(--ui);opacity:.75}
+
+.runB{position:fixed;z-index:22;display:none;width:56px;height:56px;border-radius:50%;padding:0;right:calc(var(--sr) + 92px);bottom:calc(var(--sb) + 14px);touch-action:none}
+body.walk.touch .runB{display:block}body.menu .runB,body.lobbyOn .runB,body.ccOn .runB,body.rwOn .runB{display:none!important}body.stkR .runB{right:auto;left:calc(var(--sl) + 92px)}
+.runB .ic{width:26px;height:26px}
 </style>
 </head>
 <body>
@@ -2642,11 +2646,11 @@ const _v1=new T3.Vector3();
 const carOb=()=>({t:0,x:pos.x,z:pos.z,hx:SPEC.W/2+.05,hz:SPEC.L/2+.05,c:Math.cos(h),s:Math.sin(h)});
 function walkStep(dt,live){if(CSEQ||ME.door>0){ME.v=0;return}if(ME.veh){vehStep(dt,live);return}if(ME.fall&&!ME.down){fallStep(dt);return}if(ME.riding||ME.fish||ME.down||ME.pT>0||(window.ORD_&&ORD_.on)){ME.v=0;return}
   if(live&&JOY.m>.15){const cy=VIEW==='chase'||VIEW==='hood'||VIEW==='top'?camH:camH+oy,th=cy-Math.atan2(JOY.x,JOY.y);let d=th-ME.h;d=Math.atan2(Math.sin(d),Math.cos(d));
-    ME.h+=d*Math.min(1,dt*10);const run=JOY.m>.75,tv=(run?4:1.4*clamp((JOY.m-.15)/.45,.4,1))*Math.max(.35,Math.cos(d));ME.v+=clamp(tv-ME.v,-8*dt,(run?6:5)*dt)}
+    ME.h+=d*Math.min(1,dt*10);const run=JOY.m>.75||window.RUNT_,tv=(window.RUNT_?5.2:run?4:1.4*clamp((JOY.m-.15)/.45,.4,1))*Math.max(.35,Math.cos(d));ME.v+=clamp(tv-ME.v,-8*dt,(run?6:5)*dt)}
   else{// keyboard: W A S D move relative to the camera (W = away from the camera); Shift runs
   const jx=live?(inp.right?1:0)-(inp.left?1:0):0,jy=live?(inp.up?1:0)-(inp.down?1:0):0,run=live&&inp.hb;
   if(jx||jy){const cy=VIEW==='chase'||VIEW==='hood'||VIEW==='top'?camH:camH+oy,th=cy-Math.atan2(jx,jy);let d=th-ME.h;d=Math.atan2(Math.sin(d),Math.cos(d));ME.h+=d*Math.min(1,dt*10);
-    const tv=(run?4:1.6)*Math.max(.3,Math.cos(d));ME.v+=clamp(tv-ME.v,-8*dt,(run?6:5)*dt)}else ME.v+=clamp(-ME.v,-8*dt,5*dt)}
+    const tv=(run?5.2:1.6)*Math.max(.3,Math.cos(d));ME.v+=clamp(tv-ME.v,-8*dt,(run?7:5)*dt)}else ME.v+=clamp(-ME.v,-8*dt,5*dt)}
   const px0=ME.p.x,pz0=ME.p.z;ME.p.x+=Math.sin(ME.h)*ME.v*dt;ME.p.z+=Math.cos(ME.h)*ME.v*dt;OB_Y=ME.yb||0;
   for(let it=0;it<2;it++){let b=null;const co=carOb();for(const[a,q]of[[.28,0],[-.28,0],[0,.28],[0,-.28],[.2,.2],[-.2,.2],[.2,-.2],[-.2,-.2]]){const x=ME.p.x+a,z=ME.p.z+q,c=obstPen(x,z,(ME.jy||0)>.45)||penOb(co,x,z);if(c&&(!b||c.pen>b.pen))b=c}
     if(b){ME.p.x-=b.nx*b.pen;ME.p.z-=b.nz*b.pen}}
@@ -3836,6 +3840,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-23j',d:'12月23日（10）',t:['「走る」ボタン（スマホ）：押すと走る、もう一度押すと歩く。パソコンは Shift。走る速さを少し上げました']},
  {v:'2026-12-23i',d:'12月23日（9）',t:['設定の画質に「最高」を追加（パソコン・新しいiPad向け）。選んだ時だけ、細かい物を作って表示します','最高：物と物のすき間の自然な暗がり、映画のような色合い、画面の端を少し暗く、ギザギザを目立たなく','最高：草むら・茂み・岩・落ち葉、道路工事のバリケードとポール・コーン、交差点のタイヤ跡、くっきりした影']},
  {v:'2026-12-23h',d:'12月23日（8）',t:['設定の一番上に、アカウント名と「初ログイン：○年○月○日」を表示']},
  {v:'2026-12-23g',d:'12月23日（7）',t:['みんなでレース：同じサーバーのプレイヤーを誘ったり、募集中のレースに参加したりして、一緒にレースできます（スマホの Race → コース）','ホストが「スタート」を押すと、全員が同じタイミングでスタート。待っている間に車を選べます','レース中はほかのプレイヤーの車がコースを走り、順位と結果にも入ります']},
@@ -6394,6 +6399,11 @@ function ultraApply(){const on=!!window.ULTRA_;if(on)ultraBuild();if(UG.grp)UG.g
   R.toneMapping=on?T3.NoToneMapping:T3.ACESFilmicToneMapping;scene.traverse(o=>{if(o.material){const M=Array.isArray(o.material)?o.material:[o.material];for(const x of M)x.needsUpdate=true}})}
 {const c0=ccFrame;ccFrame=function(dt){if(!window.ULTRA_)return c0(dt);R.toneMapping=T3.ACESFilmicToneMapping;try{c0(dt)}finally{R.toneMapping=T3.NoToneMapping}}}
 if(store.get('ultra1',false)){window.ULTRA_=true;setTimeout(()=>{try{applyGfx('ultra')}catch(e){console.warn(e)}},1500)}
+// ---- 走る: a button on phones (tap = run on/off), Shift on a keyboard ----
+ICON.runp='<circle cx="14.5" cy="4.6" r="1.9"/><path d="M13.6 8 10.4 11.6l3 2.4-1.6 6M10.4 11.6 7 11M13.6 8l3 3.4 3 .6M11.8 16.2 8 19.6"/>';
+{const b=document.createElement('button');b.id='runB';b.className='runB glassB';b.setAttribute('aria-label','走る');b.innerHTML=`<span class="bIn">${ico('runp')}<small>走る</small></span>`;document.body.appendChild(b);window.RUNT_=false;
+  const set=on=>{window.RUNT_=on;b.classList.toggle('on',on)};b.addEventListener('pointerdown',e=>{e.preventDefault();audio();set(!window.RUNT_)});
+  setInterval(()=>{if(window.RUNT_&&(mode!=='walk'||ME.veh||ME.crouch))set(false)},500)}
 const Q='hi';function setQ(q){R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));R.setSize(innerWidth,innerHeight);const m=coarse?1024:2048;sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 setQ(Q);if(GFXQ!=='hi')applyGfx(GFXQ);LD_done('ready');
 applyEnv();placeStart();

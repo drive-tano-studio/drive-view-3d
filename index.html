@@ -443,6 +443,7 @@ body:not(.touch) #menuB.menuIc{display:none!important}
 .mrInv{background:#fff7e0;border-radius:10px;padding:8px 10px;margin:6px 0}.mrInv p{margin:0 0 6px;font:500 13px var(--ui)}
 .mrSel{width:100%;height:36px;border-radius:10px;border:1px solid #d1d1d6;background:#fff;font:500 14px var(--ui);margin:8px 0 2px;padding:0 8px}
 #rwGo:disabled{background:rgba(255,255,255,.85);color:#111;opacity:1}
+.acRow .acI{display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:0}.acRow .acI b{font:700 14px var(--ui);max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acRow .acI small{font:500 12px var(--ui);opacity:.75}
 </style>
 </head>
 <body>
@@ -547,6 +548,7 @@ body:not(.touch) #menuB.menuIc{display:none!important}
     </div>
     <div id="mSet" hidden style="display:grid;gap:8px">
       <div class="sgrid">
+        <div class="opt acRow"><span>アカウント</span><div class="acI"><b id="acName"></b><small id="acFirst"></small></div></div>
         <div class="opt"><span>音</span><div class="seg" id="segSnd"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
         <div class="opt"><span>マップ</span><div class="seg" id="segM"><button data-v="1">表示</button><button data-v="0">非表示</button></div></div>
         <div class="opt"><span>時間</span><div class="seg" id="segT"><button data-v="day">昼</button><button data-v="eve">夕方</button><button data-v="night">夜</button></div></div>
@@ -627,15 +629,15 @@ body:not(.touch) #menuB.menuIc{display:none!important}
   const AU={nk,
     async lookup(name){let fb;try{fb=await T(load())}catch(e){throw K(e)}const I=await ids(name);try{const d=await T(fb.firestore().doc('names/'+I.h).get());return d.exists?Object.assign({h:I.h},d.data()):null}catch(e){throw K(e)}},
     async signIn(name,pw,keep){const n=await AU.lookup(name);if(!n)throw{kind:'notfound'};const fb=await load(),au=fb.auth(),I=await ids(name,pw);await pers(fb,keep);
-      try{const r=await T(au.signInWithEmailAndPassword(I.email,I.pass));return{uid:r.user.uid,name:n.name||name}}
+      try{const r=await T(au.signInWithEmailAndPassword(I.email,I.pass));return{uid:r.user.uid,name:n.name||name,made:Date.parse(r.user.metadata&&r.user.metadata.creationTime)||+n.t||0}}
       catch(e){const c=String(e&&e.code||'');if(/wrong-password|invalid-credential|invalid-login|invalid-password/.test(c))throw{kind:'badpw'};if(/user-not-found/.test(c))throw{kind:'notfound'};if(/too-many-requests/.test(c))throw{kind:'many'};throw K(e)}},
     async create(name,pw,keep){if(await AU.lookup(name))throw{kind:'taken'};const fb=await load(),au=fb.auth(),fs=fb.firestore(),I=await ids(name,pw);await pers(fb,keep);let u;
       try{u=(await T(au.createUserWithEmailAndPassword(I.email,I.pass))).user}catch(e){if(/email-already-in-use/.test(String(e&&e.code))){try{u=(await T(au.signInWithEmailAndPassword(I.email,I.pass))).user}catch(_){throw{kind:'taken'}}}else throw K(e)}
       try{await u.updateProfile({displayName:name})}catch(e){}
       try{await T(fs.doc('names/'+I.h).set({uid:u.uid,name,t:Date.now()}))}catch(e){const n=await AU.lookup(name).catch(()=>null);if(n&&n.uid!==u.uid){try{await u.delete()}catch(_){}throw{kind:'taken'}}if(!n)throw K(e)}
-      return{uid:u.uid,name}},
+      return{uid:u.uid,name,made:Date.now()}},
     // a login kept from last time (not a guest)
-    async current(){try{const u=await T(ready(),8000);return u&&!u.isAnonymous?{uid:u.uid,name:u.displayName||''}:null}catch(e){return null}},
+    async current(){try{const u=await T(ready(),8000);return u&&!u.isAnonymous?{uid:u.uid,name:u.displayName||'',made:Date.parse(u.metadata&&u.metadata.creationTime)||0}:null}catch(e){return null}},
     async loadSave(uid){const fb=await load();const d=await T(fb.firestore().doc('saves/'+uid).get());return d.exists?d.data():null},
     async putSave(uid,v){const fb=await load();await T(fb.firestore().doc('saves/'+uid).set(v),20000)},
     // old accounts kept in players/ cards (before this change), to move them over
@@ -3834,6 +3836,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-23h',d:'12月23日（8）',t:['設定の一番上に、アカウント名と「初ログイン：○年○月○日」を表示']},
  {v:'2026-12-23g',d:'12月23日（7）',t:['みんなでレース：同じサーバーのプレイヤーを誘ったり、募集中のレースに参加したりして、一緒にレースできます（スマホの Race → コース）','ホストが「スタート」を押すと、全員が同じタイミングでスタート。待っている間に車を選べます','レース中はほかのプレイヤーの車がコースを走り、順位と結果にも入ります']},
  {v:'2026-12-23f',d:'12月23日（6）',t:['スマホに「Race」アプリ：コースを選んで参加、コースごとのプレイヤーランキング（ベストタイムと使った車）、1番使われている車','レースのスタート前に待機画面：持っている車から走る車を選んで「スタート」']},
  {v:'2026-12-23e',d:'12月23日（5）',t:['管理者の所持金は上限（¥9,999,999,999）で止まります','管理者だけ、トークアプリに「見守り」タブ：プレイヤー一覧（オンライン・サーバー・所持金・車・通報数）、プレイヤーごとのメッセージ、個別メッセージ、みんなのトーク、通報']},
@@ -6275,6 +6278,11 @@ setInterval(()=>{if(!NET2.ready)return;const me=NET2.uid;
   L.sort((a,b)=>a.fin!=null&&b.fin==null?-1:b.fin!=null&&a.fin==null?1:a.fin!=null?a.fin-b.fin:b.s-a.s);return L}}
 // after the race: clear the other cars and close the room
 setInterval(()=>{if(!RACE||!RACE.mp){let any=false;for(const g of Object.values(MR.G)){any=true;if(g.m.parent)g.m.parent.remove(g.m)}if(any)MR.G={};if((MR.room&&MR.room.go)||(MR.join&&MR.join.go)){MR.room=null;MR.join=null;plyPush()}}},1500);
+// first login date: kept with the account's save (so it follows the account to other devices) and shown in Settings
+{const f=+store.get('first1',0),c=+window.CR3D_FIRST||Date.now();if(!f||c<f)store.set('first1',c)}
+const jDate=t=>{const d=new Date(t);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'};
+function acctRow(){const n=$('acName'),f=$('acFirst');if(!n)return;n.textContent=(window.CR3D_USER||PNAME||'ゲスト')+(typeof ADMIN!=='undefined'&&ADMIN?'（管理者）':'');const t=+store.get('first1',0);f.textContent=t?'初ログイン：'+jDate(t):''}
+acctRow();setInterval(acctRow,2000);
 const Q='hi';function setQ(q){R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));R.setSize(innerWidth,innerHeight);const m=coarse?1024:2048;sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 setQ(Q);if(GFXQ!=='hi')applyGfx(GFXQ);LD_done('ready');
 applyEnv();placeStart();
@@ -6337,7 +6345,7 @@ Math.random=_MR;requestAnimationFrame(loop);
   if(FB&&$('lgNote'))$('lgNote').textContent='「ログインしたままにする」にすると、次からはログイン画面なしで始まります。名前とパスワードがあれば、別のスマホやパソコンでも同じアカウントで遊べます（セーブ・所持金・車・キャラクターもオンラインに保存されます）。大事なパスワードは使わないでください。';
   let begun=false;
   function start(a,keep){if(begun)return;begun=true;a.last=Date.now();if(a.id!=='guest')saveAccs(accs().map(x=>x.id===a.id?a:x));sessionStorage.setItem(SK,a.id);if(keep)LS.setItem(AUTO,a.id);else LS.removeItem(AUTO);
-    if(keep)LS.removeItem('cr3d-noauto');window.CR3D_ACC=a.id==='guest'||FB?null:{id:a.id,name:a.name,salt:a.salt,v:a.v||null,keep:!!keep};window.CR3D_ACCS=FB?[]:accs().filter(x=>x.v&&!x.fb).slice(-5).map(x=>({id:x.id,name:x.name,salt:x.salt,v:x.v}));window.CR3D_UID=a.fb||null;window.CR3D_PREFIX='cr3d-u'+a.id+'-';window.CR3D_USER=a.name;window.CR3D_AK=a.id==='guest'||FB?null:(a.ak||null);$('login').remove();
+    if(keep)LS.removeItem('cr3d-noauto');window.CR3D_ACC=a.id==='guest'||FB?null:{id:a.id,name:a.name,salt:a.salt,v:a.v||null,keep:!!keep};window.CR3D_ACCS=FB?[]:accs().filter(x=>x.v&&!x.fb).slice(-5).map(x=>({id:x.id,name:x.name,salt:x.salt,v:x.v}));window.CR3D_UID=a.fb||null;window.CR3D_FIRST=a.id==='guest'?0:(+a.created||0);window.CR3D_PREFIX='cr3d-u'+a.id+'-';window.CR3D_USER=a.name;window.CR3D_AK=a.id==='guest'||FB?null:(a.ak||null);$('login').remove();
     const B=document.createElement('div');B.id='boot';B.style.cssText='position:fixed;inset:0;z-index:99999;background:#0e1420;color:#e8eefc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:600 15px system-ui,sans-serif';
     B.innerHTML='<div style="font-size:22px;font-weight:800">ドライブ＆ビュー 3D</div><div style="width:min(70vw,320px);height:10px;border-radius:6px;background:#26314a;overflow:hidden"><i id="bootBar" style="display:block;height:100%;width:3%;background:linear-gradient(90deg,#4f8cff,#7be3ff);transition:width .25s"></i></div><div id="bootT">街を作っています… 3%</div>';document.body.appendChild(B);
     const LD=window.__LD={t:0,d:0,stage:''},t0=performance.now(),show=(p,t)=>{p=Math.max(3,Math.min(100,Math.round(p)));$('bootBar').style.width=p+'%';$('bootT').textContent=t+' '+p+'%'};
@@ -6359,7 +6367,7 @@ Math.random=_MR;requestAnimationFrame(loop);
     let last=dirty?'':snap(),busy=false;
     const push=async()=>{if(busy)return;const s=snap();if(s===last)return;busy=true;const t=Date.now();try{await FB.putSave(a.fb,{d:s,t});last=s;LS.setItem(P+'__t',String(t))}catch(e){}busy=false};
     window.__savePush=push;setTimeout(push,5000);setInterval(push,30000);document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});addEventListener('pagehide',()=>{push()})}
-  async function fbStart(u,keep,loc,err,first){if(begun)return;const a={id:'F'+u.uid,name:u.name||'プレイヤー',fb:u.uid,created:Date.now(),last:0},P='cr3d-u'+a.id+'-';
+  async function fbStart(u,keep,loc,err,first){if(begun)return;const old=accs().find(x=>x.id==='F'+u.uid),a={id:'F'+u.uid,name:u.name||'プレイヤー',fb:u.uid,created:Math.min(...[old&&old.created,loc&&loc.created,u.made,Date.now()].filter(x=>x>0)),last:0},P='cr3d-u'+a.id+'-';
     err('セーブデータを読み込んでいます…');let cs=null;try{cs=await FB.loadSave(u.uid)}catch(e){}
     const lt=+LS.getItem(P+'__t')||0,ct=cs?+cs.t||0:0;let dirty=false;
     if(cs&&typeof cs.d==='string'&&ct>lt){try{const d=JSON.parse(cs.d);for(const k in d)LS.setItem(P+k,d[k]);LS.setItem(P+'__t',String(ct))}catch(e){}}else if(lt>ct)dirty=true;
@@ -6409,7 +6417,7 @@ Math.random=_MR;requestAnimationFrame(loop);
       err('アカウントを探しています…');const o=await cloud();if(!o)return err(MSG.net);
       let C=cardAccs(await myCard(o)).filter(x=>NK(x.name)===NK(name));if(!C.length){const all=await allCards(o.db);for(const d of Object.values(all))C=C.concat(cardAccs(d).filter(x=>NK(x.name)===NK(name)))}
       if(!C.length)return err(MSG.notfound);let hit=null;for(const c of C.slice(0,6))if((await pv(pw,c.salt))===c.v){hit=c;break}if(!hit)return err('パスワードが違います');
-      const a={id:hit.id,name:hit.name,salt:hit.salt,v:hit.v,created:Date.now(),last:0};await remember(a,pw);const A=accs().filter(x=>x.id!==a.id);A.push(a);saveAccs(A);start(a,$('lgKeep').checked)}
+      const a={id:hit.id,name:hit.name,salt:hit.salt,v:hit.v,created:+hit.made||Date.now(),last:0};await remember(a,pw);const A=accs().filter(x=>x.id!==a.id);A.push(a);saveAccs(A);start(a,$('lgKeep').checked)}
     else{const a=sel;if(!(await verify(a,pw)))return err('パスワードが違います');if(mode!=='del'){await remember(a,pw);saveAccs(accs().map(x=>x.id===a.id?a:x))}
       if(mode==='del'){for(const k of lsKeys())if(k.startsWith('cr3d-u'+a.id+'-'))LS.removeItem(k);saveAccs(accs().filter(x=>x.id!==a.id));list()}else start(a,$('lgKeep').checked)}});
   try{list()}catch(e){guest()}

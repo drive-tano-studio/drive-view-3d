@@ -423,6 +423,21 @@ body:not(.touch) #menuB.menuIc{display:none!important}
 .wDot{width:10px!important;height:10px!important;min-width:10px;border-radius:50%;background:#c7c7cc;font-size:0!important;align-self:center}.wDot.on{background:#34c759}.wDot.rep{background:#ff3b30}
 .wGrid{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font:500 13px var(--ui);margin:6px 0}.wGrid span{color:#8e8e93}.wGrid b{font-weight:600;text-align:right}
 .wMsg{padding:7px 0;border-bottom:1px solid #eee}.wMsg small{display:block;color:#8e8e93;font:500 11px var(--ui)}.wMsg p{margin:2px 0 0;font:400 13.5px/1.45 var(--ui);white-space:pre-wrap;word-break:break-word}
+
+.rkR{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eee}.rkR b{font:700 14px var(--num);color:#8e8e93;text-align:center}.rkR:nth-child(1) b{color:#d4a017}.rkR:nth-child(2) b{color:#9aa0a6}.rkR:nth-child(3) b{color:#b87333}
+.rkR span{min-width:0}.rkR em{display:block;font:600 13.5px var(--ui);font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkR small{display:block;font:400 11.5px var(--ui);color:#8e8e93}.rkR i{font:600 14px var(--num);font-style:normal}.rkR.me{background:#fff7e0;border-radius:8px;padding-left:4px;padding-right:4px}
+.rkTop{margin:8px 0 4px!important}
+.rcR{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:6px 0}.rcR b{font:700 13px var(--num);color:#8e8e93;text-align:center}.rcR em{display:block;font:600 13.5px var(--ui);font-style:normal}.rcR u{display:block;height:6px;border-radius:3px;background:#eee;margin-top:4px;overflow:hidden}.rcR u i{display:block;height:100%;background:#f08c00;border-radius:3px}.rcR small{font:500 12px var(--num);color:#555}.rcR.top em{color:#c76f00}
+#rWait{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;padding:0 calc(var(--sr) + 10px) calc(var(--sb) + 10px) calc(var(--sl) + 10px);background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.55));pointer-events:auto}
+#rWait[hidden]{display:none}body.rwOn .ctl,body.rwOn .hud .rhud,body.rwOn #prox,body.rwOn #phoneB.fab,body.rwOn .hornB{visibility:hidden}
+.rwBox{width:min(720px,100%);max-height:calc(100vh - var(--st) - var(--sb) - 30px);display:flex;flex-direction:column;border-radius:20px;padding:14px;background:linear-gradient(180deg,rgba(30,33,40,.9),rgba(12,14,18,.92));border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.45);color:#fff;font-family:var(--ui);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.rwHead{display:flex;align-items:center;gap:12px}.rwHead div{flex:1;min-width:0}.rwHead small{font:500 11px var(--ui);color:rgba(255,255,255,.6)}.rwHead h3{margin:2px 0 0;font:700 17px var(--ui)}
+#rwGo{height:44px;padding:0 26px;border-radius:22px;border:0;background:#fff;color:#111;font:700 15px var(--ui)}
+.rwSub{margin:8px 0;font:400 12px var(--ui);color:rgba(255,255,255,.7)}
+.rwList{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;overflow:auto;min-height:0}
+.rwCar{display:grid;grid-template-columns:20px 1fr auto;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-family:var(--ui)}
+.rwCar i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 -3px 5px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.2)}.rwCar b{display:block;font:700 13.5px var(--ui)}.rwCar small{display:block;font:400 10.5px var(--ui);color:rgba(255,255,255,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rwCar em{font:600 11px var(--num);font-style:normal;color:rgba(255,255,255,.75)}
+.rwCar.on{background:#fff;color:#111;border-color:#fff}.rwCar.on small,.rwCar.on em{color:#555}
 </style>
 </head>
 <body>
@@ -3814,6 +3829,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-23f',d:'12月23日（6）',t:['スマホに「Race」アプリ：コースを選んで参加、コースごとのプレイヤーランキング（ベストタイムと使った車）、1番使われている車','レースのスタート前に待機画面：持っている車から走る車を選んで「スタート」']},
  {v:'2026-12-23e',d:'12月23日（5）',t:['管理者の所持金は上限（¥9,999,999,999）で止まります','管理者だけ、トークアプリに「見守り」タブ：プレイヤー一覧（オンライン・サーバー・所持金・車・通報数）、プレイヤーごとのメッセージ、個別メッセージ、みんなのトーク、通報']},
  {v:'2026-12-23d',d:'12月23日（4）',t:['ボタンの絵文字をやめ、線で描いたアイコンに統一（ジャンプ・リアクション・パンチ・スマホ・ホーン・ハンドル・サイド・メニュー）','ボタンをすりガラス風に：縁の光、影、押した時に白く光る','リアクションの中身（手を振る・お辞儀・ダンス・座る・拍手・いいね・しゃがむ・しゃがみ歩き・立つ）もアイコンに','ブレーキとアクセルをペダルの形に','インベントリの見出しと持ち物もアイコンに。スマホの閉じるボタンを小さく上品に','車の塗装：つやを強く、映り込みをくっきり。周りのビルや空の明るい部分が車体に映るように（自分の車・街の車・止まっている車）']},
  {v:'2026-12-23c',d:'12月23日（3）',t:['画面のボタンを整理：いつも出るのは移動・ジャンプ・リアクション・スマホだけ。「車に乗る」などは必要な時だけ下に出ます','「しゃがむ」はリアクション（😀）の中へ：しゃがむ・しゃがみ歩き・立つ を選べます','スマホのボタン（スマホの形）を右側に追加。押すと右下に開き、もう一度押すか「閉じる」で閉じます','「持替」ボタンを削除。持ち替えはインベントリの武器（押すと持つ）か、Qキーで','👊ボタンは武器を持っている時や対戦エリアなど、必要な時だけ出ます']},
@@ -6144,6 +6160,48 @@ PHA.watch=()=>{if(!ADMIN){card('<p>管理者だけが見られます。</p>');re
   else{const n=Object.values(repTo).reduce((a,b)=>a+b,0),c=card(`<p class="phMuted">通報 ${n}件（${Object.keys(repTo).length}人）。詳しくは Admin アプリで見られます。</p><div class="row"></div>`);
     for(const[u,k]of Object.entries(repTo).sort((a,b)=>b[1]-a[1])){const r=el(`<button class="chatRow wRow"><i class="wDot rep"></i><span><b></b><small></small></span><em>${k}件</em></button>`);r.querySelector('b').textContent=plName(u);r.querySelector('small').textContent=FID(u);r.addEventListener('click',()=>{audio();PH.wuid=u;phOpen('watch')});phBody.appendChild(r)}
     if(APPS.some(a=>a[0]==='admin'))btn(c.querySelector('.row'),'Admin アプリを開く',()=>phOpen('admin'))}};
+
+// ================= Race app on the home screen: join a course, player rankings per course, most-used cars; car choice on the grid =================
+ICO.racing='<path d="M6 21V4" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><path d="M6 4.5h12.5l-2.4 4 2.4 4H6" fill="#fff"/><path d="M8.6 4.5h2.6v2.7H8.6zM13.8 4.5h2.6v2.7h-2.6zM11.2 7.2h2.6v2.6h-2.6zM8.6 9.8h2.6v2.7H8.6zM13.8 9.8h2.4l-.2 2.7h-2.2z" fill="#1d1d1f"/>';
+HOMEAPPS.splice(HOMEAPPS.findIndex(a=>a[0]==='car')+1,0,['racing','Race',ICO.racing,'linear-gradient(160deg,#ffcc4d,#f08c00)']);
+PGRP.car=PGRP.car.filter(t=>t[0]!=='race');PGRP.racing=[['race','コース'],['rrank','ランキング'],['rcars','人気の車']];appsSync();
+// my records that other players can see: best time per course with the car used, and how often each car was raced
+const RB=()=>store.get('rbest2',{}),RU=()=>store.get('rcar1',{});
+const carNm=id=>{const c=CARS.find(x=>x.id===id);return c?c.name:(id||'—')};
+{const rs=raceStep;raceStep=function(dt){rs(dt);const R=RACE;if(!R||R.__rec||R.fin==null)return;R.__rec=1;const tid=TRACK&&TRACK.id,cid=SPEC&&SPEC.id;if(!tid||!cid)return;
+  const b=RB();if(!b[tid]||R.fin<b[tid].t){b[tid]={t:+R.fin.toFixed(3),car:cid,d:Date.now()};store.set('rbest2',b)}
+  const u=RU();u[tid]=u[tid]||{};u[tid][cid]=(u[tid][cid]||0)+1;store.set('rcar1',u);try{plyPush()}catch(_){}}}
+{const pd=plyDoc;plyDoc=function(){const d=pd();d.rb=RB();d.ru=RU();return d}}
+// everyone's records (players I can see online + me)
+function raceBoard(){const P=Object.assign({},NET2.ready?NET2.players:{});const L={},U={},me=NET2.uid||'me';P[me]=Object.assign({},P[me]||{},{name:PNAME,rb:RB(),ru:RU()});
+  for(const[u,d]of Object.entries(P)){if(!d)continue;const nm=u===me?PNAME:plName(u);
+    for(const[t,r]of Object.entries(d.rb||{}))if(r&&isFinite(+r.t)&&+r.t>5)(L[t]=L[t]||[]).push({u,name:nm,t:+r.t,car:r.car,me:u===me});
+    for(const[t,cs]of Object.entries(d.ru||{}))for(const[c,n]of Object.entries(cs||{})){const k=+n||0;if(k<=0)continue;(U[t]=U[t]||{})[c]=(U[t][c]||0)+k;(U.__all=U.__all||{})[c]=(U.__all[c]||0)+k}}
+  for(const t in L)L[t].sort((a,b)=>a.t-b.t);return{L,U}}
+const topCar=o=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);return e[0]||null};
+PHA.rrank=()=>{const{L,U}=raceBoard();card(`<p class="phMuted">各コースの、プレイヤーのベストタイム順（3周）。${NET2.ready?'オンラインのプレイヤーの記録も入っています。':'オンラインにつながると、ほかのプレイヤーの記録も出ます。'}</p>`);
+  for(const t of TRACKS){const rows=(L[t.id]||[]).slice(0,10),tc=topCar(U[t.id]),c=card(`<div class="phRow"><h4></h4><span class="phMuted">${(trackLen(t.pts)/1000).toFixed(1)}km</span></div><div class="rkL"></div><p class="phMuted rkTop"></p>`);
+    c.querySelector('h4').textContent=t.name;const box=c.querySelector('.rkL');
+    if(!rows.length)box.appendChild(el('<p class="phMuted">まだ記録がありません</p>'));
+    rows.forEach((r,i)=>{const x=el(`<div class="rkR${r.me?' me':''}"><b>${i+1}</b><span><em></em><small></small></span><i>${fmtT(r.t)}</i></div>`);x.querySelector('em').textContent=r.name+(r.me?'（あなた）':'');x.querySelector('small').textContent=carNm(r.car);box.appendChild(x)});
+    const mine=(L[t.id]||[]).findIndex(r=>r.me);if(mine>=10)box.appendChild(el(`<p class="phMuted">あなた：${mine+1}位（${fmtT(L[t.id][mine].t)}）</p>`));
+    c.querySelector('.rkTop').textContent=tc?'このコースで1番使われている車：'+carNm(tc[0])+'（'+tc[1]+'回）':'';
+    btn(c,'このコースで走る',()=>{PH.tab=PH.tab||{};PH.tab.racing='race';phOpen('race')},'sub')}};
+PHA.rcars=()=>{const{U}=raceBoard(),all=Object.entries(U.__all||{}).sort((a,b)=>b[1]-a[1]),sum=all.reduce((a,x)=>a+x[1],0);
+  const c=card(`<h4>レースで1番使われている車</h4><p class="phMuted">プレイヤーがレースで走った回数（全コース）。</p><div class="rcL"></div>`),box=c.querySelector('.rcL');
+  if(!all.length)box.appendChild(el('<p class="phMuted">まだ記録がありません。レースを走ると数えられます。</p>'));
+  all.slice(0,10).forEach(([id,n],i)=>{const x=el(`<div class="rcR${i===0?' top':''}"><b>${i+1}</b><span><em></em><u><i style="width:${Math.round(n/all[0][1]*100)}%"></i></u></span><small>${n}回・${Math.round(n/sum*100)}%</small></div>`);x.querySelector('em').textContent=carNm(id);box.appendChild(x)});
+  const c2=card('<h4>コースごと</h4><div class="rcL"></div>'),b2=c2.querySelector('.rcL');for(const t of TRACKS){const tc=topCar(U[t.id]);const x=el(`<p><b></b><br><small></small></p>`);x.querySelector('b').textContent=t.name;x.querySelector('small').textContent=tc?carNm(tc[0])+'（'+tc[1]+'回）':'まだ記録なし';b2.appendChild(x)}};
+// ---- the grid: choose the car before the countdown ----
+{const W=document.createElement('div');W.id='rWait';W.hidden=true;W.innerHTML=`<div class="rwBox"><div class="rwHead"><div><small>スタート前</small><h3 id="rwT"></h3></div><button id="rwGo">スタート</button></div><p class="rwSub">走る車を選んでください（持っている車）</p><div class="rwList" id="rwList"></div></div>`;document.body.appendChild(W);
+  const draw=()=>{const L=$('rwList');L.innerHTML='';$('rwT').textContent=(TRACK?TRACK.name:'レース')+'・3周';
+    const own=CARS.map((c,i)=>[c,i]).filter(([c])=>!window.__OWN||window.__OWN.has(c.id)||OWNED.has(c.id));
+    for(const[c,i]of own){const p=perfOf(c),b=el(`<button class="rwCar${c.id===SPEC.id?' on':''}"><i style="background:${c.col||'#999'}"></i><span><b></b><small></small></span><em>${p.top?Math.round(p.top*3.6)+'km/h':''}</em></button>`);
+      b.querySelector('b').textContent=c.name;b.querySelector('small').textContent=String(c.kind||'').slice(0,26);
+      b.addEventListener('click',()=>{audio();if(c.id!==SPEC.id){useCar(i);const R=RACE;if(R)resetCar(R.grid.x,R.grid.z,R.grid.h);snapCam(pos,h)}draw()});L.appendChild(b)}};
+  window.rwOpen=()=>{draw();W.hidden=false;document.body.classList.add('rwOn')};
+  $('rwGo').addEventListener('click',()=>{audio();W.hidden=true;document.body.classList.remove('rwOn');if(RACE&&RACE.state==='wait'){RACE.state='count';RACE.t=-3}})}
+{const rs=raceStep;raceStep=function(dt){const R=RACE;if(R&&R.state==='count'&&!R.__w&&AREA==='course'){R.__w=1;R.state='wait';rwOpen()}if(R&&R.state==='wait'&&AREA==='course'){pos.set(R.grid.x,0,R.grid.z);h=R.grid.h;vx=vz=0;angV=0;for(const a of R.cars)placeCpu(a);$('cd').hidden=true;raceHud();return}rs(dt)}}
 const Q='hi';function setQ(q){R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));R.setSize(innerWidth,innerHeight);const m=coarse?1024:2048;sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 setQ(Q);if(GFXQ!=='hi')applyGfx(GFXQ);LD_done('ready');
 applyEnv();placeStart();

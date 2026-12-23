@@ -583,7 +583,9 @@ body:not(.touch) #menuB.menuIc{display:none!important}
     collection:c=>({onSnapshot:(cb,er)=>{let un=null,dead=false;init().then(({fs})=>{if(dead)return;un=fs.collection(c).onSnapshot(s=>cb({docs:s.docs.map(snap),metadata:{fromCache:s.metadata.fromCache}}),e=>er&&er(err(e)))}).catch(e=>er&&er(err(e)));return()=>{dead=true;if(un)un()}}})};
   const user={id:async()=>(await init()).uid,can:async()=>true,
     // admin = a logged-in account whose ID is listed in admins/ (the list can only be changed from the Firebase console, never from the game)
-    isOwner:async()=>{try{const{fs,au}=await init();const u=au.currentUser;if(!u||u.isAnonymous)return false;const d=await fs.doc('admins/'+u.uid).get();return!!d.exists}catch(e){return false}}};
+    isOwner:async()=>{try{const{fs,au}=await init();const u=au.currentUser;if(!u||u.isAnonymous)return false;
+      // the admin account (fixed here): only someone who signed in to that account with its password gets this address from Firebase
+      if(u.email&&u.email===ADMIN_EMAIL)return true;const d=await fs.doc('admins/'+u.uid).get();return!!d.exists}catch(e){return false}}};
 
   // ---- accounts on Firebase Authentication: the same name + password works on any device / URL ----
   // name → a fixed sign-in address (case, spaces and full/half width do not matter); the password is turned into a long
@@ -593,6 +595,7 @@ body:not(.touch) #menuB.menuIc{display:none!important}
   const sha=async t=>hex(await crypto.subtle.digest('SHA-256',te(t)));
   const kdf=async(pw,salt)=>{const k=await crypto.subtle.importKey('raw',te(pw),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:te(salt),iterations:100000,hash:'SHA-256'},k,256))};
   const ids=async(name,pw)=>{const key=nk(name),h=(await sha('cr3d-name:'+key)).slice(0,40);return{key,h,email:'u'+h+'@users.drive-view-3d.firebaseapp.com',pass:pw==null?null:'P'+await kdf(pw,'cr3d-fb:'+key)}};
+  const ADMIN_EMAIL='uc237c7fd844f1395ca24f34644cec265ef016fb2@users.drive-view-3d.firebaseapp.com';// = the account named "tano"
   const T=(p,ms)=>Promise.race([p,new Promise((_,ng)=>setTimeout(()=>ng({code:'timeout'}),ms||12000))]);
   const K=e=>{const c=String(e&&e.code||e&&e.message||e||'');return /operation-not-allowed|admin-restricted|configuration-not-found/.test(c)?{kind:'setup',why:'auth',code:c}:/permission-denied/.test(c)?{kind:'setup',why:'rules',code:c}:/not-found|failed-precondition/.test(c)&&!/user-not-found/.test(c)?{kind:'setup',why:'db',code:c}:{kind:'net',code:c}};
   const pers=async(fb,keep)=>{try{await fb.auth().setPersistence(keep?fb.auth.Auth.Persistence.LOCAL:fb.auth.Auth.Persistence.SESSION)}catch(e){}};

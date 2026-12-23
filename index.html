@@ -418,6 +418,11 @@ body:not(.touch) #menuB.menuIc{display:none!important}
 
 #phClose.glassB{left:-12px!important;top:-12px!important;width:40px!important;height:40px!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:50%}#phClose.glassB .ic{width:20px;height:20px;stroke-width:2.2}
 .emP button .ic{width:27px!important;height:27px!important;stroke-width:1.7}
+
+.wTabs{display:flex;gap:4px;margin:2px 0 8px;background:#e5e5ea;border-radius:10px;padding:3px}.wTabs button{flex:1;border:0;border-radius:8px;background:transparent;font:600 12px var(--ui);color:#333;height:28px}.wTabs button.on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.wDot{width:10px!important;height:10px!important;min-width:10px;border-radius:50%;background:#c7c7cc;font-size:0!important;align-self:center}.wDot.on{background:#34c759}.wDot.rep{background:#ff3b30}
+.wGrid{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font:500 13px var(--ui);margin:6px 0}.wGrid span{color:#8e8e93}.wGrid b{font-weight:600;text-align:right}
+.wMsg{padding:7px 0;border-bottom:1px solid #eee}.wMsg small{display:block;color:#8e8e93;font:500 11px var(--ui)}.wMsg p{margin:2px 0 0;font:400 13.5px/1.45 var(--ui);white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
@@ -3809,6 +3814,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-23e',d:'12月23日（5）',t:['管理者の所持金は上限（¥9,999,999,999）で止まります','管理者だけ、トークアプリに「見守り」タブ：プレイヤー一覧（オンライン・サーバー・所持金・車・通報数）、プレイヤーごとのメッセージ、個別メッセージ、みんなのトーク、通報']},
  {v:'2026-12-23d',d:'12月23日（4）',t:['ボタンの絵文字をやめ、線で描いたアイコンに統一（ジャンプ・リアクション・パンチ・スマホ・ホーン・ハンドル・サイド・メニュー）','ボタンをすりガラス風に：縁の光、影、押した時に白く光る','リアクションの中身（手を振る・お辞儀・ダンス・座る・拍手・いいね・しゃがむ・しゃがみ歩き・立つ）もアイコンに','ブレーキとアクセルをペダルの形に','インベントリの見出しと持ち物もアイコンに。スマホの閉じるボタンを小さく上品に','車の塗装：つやを強く、映り込みをくっきり。周りのビルや空の明るい部分が車体に映るように（自分の車・街の車・止まっている車）']},
  {v:'2026-12-23c',d:'12月23日（3）',t:['画面のボタンを整理：いつも出るのは移動・ジャンプ・リアクション・スマホだけ。「車に乗る」などは必要な時だけ下に出ます','「しゃがむ」はリアクション（😀）の中へ：しゃがむ・しゃがみ歩き・立つ を選べます','スマホのボタン（スマホの形）を右側に追加。押すと右下に開き、もう一度押すか「閉じる」で閉じます','「持替」ボタンを削除。持ち替えはインベントリの武器（押すと持つ）か、Qキーで','👊ボタンは武器を持っている時や対戦エリアなど、必要な時だけ出ます']},
  {v:'2026-12-23b',d:'12月23日（2）',t:['ログインを直しました：同じ名前とパスワードなら、別のスマホ・パソコン・新しいURLでも入れます（GitHub版）','名前の大文字・小文字や前後の空白は同じ名前として扱います','「アカウントが見つかりません」「パスワードが違います」「通信できません」を分けて表示','セーブ・所持金・車・キャラクターはアカウントごとにオンラインに保存（GitHub版）','前のアカウントは、名前とパスワードを一度入れると、セーブごと新しい仕組みに移ります','管理者はサーバー側で決めた1人だけ（画面の入力では変えられません）','ログイン後は待機画面：公開・個人・一部公開サーバーのカードと、回るキャラクター、右上に設定','画面の表示を時刻・所持金・ミニマップだけに。近くの対象は下の小さな帯（例：E 車に乗る）、お知らせは隅に4秒','パソコン：WASDで移動、Shiftで走る、Spaceでジャンプ、Eで乗る・話す、Escでポーズ、Mでマップ、ドラッグで視点、ホイールで距離。設定にカメラ感度','文字を Noto Sans JP と Inter に','「前の版で遊ぶ」を削除、「持ち物」は「インベントリ」に']},
@@ -6102,6 +6108,42 @@ window.ico=ico;
 // ---- paint: deeper base, sharper clear coat, stronger reflections (player car, traffic, parked cars) ----
 {const up=m=>{if(!m||!m.isMeshPhysicalMaterial||!m.userData||m.userData.__gl2||m.transparent)return;if(m.clearcoat>=.9&&m.metalness<.9){m.roughness=Math.min(m.roughness,.17);m.clearcoatRoughness=Math.min(m.clearcoatRoughness||.02,.006);m.envMapIntensity=Math.max(m.envMapIntensity||1,2.1);m.metalness=Math.max(m.metalness,.62);m.userData.__gl2=1;m.needsUpdate=true}};
   setInterval(()=>{scene.traverse(o=>{if(o.isMesh&&o.material&&!(o.material.userData&&o.material.userData.__gl2)){const M=Array.isArray(o.material)?o.material:[o.material];for(const m of M)up(m)}})},3000)}
+
+// ================= admin: money at the counter limit, and a 「見守り」 tab in the Messages app (only the admin sees it) =================
+const MONEYMAX=9999999999;
+{const m0=moneyHud;moneyHud=function(){if(INV.money>MONEYMAX)INV.money=MONEYMAX;m0()}}
+function moneyMax(){if(typeof ADMIN!=='undefined'&&ADMIN&&INV.money!==MONEYMAX){INV.money=MONEYMAX;saveInv();moneyHud()}}
+setInterval(moneyMax,1000);
+{const a1=admCheck;admCheck=async function(){await a1();PGRP.chat=PGRP.chat.filter(t=>t[0]!=='watch');if(ADMIN){PGRP.chat.push(['watch','見守り']);moneyMax()}}}
+// each card also tells the admin roughly how a player is doing
+{const pd=plyDoc;plyDoc=function(){const d=pd();d.money=Math.min(MONEYMAX,Math.round(INV.money||0));d.cars=[...OWNED].slice(0,40);d.srv=d.srv||{id:MYSRV.id,type:MYSRV.type};return d}}
+const watchAllMsgs=()=>{const L=[];for(const[uid,d]of Object.entries(NET2.chat||{})){if(!d)continue;const who=cleanName(d.name)||plName(uid);
+  for(const m of(Array.isArray(d.msgs)?d.msgs:[]))if(m&&!m.to)L.push({k:'town',from:uid,who,t:+m.t||0,text:String(m.text||'').slice(0,200)});
+  for(const[to,arr]of Object.entries(d.dm||{}))for(const m of(Array.isArray(arr)?arr:[]))L.push({k:'dm',from:uid,who,to,toName:plName(to),t:+m.t||0,text:String(m.text||'').slice(0,200)})}
+  return L.sort((a,b)=>b.t-a.t)};
+const wSrv=S=>!S?'—':S.type==='pub'?'公開':S.type==='solo'?'個人':S.type==='admin'?'管理者':'一部公開';
+const yenS=n=>n==null?'—':yen(n);
+PHA.watch=()=>{if(!ADMIN){card('<p>管理者だけが見られます。</p>');return}
+  if(!NET2.ready){card('<p class="phMuted">オンラインにつながると見られます。</p>');return}
+  const S=PH.wsec||'ppl',bar=el('<div class="wTabs"></div>');phBody.appendChild(bar);
+  for(const[k,n]of[['ppl','プレイヤー'],['dm','個別'],['town','みんな'],['rep','通報']]){const b=document.createElement('button');b.textContent=n;b.className=k===S?'on':'';b.addEventListener('click',()=>{audio();PH.wsec=k;PH.wuid=null;phOpen('watch')});bar.appendChild(b)}
+  const P=Object.entries(NET2.players||{}).filter(([u,d])=>d&&typeof d==='object'),M=watchAllMsgs(),now=Date.now();
+  const repTo={};for(const[,d]of P)for(const r of(Array.isArray(d.rep)?d.rep:[]))if(r&&r.to)repTo[r.to]=(repTo[r.to]||0)+1;
+  const msgRow=(m,showWho)=>{const x=el(`<div class="wMsg"><small></small><p></p></div>`);x.querySelector('small').textContent=(showWho?m.who+(m.k==='dm'?' → '+m.toName:'（みんな）')+'・':'')+hhmm(m.t)+'（'+ago(m.t)+'）';x.querySelector('p').textContent=m.text;return x};
+  if(PH.wuid){const u=PH.wuid,d=(NET2.players||{})[u]||{};$('phTitle').textContent=plName(u);
+    const c=card(`<div class="phRow"><h4></h4><span class="phMuted">${FID(u)}</span></div><div class="wGrid"><span>状態</span><b>${plOnline(u)?'オンライン':'最後 '+ago(d.t)}</b><span>サーバー</span><b>${wSrv(d.srv)}</b><span>所持金</span><b>${yenS(d.money)}</b><span>車</span><b>${Array.isArray(d.cars)?d.cars.length+'台':'—'}</b><span>通報された数</span><b>${repTo[u]||0}件</b></div><div class="row"></div>`);
+    c.querySelector('h4').textContent=plName(u);btn(c.querySelector('.row'),'‹ 一覧に戻る',()=>{PH.wuid=null;phOpen('watch')},'sub');
+    const mine=M.filter(m=>m.from===u||m.to===u).slice(0,60),box=card(`<h4>この人のメッセージ（${mine.length}）</h4><div class="wL"></div>`).querySelector('.wL');
+    if(!mine.length)box.appendChild(el('<p class="phMuted">まだありません</p>'));for(const m of mine)box.appendChild(msgRow(m,true));return}
+  if(S==='ppl'){const on=P.filter(([u])=>plOnline(u)).length;card(`<p class="phMuted">登録しているプレイヤー ${P.length}人・いまオンライン ${on}人。押すと、その人の詳しい情報とメッセージが見られます。</p>`);
+    for(const[u,d]of P.sort((a,b)=>(+b[1].t||0)-(+a[1].t||0))){const r=el(`<button class="chatRow wRow"><i class="wDot ${plOnline(u)?'on':''}"></i><span><b></b><small></small></span><em></em></button>`);
+      r.querySelector('b').textContent=plName(u)+(u===NET2.uid?'（あなた）':'');r.querySelector('small').textContent=FID(u)+'・'+wSrv(d.srv)+'・'+yenS(d.money)+(repTo[u]?'・通報 '+repTo[u]+'件':'');r.querySelector('em').textContent=plOnline(u)?'オンライン':ago(d.t);
+      r.addEventListener('click',()=>{audio();PH.wuid=u;phOpen('watch')});phBody.appendChild(r)}}
+  else if(S==='dm'||S==='town'){const L=M.filter(m=>m.k===S).slice(0,120),box=card(`<h4>${S==='dm'?'プレイヤー同士の個別メッセージ':'「みんな」のトーク'}（新しい順・${L.length}件）</h4><div class="wL"></div>`).querySelector('.wL');
+    if(!L.length)box.appendChild(el('<p class="phMuted">まだありません</p>'));for(const m of L)box.appendChild(msgRow(m,true))}
+  else{const n=Object.values(repTo).reduce((a,b)=>a+b,0),c=card(`<p class="phMuted">通報 ${n}件（${Object.keys(repTo).length}人）。詳しくは Admin アプリで見られます。</p><div class="row"></div>`);
+    for(const[u,k]of Object.entries(repTo).sort((a,b)=>b[1]-a[1])){const r=el(`<button class="chatRow wRow"><i class="wDot rep"></i><span><b></b><small></small></span><em>${k}件</em></button>`);r.querySelector('b').textContent=plName(u);r.querySelector('small').textContent=FID(u);r.addEventListener('click',()=>{audio();PH.wuid=u;phOpen('watch')});phBody.appendChild(r)}
+    if(APPS.some(a=>a[0]==='admin'))btn(c.querySelector('.row'),'Admin アプリを開く',()=>phOpen('admin'))}};
 const Q='hi';function setQ(q){R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));R.setSize(innerWidth,innerHeight);const m=coarse?1024:2048;sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 setQ(Q);if(GFXQ!=='hi')applyGfx(GFXQ);LD_done('ready');
 applyEnv();placeStart();

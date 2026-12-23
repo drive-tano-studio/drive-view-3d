@@ -393,7 +393,7 @@ body.port #lobbyX,#lobbyX.port{background:linear-gradient(180deg,rgba(14,17,22,0
     <p class="lgErr" id="lgErr"></p>
     <div class="lgBtns"><button type="button" id="lgBack">戻る</button><button type="submit" class="pri" id="lgGo">ログイン</button></div>
   </form>
-  <p class="lgNote">「ログインしたままにする」にすると、次からはログイン画面なしで始まります。ほかの端末でも「🔑 ログイン」から名前とパスワードで入れます（セーブデータは端末ごとに保存されます）。パスワードは家族や友だちとの使い分け用です。大事なパスワードは使わないでください。</p>
+  <p class="lgNote" id="lgNote">「ログインしたままにする」にすると、次からはログイン画面なしで始まります。ほかの端末でも「🔑 ログイン」から名前とパスワードで入れます（セーブデータは端末ごとに保存されます）。パスワードは家族や友だちとの使い分け用です。大事なパスワードは使わないでください。</p>
 </div></div>
 <div id="stage"></div>
 
@@ -6050,6 +6050,7 @@ Math.random=_MR;requestAnimationFrame(loop);
   const NK=t=>String(t||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase(),FB=window.CR3D_AUTH||null;
   const MSG={notfound:'アカウントが見つかりません。名前をもう一度確かめてください',badpw:'パスワードが違います',net:'通信できません。インターネットの接続を確かめて、もう一度お試しください',many:'何度も間違えたため、少し待ってからもう一度お試しください',taken:'その名前はもう使われています。自分のアカウントなら「戻る」→「🔑 ログイン」から入ってください'};
   const fbMsg=e=>e&&e.kind==='setup'?'サーバーの準備がまだ終わっていません（'+(e.why==='auth'?'Firebase の「メール/パスワード」ログインが有効になっていません':e.why==='rules'?'Firebase のルールが新しくなっていません':'Firebase のデータベースがありません')+'）':MSG[e&&e.kind]||MSG.net;
+  if(FB&&$('lgNote'))$('lgNote').textContent='「ログインしたままにする」にすると、次からはログイン画面なしで始まります。名前とパスワードがあれば、別のスマホやパソコンでも同じアカウントで遊べます（セーブ・所持金・車・キャラクターもオンラインに保存されます）。大事なパスワードは使わないでください。';
   let begun=false;
   function start(a,keep){if(begun)return;begun=true;a.last=Date.now();if(a.id!=='guest')saveAccs(accs().map(x=>x.id===a.id?a:x));sessionStorage.setItem(SK,a.id);if(keep)LS.setItem(AUTO,a.id);else LS.removeItem(AUTO);
     if(keep)LS.removeItem('cr3d-noauto');window.CR3D_ACC=a.id==='guest'||FB?null:{id:a.id,name:a.name,salt:a.salt,v:a.v||null,keep:!!keep};window.CR3D_ACCS=FB?[]:accs().filter(x=>x.v&&!x.fb).slice(-5).map(x=>({id:x.id,name:x.name,salt:x.salt,v:x.v}));window.CR3D_UID=a.fb||null;window.CR3D_PREFIX='cr3d-u'+a.id+'-';window.CR3D_USER=a.name;window.CR3D_AK=a.id==='guest'||FB?null:(a.ak||null);$('login').remove();
@@ -6089,7 +6090,7 @@ Math.random=_MR;requestAnimationFrame(loop);
     const key=NK(name),loc=accs().find(a=>!a.moved&&!a.fb&&NK(a.name)===key);
     if(loc){if(!(await verify(loc,pw)))return err(MSG.badpw);return fbMove(loc.name,pw,keep,loc,err)}
     err('前のアカウントを探しています…');let C=[];try{C=(await FB.oldCards()).filter(x=>x&&typeof x.v==='string'&&typeof x.salt==='string'&&NK(x.name)===key)}catch(e){return err(MSG.net)}
-    if(!C.length)return err(MSG.notfound);for(const c of C.slice(0,6))if((await pv(pw,c.salt))===c.v)return fbMove(c.name,pw,keep,null,err);return err(MSG.badpw)}
+    if(!C.length)return err(MSG.notfound+'。Claudeアプリ版や前のアドレスで作ったアカウントはここにはありません。「戻る」→「＋ 新しいアカウントを作る」で同じ名前で作れます');for(const c of C.slice(0,6))if((await pv(pw,c.salt))===c.v)return fbMove(c.name,pw,keep,null,err);return err(MSG.badpw)}
   async function fbNew(name,pw,keep,err){const key=NK(name);if(accs().some(a=>!a.moved&&NK(a.name)===key))return err('その名前のアカウントがこの端末にあります。自分のアカウントなら「戻る」→「🔑 ログイン」から入ってください');
     err('名前が使われていないか確認しています…');try{if(await FB.lookup(name))return err(MSG.taken)}catch(e){return err(fbMsg(e))}
     try{if((await FB.oldCards()).some(x=>x&&NK(x.name)===key))return err(MSG.taken)}catch(e){}

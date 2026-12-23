@@ -395,6 +395,29 @@ body.menu #phoneB.fab,body.gar #phoneB.fab,body.lobbyOn #phoneB.fab,body.ccOn #p
 .phone{top:auto!important;transform:none!important;bottom:calc(var(--sb) + 8px)!important;right:calc(var(--sr) + 70px)!important;left:auto!important;height:min(610px,calc(100vh - var(--sb) - var(--st) - 16px))!important}
 body.stkR .phone{right:auto!important;left:calc(var(--sl) + 70px)!important}
 @media (orientation:portrait){.phone{width:min(300px,calc(100vw - var(--sr) - var(--sl) - 84px))!important;height:min(600px,calc(100vh - var(--st) - var(--sb) - 90px))!important}}
+
+/* ===== glass buttons with drawn icons ===== */
+.glassB{background:linear-gradient(180deg,rgba(40,44,52,.62),rgba(14,16,20,.62))!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.28)!important;color:#f4f6f8!important;backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);transition:transform .08s,background .15s}
+.glassB:active,.glassB.on{transform:scale(.95);background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(225,228,234,.85))!important;color:#111!important}
+.glassB .bIn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:100%;pointer-events:none}
+.glassB .ic{width:24px;height:24px;flex:none}.glassB small{font:600 9.5px/1.1 var(--ui);letter-spacing:.2px;opacity:.85}
+.jumpB.glassB .ic{width:28px;height:28px}.atkB.glassB .ic{width:30px;height:30px}.emB.glassB .ic{width:25px;height:25px}
+#ctl .st.glassB{display:grid;place-items:center}#ctl .st.glassB .ic{width:30px;height:30px;stroke-width:2.2}
+.hornB.glassB .bIn{flex-direction:row;gap:5px}.hornB.glassB .ic{width:18px;height:18px}
+.pedalB{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.pedalB .pedal{display:flex;flex-direction:column;gap:4px;width:46%;pointer-events:none}.pedalB .pedal i{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.45)}
+.pedalB small{font:700 11px var(--ui);letter-spacing:.4px}
+#menuB.menuIc::before{content:none!important}#menuB.menuIc{display:grid;place-items:center}#menuB.menuIc .ic{width:20px;height:20px}
+body:not(.touch) #menuB.menuIc{display:none!important}
+.emP{background:linear-gradient(180deg,rgba(30,33,40,.82),rgba(12,14,18,.82))!important;border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.emP button{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.1)!important;gap:5px!important;font-weight:500!important}.emP button .ic{width:24px;height:24px;color:#f2f4f7}
+.emP button.on{background:rgba(255,255,255,.9)!important;color:#111!important}.emP button.on .ic{color:#111}
+.phCard h4 .ic.h{width:16px;height:16px;vertical-align:-3px;margin-right:6px;opacity:.9}
+.invR > i .ic{width:18px;height:18px;display:block}.invR > i{display:grid;place-items:center}
+#phoneB.fab{background:linear-gradient(180deg,rgba(40,44,52,.62),rgba(14,16,20,.62));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.28)}
+
+#phClose.glassB{left:-12px!important;top:-12px!important;width:40px!important;height:40px!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:50%}#phClose.glassB .ic{width:20px;height:20px;stroke-width:2.2}
+.emP button .ic{width:27px!important;height:27px!important;stroke-width:1.7}
 </style>
 </head>
 <body>
@@ -3783,6 +3806,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-23d',d:'12月23日（4）',t:['ボタンの絵文字をやめ、線で描いたアイコンに統一（ジャンプ・リアクション・パンチ・スマホ・ホーン・ハンドル・サイド・メニュー）','ボタンをすりガラス風に：縁の光、影、押した時に白く光る','リアクションの中身（手を振る・お辞儀・ダンス・座る・拍手・いいね・しゃがむ・しゃがみ歩き・立つ）もアイコンに','ブレーキとアクセルをペダルの形に','インベントリの見出しと持ち物もアイコンに。スマホの閉じるボタンを小さく上品に','車の塗装：つやを強く、映り込みをくっきり。周りのビルや空の明るい部分が車体に映るように（自分の車・街の車・止まっている車）']},
  {v:'2026-12-23c',d:'12月23日（3）',t:['画面のボタンを整理：いつも出るのは移動・ジャンプ・リアクション・スマホだけ。「車に乗る」などは必要な時だけ下に出ます','「しゃがむ」はリアクション（😀）の中へ：しゃがむ・しゃがみ歩き・立つ を選べます','スマホのボタン（スマホの形）を右側に追加。押すと右下に開き、もう一度押すか「閉じる」で閉じます','「持替」ボタンを削除。持ち替えはインベントリの武器（押すと持つ）か、Qキーで','👊ボタンは武器を持っている時や対戦エリアなど、必要な時だけ出ます']},
  {v:'2026-12-23b',d:'12月23日（2）',t:['ログインを直しました：同じ名前とパスワードなら、別のスマホ・パソコン・新しいURLでも入れます（GitHub版）','名前の大文字・小文字や前後の空白は同じ名前として扱います','「アカウントが見つかりません」「パスワードが違います」「通信できません」を分けて表示','セーブ・所持金・車・キャラクターはアカウントごとにオンラインに保存（GitHub版）','前のアカウントは、名前とパスワードを一度入れると、セーブごと新しい仕組みに移ります','管理者はサーバー側で決めた1人だけ（画面の入力では変えられません）','ログイン後は待機画面：公開・個人・一部公開サーバーのカードと、回るキャラクター、右上に設定','画面の表示を時刻・所持金・ミニマップだけに。近くの対象は下の小さな帯（例：E 車に乗る）、お知らせは隅に4秒','パソコン：WASDで移動、Shiftで走る、Spaceでジャンプ、Eで乗る・話す、Escでポーズ、Mでマップ、ドラッグで視点、ホイールで距離。設定にカメラ感度','文字を Noto Sans JP と Inter に','「前の版で遊ぶ」を削除、「持ち物」は「インベントリ」に']},
  {v:'2026-12-23a',d:'12月23日',t:['ログインしたら待機画面：公開・個人・一部公開サーバーを選んで遊べます','スマホのアプリを本物風のアイコンと英語名に（Maps・Messages・Inventory など）。管理者にはAdminアプリ','Messages はトークとフレンドだけに。「持ち物」は「インベントリ」になり、スマホでも見られます','パソコン：画面をクリックするとマウスで視点、左クリックでパンチ（Escで解除）','文字のフォントを新しく。頭の上の名前と「乗る」の表示を小さく見やすく','お店の看板・日よけ・植木・立て看板・玄関マットで本物の店らしく。ヘリのつや・ガラス・回転翼のぶれ・ライト','「前の版で遊ぶ」を削除']},
@@ -5923,7 +5947,7 @@ const ADMAPP=['admin','Admin',ICO.admin,'linear-gradient(160deg,#3b82f6,#1d4ed8)
 function appsSync(){APPS.length=0;APPS.push(...HOMEAPPS);if(typeof ADMIN!=='undefined'&&(ADMIN||OWNER))APPS.push(ADMAPP);if(PH.on&&!PH.app)phHome()}
 appsSync();
 // tabs: Inventory first; Messages = Talk + Friends only
-PGRP.items[0][1]='インベントリ';PGRP.chat=[['chat','トーク'],['friends','フレンド']];
+PGRP.items[0][1]='アイテム';PGRP.chat=[['chat','トーク'],['friends','フレンド']];
 {const a0=admCheck;admCheck=async function(){await a0();PGRP.chat=PGRP.chat.filter(t=>t[0]==='chat'||t[0]==='friends');appsSync()}}
 // the friend tab opens with my own name and friend ID (for swapping IDs)
 {const f0=PHA.friends;PHA.friends=function(){const me=NET2.uid,d=card(`<div class="prTop"><i class="prAv"></i><div><b></b><small>あなたのフレンドID</small><em>${me?FID(me):'—'}</em></div></div><div class="phRow"></div>`);d.querySelector('b').textContent=PNAME;
@@ -6014,6 +6038,67 @@ setInterval(()=>{const st=TUT.on&&TSTEPS[TUT.i];document.body.classList.toggle('
 {const b=document.createElement('button');b.dataset.m='phone';b.innerHTML='スマホ<small>地図・トーク・インベントリ（キー：P）</small>';const r=document.querySelector('[data-m="inv"]');if(r)r.parentElement.insertBefore(b,r);
   b.addEventListener('click',e=>{e.stopPropagation();audio();showMenu(false);phToggle(true)})}
 {const b=$('phoneB'),bd=$('phBadge');b.classList.add('fab');b.innerHTML='<svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="18.2" r="1" fill="currentColor"/></svg>';b.appendChild(bd);document.body.appendChild(b)}
+
+// ================= less "free game" look: one set of drawn icons, glass buttons, glossier cars =================
+const ICON={
+  smile:'<circle cx="12" cy="12" r="8.6"/><path d="M8.6 14.2c.9 1.3 2.1 2 3.4 2s2.5-.7 3.4-2"/><path d="M9.2 9.8v.6M14.8 9.8v.6" stroke-width="2.4"/>',
+  fist:'<path d="M7.2 11.2V8.4a1.6 1.6 0 0 1 3.2 0v2.2M10.4 10.2V7.6a1.6 1.6 0 0 1 3.2 0v2.6M13.6 10.2V8.2a1.6 1.6 0 0 1 3.2 0v2.4M16.8 10.6V9.4a1.6 1.6 0 0 1 3.2 0v3.4c0 3.6-2.7 6.4-6.2 6.4h-1.6c-3.6 0-6.4-2.6-6.4-6.1v-1.4c0-1 .7-1.8 1.7-1.8h2.6c1 0 1.7.8 1.7 1.8 0 1-.8 1.7-1.8 1.7H9.3"/>',
+  jump:'<path d="M6.5 12.5 12 7l5.5 5.5M6.5 17.5 12 12l5.5 5.5"/>',
+  horn:'<path d="M4.5 10v4h3l5 3.6V6.4L7.5 10h-3Z"/><path d="M16 9.2c.9.8 1.4 1.8 1.4 2.8s-.5 2-1.4 2.8M18.4 7c1.5 1.3 2.3 3 2.3 5s-.8 3.7-2.3 5"/>',
+  left:'<path d="M14.5 6 8.5 12l6 6"/>',right:'<path d="M9.5 6l6 6-6 6"/>',
+  park:'<rect x="4.5" y="4.5" width="15" height="15" rx="4"/><path d="M10 16.5v-9h2.8a2.7 2.7 0 0 1 0 5.4H10"/>',
+  menu:'<path d="M5 7.5h14M5 12h14M5 16.5h14"/>',
+  wave:'<path d="M8.2 12.6 6 9.4a1.3 1.3 0 0 1 2.1-1.5l2.4 3.3M10.5 11.2 7.9 6.9a1.3 1.3 0 0 1 2.2-1.4l3 4.6M13.1 10.1l-1.9-3.4a1.3 1.3 0 0 1 2.3-1.3l2.4 4.3M15.9 9.7l-.7-1.5a1.3 1.3 0 0 1 2.4-1l1.6 3.8c1.4 3.4-.2 7.2-3.6 8.4-2.7 1-5.6.1-7.2-2.3l-3.3-4.9a1.3 1.3 0 0 1 2.2-1.4l1.4 2"/><path d="M4.2 5.2c.5-1 1.3-1.8 2.3-2.3M19.6 4.3c.6.6 1 1.4 1.2 2.2"/>',
+  bow:'<circle cx="8.6" cy="9.4" r="1.9"/><path d="M10.6 10.6 15 8.4l2 6.6M15.6 10.4l-3.6 3.4M17 15l-1.2 5M17 15l1.6 5"/>',
+  dance:'<circle cx="13" cy="4.8" r="1.9"/><path d="M12.6 7.6 11.2 13l2.4 2.8-1 4.4M11.2 13l-3 1.4-1.4 3.2M12.4 9 8 7.2M12.6 8.8l4.6-1.8 1.6-2.6"/>',
+  sit:'<path d="M7 4.5v15M7 13h9.5v6.5M7 13V9.2M16.5 13v-2"/><path d="M5 19.5h4M14.5 19.5h4"/>',
+  clap:'<path d="M9.6 17.6 6.8 13a1.2 1.2 0 0 1 2-1.3l1.6 2.4M8.2 11 6.4 8a1.2 1.2 0 0 1 2.1-1.3l3.2 5.2M10.9 9.6 9.8 7.7a1.2 1.2 0 0 1 2.1-1.2l3.2 5.4c1.6 2.7.7 6.1-2 7.4-1.4.7-3 .6-4.3-.2"/><path d="M15.2 4.2l.4-1.7M18 6.1l1.5-.9M18.6 9.3h1.7"/>',
+  thumbs:'<path d="M7.5 10.5H5v8.5h2.5zM7.5 18.6c1.7.8 3.6 1.2 5.6 1.2h2.6c1.2 0 2.2-.8 2.4-2l1-5.2c.3-1.3-.7-2.5-2-2.5h-3.6l.7-3.4c.2-1.2-.6-2.3-1.8-2.4L7.5 10.6"/>',
+  crouch:'<circle cx="12.5" cy="7" r="1.9"/><path d="M12 9.2 10.4 14h4.2l1 5M10.4 14l-2.2 1.8.8 3.4M11.8 10.4 15.6 12"/>',
+  cwalk:'<circle cx="11.5" cy="7" r="1.9"/><path d="M11.2 9.2 10 14h4l2.4 4.8M10 14l-3.6 1.2.4 3.4M11 10.4l4 1.2M17.5 9.5h2.5M17 12h3"/>',
+  stand:'<circle cx="12" cy="4.6" r="1.9"/><path d="M12 7v7.4M12 14.4l-2 5.6M12 14.4l2 5.6M8 9.4l4-1.6 4 1.6"/>',
+  key:'<circle cx="8" cy="14" r="3.6"/><path d="M10.6 11.4 19 3M15.5 6.5l2.4 2.4M13.6 8.4l1.8 1.8"/>',
+  x:'<path d="M7 7l10 10M17 7 7 17"/>',
+  money:'<rect x="3.5" y="6.5" width="17" height="11" rx="2.4"/><circle cx="12" cy="12" r="2.4"/><path d="M6.5 9.5v.2M17.5 14.3v.2"/>',
+  bag:'<path d="M6 9h12l-.9 10.2a1.5 1.5 0 0 1-1.5 1.3H8.4a1.5 1.5 0 0 1-1.5-1.3Z"/><path d="M9 9V7.5a3 3 0 0 1 6 0V9"/>',
+  blade:'<path d="M14.5 4.5 19.5 4.5 19.5 9.5 10 19 5 14Z"/><path d="M7.8 16.2 5.5 18.5M9 13l2 2"/>',
+  fish:'<path d="M3.5 12c2.4-3.6 5.6-5 9-5 3.6 0 6 2.2 7.5 5-1.5 2.8-3.9 5-7.5 5-3.4 0-6.6-1.4-9-5Z"/><path d="M3.5 12 1.5 9M3.5 12 1.5 15"/><circle cx="16" cy="11" r=".6"/>',
+  palette:'<path d="M12 3.8a8.2 8.2 0 1 0 0 16.4c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.8-1.7h2.3a3.7 3.7 0 0 0 3.7-3.7c0-3.6-3.8-6.5-8.4-6.5Z"/><circle cx="8" cy="11" r=".9"/><circle cx="10.5" cy="7.6" r=".9"/><circle cx="14.6" cy="7.6" r=".9"/>',
+  car:'<path d="M4 15.5v-2.6l1.8-4.4c.3-.7.9-1.1 1.6-1.1h9.2c.7 0 1.3.4 1.6 1.1l1.8 4.4v2.6"/><path d="M3.5 15.5h17v2.2h-17zM5.3 12.6h13.4"/><circle cx="7.5" cy="17.7" r="1.6"/><circle cx="16.5" cy="17.7" r="1.6"/>',
+  swap:'<path d="M5 8.5h12.5L14.5 5.5M19 15.5H6.5l3 3"/>',
+  ammo:'<path d="M9 20V10l1.5-4.5L12 10v10ZM13 20V10l1.5-4.5L16 10v10Z"/>'};
+const ico=(k,cls)=>`<svg class="ic ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]||''}</svg>`;
+window.ico=ico;
+// buttons: drawn icon + a small label
+{const set=(id,k,lab)=>{const b=$(id);if(!b)return;const bd=b.querySelector('i,small');b.innerHTML=`<span class="bIn">${ico(k)}${lab?`<small>${lab}</small>`:''}</span>`;b.classList.add('glassB')};
+  set('jumpB','jump','ジャンプ');set('emB','smile','');set('atkB','fist','');set('hornB','horn','ホーン');
+  $('emB').setAttribute('aria-label','リアクション');$('atkB').setAttribute('aria-label','パンチ');
+  for(const b of document.querySelectorAll('#ctl .st')){b.innerHTML=ico(b.dataset.k==='left'?'left':'right');b.classList.add('glassB')}
+  const hb=document.querySelector('#ctl .hb');if(hb){hb.innerHTML=`<span class="bIn">${ico('park')}<small>サイド</small></span>`;hb.classList.add('glassB')}
+  for(const[c,t]of[['brk','ブレーキ'],['gas','アクセル']]){const b=document.querySelector('#ctl .'+c);if(b){b.innerHTML=`<span class="pedal"><i></i><i></i><i></i><i></i></span><small>${t}</small>`;b.classList.add('glassB','pedalB')}}
+  const mb=$('menuB');if(mb){mb.innerHTML=ico('menu');mb.classList.add('glassB','menuIc')}}
+// reaction panel: drawn icons instead of emoji
+{const IK={wave:'wave',bow:'bow',dance:'dance',sit:'sit',clap:'clap',thumbs:'thumbs'},CK={cr:'crouch',cw:'cwalk',up:'stand'};
+  for(const b of document.querySelectorAll('#emP button')){const k=b.dataset.k?IK[b.dataset.k]:CK[b.dataset.c];const bb=b.querySelector('b');if(k&&bb)bb.outerHTML=ico(k)}}
+// inventory headings and rows: drawn icons
+{const p0=PHA.inv;const MAP=[['💴','money'],['🎒','bag'],['🗡️','blade'],['🐟','fish'],['🎨','palette'],['🚗','car'],['🔁','swap'],['🔫','blade'],['🔪','blade'],['✊','fist'],['🔹','ammo'],['📦','bag'],['🔑','key']];
+  PHA.inv=function(){p0.apply(this,arguments);const B=$('phBody');if(!B)return;
+    for(const h of B.querySelectorAll('h4')){for(const[e,k]of MAP)if(h.innerHTML.includes(e)){h.innerHTML=h.innerHTML.replace(e,ico(k,'h'));break}}
+    for(const i of B.querySelectorAll('.invR > i')){const t=i.textContent.trim();if(!t||i.querySelector('svg'))continue;const m=MAP.find(x=>t===x[0]);i.innerHTML=ico(m?m[1]:'bag')}}}
+{const c=$('phClose');if(c){c.innerHTML=ico('x');c.classList.add('glassB')}}
+// ---- reflections: a skyline and bright soft panels in the reflection scene, so paint shows real highlights and city lines ----
+{const g=new T3.Group(),mB=new T3.MeshBasicMaterial({color:0x5a5f66}),mW=new T3.MeshBasicMaterial({color:0xffffff}),mS=new T3.MeshBasicMaterial({color:0xffffff,side:T3.DoubleSide});
+  const box=new T3.BoxGeometry(1,1,1);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<64;i++){const a=i/64*Math.PI*2+rnd()*.05,r=420+rnd()*140,h=40+rnd()*170,w=40+rnd()*60;const m=new T3.Mesh(box,mB);m.position.set(Math.cos(a)*r,h/2-4,Math.sin(a)*r);m.scale.set(w,h,w);m.lookAt(0,h/2,0);g.add(m);
+    if(i%2===0){const s=new T3.Mesh(new T3.PlaneGeometry(w*.7,2.2),mW);s.position.set(Math.cos(a)*(r-w/2-1),h*.55,Math.sin(a)*(r-w/2-1));s.lookAt(0,h*.55,0);g.add(s)}}
+  const soft=[];for(const[x,z,w,d]of[[0,-60,260,40],[-140,80,60,220],[150,40,70,200]]){const s=new T3.Mesh(new T3.PlaneGeometry(w,d),mS);s.rotation.x=Math.PI/2;s.position.set(x,320,z);g.add(s);soft.push(s)}
+  env.add(g);
+  const f0=pmg.fromScene.bind(pmg);pmg.fromScene=function(sc,...a){if(sc===env){const fc=scene.fog?scene.fog.color:new T3.Color(1,1,1),L=fc.r*.3+fc.g*.55+fc.b*.15,day=Math.min(1,Math.max(0,(L-.12)/.5));
+      mB.color.copy(envH.material.color).multiplyScalar(.55+.25*day);mW.color.setRGB(1,.82,.55).multiplyScalar(.15+1.4*(1-day));mS.color.copy(fc).lerp(new T3.Color(1,1,1),.6).multiplyScalar(.4+1.9*day);for(const s of soft)s.visible=day>.15}
+    return f0(sc,...a)}}
+// ---- paint: deeper base, sharper clear coat, stronger reflections (player car, traffic, parked cars) ----
+{const up=m=>{if(!m||!m.isMeshPhysicalMaterial||!m.userData||m.userData.__gl2||m.transparent)return;if(m.clearcoat>=.9&&m.metalness<.9){m.roughness=Math.min(m.roughness,.17);m.clearcoatRoughness=Math.min(m.clearcoatRoughness||.02,.006);m.envMapIntensity=Math.max(m.envMapIntensity||1,2.1);m.metalness=Math.max(m.metalness,.62);m.userData.__gl2=1;m.needsUpdate=true}};
+  setInterval(()=>{scene.traverse(o=>{if(o.isMesh&&o.material&&!(o.material.userData&&o.material.userData.__gl2)){const M=Array.isArray(o.material)?o.material:[o.material];for(const m of M)up(m)}})},3000)}
 const Q='hi';function setQ(q){R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));R.setSize(innerWidth,innerHeight);const m=coarse?1024:2048;sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 setQ(Q);if(GFXQ!=='hi')applyGfx(GFXQ);LD_done('ready');
 applyEnv();placeStart();

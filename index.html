@@ -1154,7 +1154,7 @@ const tileT=tex(128,128,(g,w,h)=>{g.fillStyle='#b9b4aa';g.fillRect(0,0,w,h);nois
   for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32,h);g.stroke();g.beginPath();g.moveTo(0,i*32);g.lineTo(w,i*32);g.stroke()}},.5,.5);
 // ---------- buildings: real-scale floors, material walls with weathering, 3D windows, ground floors, roofs ----------
 const GF=3.4,FH=3.1,SLAB=.15;   // ground-floor height, upper-floor height, sidewalk slab
-const WT={conc:{bay:3,ww:1.8,wh:1.5,base:'#bdb9b1',frame:'#d9d9d5'},tile:{bay:3,ww:1.7,wh:1.95,base:'#d9cfc0',frame:'#ecebe7',balc:1},
+const WT={conc:{bay:3,ww:2.3,wh:1.75,base:'#9a9ea3',frame:'#2e3237'},tile:{bay:3,ww:2.1,wh:2.05,base:'#c4bfb6',frame:'#3a3e44',balc:1},glass:{bay:1.55,ww:1.47,wh:2.72,base:'#26323d',frame:'#8f99a3'},modern:{bay:2.8,ww:2.0,wh:1.95,base:'#eeede9',frame:'#24262a',mull:1},
   brick:{bay:2.4,ww:1.1,wh:1.6,base:'#9c5a44',frame:'#ebe5d9'},panel:{bay:3.4,ww:3.05,wh:2.25,base:'#c9cdd2',frame:'#3a3f46',mull:1},stucco:{bay:2.6,ww:1.2,wh:1.15,base:'#e4d9c7',frame:'#8a6b4f'}};
 const WTK=Object.keys(WT);
 // --- wall textures: one tile = 8 bays x 8 floors; painted windows only matter at a distance (near ones are 3D) ---
@@ -1162,7 +1162,16 @@ function wallTex(k,mode){const T=WT[k],W=512,H=512,pxm=W/(8*T.bay),pym=H/(8*FH);
   if(mode==='lit'){g.fillStyle='#000';g.fillRect(0,0,W,H);for(let r=0;r<8;r++)for(let c=0;c<8;c++){if(Math.random()>.36)continue;g.fillStyle=pick(['#ffd28a','#ffe2ac','#f4c070','#ffd9a0']);g.globalAlpha=.55+Math.random()*.35;
       g.fillRect((c+.5)*T.bay*pxm-T.ww*pxm/2,H-((r+.5)*FH*pym+T.wh*pym/2),T.ww*pxm,T.wh*pym)}g.globalAlpha=1;return}
   if(mode==='rm'){g.fillStyle='rgb(0,225,0)';g.fillRect(0,0,W,H);for(let r=0;r<8;r++)for(let c=0;c<8;c++){const ww=T.ww*pxm,wh=T.wh*pym;winPaint(g,(c+.5)*T.bay*pxm-ww/2,H-(r+.5)*FH*pym-wh/2,ww,wh,'rm')}return}
+  if(k==='glass'){if(mode==='rm'){g.fillStyle='rgb(0,16,215)';g.fillRect(0,0,W,H);for(let r=0;r<8;r++){g.fillStyle='rgb(0,70,120)';g.fillRect(0,H-r*FH*pym-.32*pym,W,.32*pym)}return}
+    if(mode==='lit'){g.fillStyle='#000';g.fillRect(0,0,W,H);for(let r=0;r<8;r++)for(let c=0;c<16;c++){if(Math.random()>.42)continue;g.fillStyle=pick(['#fff2d8','#ffe7bf','#e9f1ff']);g.globalAlpha=.4+Math.random()*.4;const x=c*T.bay*pxm;g.fillRect(x+1,H-(r+1)*FH*pym+.35*pym,T.bay*pxm-2,(FH-.4)*pym)}g.globalAlpha=1;return}
+    const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#5e7b93');sk.addColorStop(.5,'#2e4253');sk.addColorStop(1,'#1d2a35');g.fillStyle=sk;g.fillRect(0,0,W,H);
+    for(let c=0;c<16;c++){const x=c*T.bay*pxm;g.fillStyle=`rgba(${120+Math.random()*60},${150+Math.random()*50},${180+Math.random()*40},${Math.random()*.12})`;g.fillRect(x,0,T.bay*pxm,H)}
+    if(mode!=='plain')for(let r=0;r<8;r++)for(let c=0;c<16;c++)if(Math.random()<.16){const x=c*T.bay*pxm;g.fillStyle=`rgba(230,225,210,${.12+Math.random()*.2})`;g.fillRect(x+2,H-(r+1)*FH*pym+.4*pym,T.bay*pxm-4,(FH-.5)*pym)}
+    for(let r=0;r<8;r++){g.fillStyle='#1a2129';g.fillRect(0,H-r*FH*pym-.32*pym,W,.32*pym);g.fillStyle='rgba(200,210,220,.35)';g.fillRect(0,H-r*FH*pym-.33*pym,W,1)}
+    g.fillStyle='#8f99a3';for(let c=0;c<=16;c++)g.fillRect(c*T.bay*pxm-1,0,2,H);
+    const sh=g.createLinearGradient(0,0,W,H);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.48,'rgba(255,255,255,.07)');sh.addColorStop(.52,'rgba(255,255,255,0)');g.fillStyle=sh;g.fillRect(0,0,W,H);return}
   g.fillStyle=T.base;g.fillRect(0,0,W,H);
+  if(k==='modern'){noise(g,W,H,18000,['rgba(0,0,0,.025)','rgba(255,255,255,.05)'],2);for(let x=0;x<W;x+=4.5*pxm){g.fillStyle='rgba(0,0,0,.05)';g.fillRect(x,0,1,H)}}
   if(k==='conc'){noise(g,W,H,26000,['rgba(0,0,0,.05)','rgba(255,255,255,.06)'],2);g.strokeStyle='rgba(0,0,0,.08)';g.lineWidth=1;for(let x=0;x<W;x+=1.8*pxm){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
     for(let y=0;y<H;y+=.9*pym){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}g.fillStyle='rgba(0,0,0,.18)';for(let x=.45*pxm;x<W;x+=.9*pxm)for(let y=.22*pym;y<H;y+=.45*pym)if(Math.random()<.5)g.fillRect(x,y,1.5,1.5)}
   if(k==='tile'){const tw=.3*pxm,th=.12*pym;for(let y=0;y<H;y+=th)for(let x=(y/th)%2*tw/2-tw;x<W;x+=tw){g.fillStyle=`hsl(${32+Math.random()*8},${18+Math.random()*10}%,${74+Math.random()*9}%)`;g.fillRect(x+.6,y+.6,tw-1.2,th-1.2)}}
@@ -1195,7 +1204,7 @@ function winPaint(g,x,y,w,h,mode){if(mode==='rm'){g.fillStyle='rgb(0,34,150)';g.
   // reflection streak
   if(Math.random()<.55){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle='rgba(255,255,255,.13)';const o=Math.random()*w;g.beginPath();g.moveTo(x+o,y);g.lineTo(x+o+w*.35,y);g.lineTo(x+o-w*.15,y+h);g.lineTo(x+o-w*.5,y+h);g.fill();g.restore()}}
 const roofT=tex(256,256,(g,w,h)=>{g.fillStyle='#7d7b76';g.fillRect(0,0,w,h);noise(g,w,h,9000,['#6c6a65','#8d8b86','#74726d','#5f5d59'],2);for(let i=0;i<6;i++)blot(g,Math.random()*w,Math.random()*h,30,'rgba(30,30,30,A)',.12)},1,1);
-const kawaT=tex(256,256,(g,w,h)=>{g.fillStyle='#55595f';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=(y/16)%2*8;x<w;x+=16){const gr=g.createLinearGradient(0,y,0,y+16);gr.addColorStop(0,'rgba(255,255,255,.12)');gr.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=gr;g.fillRect(x+1,y,14,15)}},1,1);
+const kawaT=tex(256,256,(g,w,h)=>{g.fillStyle='#5a5e64';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=21){const gr=g.createLinearGradient(x,0,x+21,0);gr.addColorStop(0,'rgba(255,255,255,.16)');gr.addColorStop(.12,'rgba(0,0,0,.2)');gr.addColorStop(.2,'rgba(255,255,255,.03)');gr.addColorStop(1,'rgba(0,0,0,.08)');g.fillStyle=gr;g.fillRect(x,0,21,h)}for(let i=0;i<1400;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.05})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}},1,1);// standing-seam metal roof
 // atlas for ground-floor pieces: 4x4 cells of 256px
 const SHOPN=[['ラーメン','#b8241c'],['美容室','#3d3a6b'],['薬局','#1f7a4a'],['居酒屋','#6b2a1a'],['クリーニング','#1f5fb0'],['不動産','#2a4d6b'],['歯科','#2f8a8a'],['パン','#a0612a']];
 const atlasT=[0,1].map(lit=>tex(1024,1024,(g)=>{g.fillStyle='#000';g.fillRect(0,0,1024,1024);
@@ -1290,7 +1299,7 @@ function balconies(f,ax,az,y0,y1,tint){const{L,tx,tz,nx,nz}=f;if(L<6)return;for(
   VC.push({g:at(new T3.BoxGeometry(L-.6,.15,.9),cx,y,cz,yaw),c:tint.clone().multiplyScalar(.95)});VC.push({g:at(new T3.BoxGeometry(L-.6,.95,.05),cx+nx*.43,y+.55,cz+nz*.43,yaw),c:col(pick(['#d8dde2','#9aa3ad','#e9e6df']))})}}
 // ground floor along a street-facing facade: shops, shutters, entrances, vending machines, outdoor AC units
 function groundFloor(f,ax,az,kind){const{L,tx,tz,nx,nz}=f,yaw=Math.atan2(nx,nz),P=(s,y,o)=>[ax+tx*s+nx*o,SLAB+y,az+tz*s+nz*o];
-  let s=.5;while(s<L-2.5){const w=Math.min(L-.5-s,rnd(3.4,6.4)),m=s+w/2,r=Math.random(),office=kind==='panel'||kind==='conc';
+  let s=.5;while(s<L-2.5){const w=Math.min(L-.5-s,rnd(3.4,6.4)),m=s+w/2,r=Math.random(),office=kind==='panel'||kind==='conc'||kind==='glass';
     const typ=r<(office?.34:.52)?'shop':r<(office?.47:.68)?'shutter':r<(office?.8:.8)?'door':r<.9?'vend':'ac';
     if(typ==='shop'){const si=pickShop(),nm=SHOPS2[si][0],fp=P(m,0,1.3);SHOPS.push({x:fp[0],z:fp[2],yaw,name:nm,color:SHOPS2[si][1]});ATL.push(at(atlasQuad(w-.5,2.45,nm.includes('組')?10:pick([8,9])),...P(m,1.3,.03),yaw));SIGNL.push(at(signBox(Math.min(w-.4,4.6),.62,.1,si),...P(m,3.0,.09),yaw));
       // goods out front: crates of vegetables, buckets of flowers
@@ -1329,9 +1338,9 @@ function makeBuilding(x0,z0,x1,z1,o){FOOT.push([x0,z0,x1,z1]);const k=o.type,T=W
     const corners=[[a,e],[c,e],[c,b],[a,b]];
     fs.forEach((f,i)=>{const[ax,az]=corners[i],mx=ax+f.tx*f.L/2,mz=az+f.tz*f.L/2;
       if(n0===0&&street(f.nx,f.nz,mx,mz))groundFloor(f,ax,az,k);
-      else if(n0===0&&Math.random()<.5&&k!=='panel')for(let q=0;q<2;q++)ATL.push(at(atlasBox(.82,.62,.3,14),ax+f.tx*rnd(1,f.L-1)+f.nx*.16,SLAB+.47,az+f.tz*rnd(1,f.L-1)+f.nz*.16,Math.atan2(f.nx,f.nz)));
-      if(T.balc&&(i===0||i===2))balconies(f,ax,az,yy0,yy1,tintC);else if(k!=='panel'&&n1>2)wallAC(f,ax,az,yy1)});
-    if(k==='stucco'||(k==='brick'&&n1<=3&&o.gable))gableRoof(a,b,c,e,yy1,col(pick(['#4f5561','#6b4a3a','#3f4a5a','#5d5a55'])));else flatRoof(k,a,b,c,e,yy1,tintC,top&&n1-n0>=1);
+      else if(n0===0&&Math.random()<.5&&k!=='panel'&&k!=='glass')for(let q=0;q<2;q++)ATL.push(at(atlasBox(.82,.62,.3,14),ax+f.tx*rnd(1,f.L-1)+f.nx*.16,SLAB+.47,az+f.tz*rnd(1,f.L-1)+f.nz*.16,Math.atan2(f.nx,f.nz)));
+      if(T.balc&&(i===0||i===2))balconies(f,ax,az,yy0,yy1,tintC);else if(k!=='panel'&&k!=='glass'&&n1>2)wallAC(f,ax,az,yy1)});
+    if((k==='stucco'||(k==='brick'&&n1<=3))&&o.gable)gableRoof(a,b,c,e,yy1,col(pick(['#3a3d42','#2e3136','#4a4d53','#55585e'])));else flatRoof(k,a,b,c,e,yy1,tintC,top&&n1-n0>=1);
     if(n0===0){const o_=obBox((a+c)/2,(b+e)/2,(c-a)/2,(e-b)/2);o_.top=yy1}});
   if(k==='panel'&&F>=10){const[a,b,c,e,,n1]=masses[masses.length-1];VC.push({g:at(new T3.BoxGeometry(c-a+.3,1.2,e-b+.3),(a+c)/2,SLAB+GF+(n1-1)*FH+.6,(b+e)/2),c:col('#2c3138')})}}
 // legacy entry used by the station and the shop row
@@ -1343,19 +1352,19 @@ function lotBuilding(lx0,lz0,lx1,lz1,blk){const cx=(lx0+lx1)/2,cz=(lz0+lz1)/2,dc
   if(zone===3){if(r<.18){for(let i=0;i<5;i++)PTREES.push([rnd(lx0+2,lx1-2),rnd(lz0+2,lz1-2),rnd(.8,1.3)]);return}
     if(r<.78){const along=w>d,n=Math.max(1,Math.round((along?w:d)/rnd(11,15)));for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,g=rnd(2.5,4.5);
       const bx0=along?lx0+w*t0+g/2:lx0+rnd(0,2),bx1=along?lx0+w*t1-g/2:lx1-rnd(1,4),bz0=along?lz0+rnd(0,2):lz0+d*t0+g/2,bz1=along?lz1-rnd(1,4):lz0+d*t1-g/2;
-      if(bx1-bx0<5||bz1-bz0<5)continue;makeBuilding(bx0,bz0,bx1,bz1,{type:Math.random()<.7?'stucco':'tile',floors:pick([1,2,2]),form:'box',gable:1,blk});if(Math.random()<.6)PTREES.push([(bx0+bx1)/2+rnd(-3,3),along?bz1+1.8:(bz0+bz1)/2,rnd(.7,1.1)])}return}
+      if(bx1-bx0<5||bz1-bz0<5)continue;{const mo=Math.random()<.6;makeBuilding(bx0,bz0,bx1,bz1,{type:mo?'modern':Math.random()<.7?'stucco':'tile',floors:pick([1,2,2]),form:'box',gable:mo?0:1,blk})};if(Math.random()<.6)PTREES.push([(bx0+bx1)/2+rnd(-3,3),along?bz1+1.8:(bz0+bz1)/2,rnd(.7,1.1)])}return}
     makeBuilding(lx0+rnd(0,3),lz0+rnd(0,3),lx1-rnd(0,3),lz1-rnd(0,3),{type:'conc',floors:pick([1,2]),form:'box',blk});return}
   if(zone===2&&r<.45){const along=w>d,n=Math.max(2,Math.round((along?w:d)/rnd(8,11)));for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,g=rnd(.6,1.4);
       const bx0=along?lx0+w*t0+g/2:lx0,bx1=along?lx0+w*t1-g/2:lx1,bz0=along?lz0:lz0+d*t0+g/2,bz1=along?lz1:lz0+d*t1-g/2,inset=rnd(0,2);
-      makeBuilding(bx0,along?bz0+inset:bz0,bx1,along?bz1-rnd(0,3):bz1,{type:Math.random()<.65?'stucco':'brick',floors:pick([2,2,3]),form:'box',gable:1,blk})}return}
+      makeBuilding(bx0,along?bz0+inset:bz0,bx1,along?bz1-rnd(0,3):bz1,{type:Math.random()<.5?'modern':Math.random()<.6?'stucco':'brick',floors:pick([2,2,3]),form:'box',gable:Math.random()<.35,blk})}return}
   // a mix: now and then a low house or a two-storey shop between the blocks of flats, and the odd tall tower
   if(zone<=1&&r<(zone?.2:.12)){const along=w>d,n=Math.max(1,Math.round((along?w:d)/rnd(9,12)));for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,g=rnd(.6,1.6);
       const bx0=along?lx0+w*t0+g/2:lx0,bx1=along?lx0+w*t1-g/2:lx1,bz0=along?lz0:lz0+d*t0+g/2,bz1=along?lz1:lz0+d*t1-g/2;
-      makeBuilding(bx0,bz0,bx1,bz1,{type:pick(['stucco','tile','brick']),floors:pick([2,2,3]),form:'box',gable:Math.random()<.5,blk})}return}
+      makeBuilding(bx0,bz0,bx1,bz1,{type:pick(['modern','modern','tile','brick']),floors:pick([2,2,3]),form:'box',gable:Math.random()<.2,blk})}return}
   const tower=zone===0?r>.72:zone===1?r>.92:r>.97;
-  const type=tower?pick(['panel','panel','conc']):zone===0?pick(['panel','panel','conc','conc','tile']):zone===1?pick(['tile','tile','conc','brick','panel']):pick(['tile','brick','conc','brick']);
+  const type=tower?pick(['glass','glass','glass','panel']):zone===0?pick(['glass','glass','panel','conc','tile']):zone===1?pick(['tile','glass','conc','modern','panel']):pick(['modern','tile','conc','brick']);
   const F=tower?Math.round(zone===0?rnd(30,52):zone===1?rnd(18,28):rnd(9,12)):zone===0?Math.round(rnd(10,30)):zone===1?Math.round(rnd(4,12)):Math.round(rnd(3,7));
-  const form=F>=10&&type==='panel'&&Math.random()<.5?'podium':F>=6&&Math.random()<.4?'setback':F>=3&&Math.random()<.35?'L':'box';
+  const form=F>=10&&(type==='panel'||type==='glass')&&Math.random()<.5?'podium':F>=6&&Math.random()<.4?'setback':F>=3&&Math.random()<.35?'L':'box';
   makeBuilding(lx0,lz0,lx1,lz1,{type,floors:F,form,blk,gable:type==='brick'&&F<=3})}
 // --- 3D windows: frame ring + sill (+ mullion), glass, and lit glass; only the ones near the car are drawn ---
 const WGEO={},WIM={},WCAP=coarse?1800:4200,WRAD=coarse?105:160;
@@ -1684,8 +1693,17 @@ const leafM=new T3.MeshStandardMaterial({color:0xffffff,roughness:.92,flatShadin
     for(const kind of[0,1]){const L=T.filter(a=>a[4]===kind);if(!L.length)continue;hi.push(crowns(L,kind?coniferG:broadG,kind,true));lo.push(crowns(L,kind?coniferG:broadLo,kind,false))}
     const tr=IM(trunkG,trunkM,T,(mm,[x,z,s,y])=>mm.compose(V3(x,y,z),QY(0),V3(s,s,s)));tr.frustumCulled=false;OLDT.push(tr);TREE_T.push({x:(i+.5)*CHS,z:(j+.5)*CHS,hi,lo,tr})}
   [...STREES,...PTREES].forEach(([x,z])=>obCirc(x,z,.35));ALL.filter(a=>a[5]&&Math.hypot(a[0],a[1])<WR).forEach(([x,z,s])=>obCirc(x,z,.4*s));ALL.filter(a=>!a[5]).forEach(([x,z,s,y])=>{const k=tKey(x,z);if(!TREEC.has(k))TREEC.set(k,[]);TREEC.get(k).push([x,z,2.4*s,y+2.6*s,y+7*s])})}
-const mtn=new T3.InstancedMesh(new T3.ConeGeometry(1,1,6),new T3.MeshStandardMaterial({color:col('#4f6276'),roughness:1,flatShading:true}),48);
-{ const m=new T3.Matrix4();for(let i=0;i<48;i++){const a=i/48*6.28+Math.random()*.1,r=1500+Math.random()*400,hh=180+Math.random()*260;m.compose(V3(Math.cos(a)*r,hh/2-5,Math.sin(a)*r),QY(Math.random()*3),V3(hh*1.2,hh,hh*1.2));mtn.setMatrixAt(i,m)}scene.add(mtn)}
+// far scenery: two soft mountain ridges (smooth, layered noise) and a hazy skyline of towers on parts of the horizon
+const mtn=new T3.Group();
+{ const nz=(x)=>{let v=0,a=1,f=1;for(let o=0;o<5;o++){v+=a*Math.sin(x*f+o*1.7)*Math.cos(x*f*.53+o*2.3);a*=.5;f*=2.1}return v};
+  const ridge=(R,h0,h1,seed,c0,c1)=>{const N=360,P=[],C=[],I=[],ca=col(c0),cb=col(c1);for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,t=a*3+seed,h=Math.max(10,h0+h1*(.55+.45*nz(t))+h1*.35*Math.max(0,nz(t*2.7+5)));
+      const x=Math.cos(a)*R,z=Math.sin(a)*R;P.push(x*1.04,-20,z*1.04, x,h,z);C.push(cb.r,cb.g,cb.b, ca.r,ca.g,ca.b);if(i<N){const k=i*2;I.push(k,k+2,k+1,k+1,k+2,k+3)}}
+    const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();
+    const m=new T3.Mesh(g,new T3.MeshStandardMaterial({vertexColors:true,roughness:1,side:T3.DoubleSide}));mtn.add(m)};
+  ridge(2350,120,330,0,'#6d7f8e','#4b5a52');ridge(1850,40,150,9,'#5d6f60','#3f4c3c');
+  const tw=new T3.MeshStandardMaterial({color:col('#7d8a97'),roughness:.4,metalness:.3}),bx=new T3.BoxGeometry(1,1,1).translate(0,.5,0);let n=0;const sky=new T3.InstancedMesh(bx,tw,160),m4=new T3.Matrix4();
+  for(const[a0,a1]of[[.35,1.1],[2.6,3.3],[4.3,4.9]])for(let a=a0;a<a1;a+=.012){if(Math.random()<.35)continue;const r=1450+Math.random()*180,h=40+Math.random()*Math.random()*230,w=18+Math.random()*30;m4.compose(V3(Math.cos(a)*r,-2,Math.sin(a)*r),QY(-a),V3(w,h,w*.8));if(n<160)sky.setMatrixAt(n++,m4)}
+  sky.count=n;mtn.add(sky);scene.add(mtn)}
 // signs: speed limit and P
 const SGN=f=>tex(256,256,(g,W,H)=>{g.clearRect(0,0,W,H);f(g)});
 const limT=SGN(g=>{g.fillStyle='#f4f4f2';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.fillStyle='#c8161d';g.beginPath();g.arc(128,128,122,0,7);g.arc(128,128,97,0,7,true);g.fill();g.fillStyle='#1b3f8f';g.textAlign='center';g.textBaseline='middle';g.font='700 118px "Arial Narrow","Roboto Condensed",Arial,sans-serif';g.save();g.translate(128,134);g.scale(.78,1);g.fillText('40',0,0);g.restore()});
@@ -3840,6 +3858,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-23k',d:'12月23日（11）',t:['町並みを新しく：街の中心はガラス張りの高層ビル（細い枠と床ごとの帯、空や雲が映ります）','四角い白いビルを、グレーや濃い色の外壁と黒い窓枠の今どきの建物に','郊外の家は、白い外壁・黒い窓枠・平らな屋根の今どきの家が中心に。三角屋根は茶色の瓦から濃いグレーの金属屋根に','遠くの景色：とがった山をやめ、なめらかに重なる山並みと、かすんだ遠くのビル群に']},
  {v:'2026-12-23j',d:'12月23日（10）',t:['「走る」ボタン（スマホ）：押すと走る、もう一度押すと歩く。パソコンは Shift。走る速さを少し上げました']},
  {v:'2026-12-23i',d:'12月23日（9）',t:['設定の画質に「最高」を追加（パソコン・新しいiPad向け）。選んだ時だけ、細かい物を作って表示します','最高：物と物のすき間の自然な暗がり、映画のような色合い、画面の端を少し暗く、ギザギザを目立たなく','最高：草むら・茂み・岩・落ち葉、道路工事のバリケードとポール・コーン、交差点のタイヤ跡、くっきりした影']},
  {v:'2026-12-23h',d:'12月23日（8）',t:['設定の一番上に、アカウント名と「初ログイン：○年○月○日」を表示']},

@@ -379,6 +379,22 @@ body.port #lobbyX,#lobbyX.port{background:linear-gradient(180deg,rgba(14,17,22,0
 @media (orientation:portrait){#lobbyX{background:linear-gradient(180deg,rgba(14,17,22,.6) 0%,rgba(14,17,22,0) 12%,rgba(14,17,22,.15) 40%,rgba(14,17,22,.97) 55%)}.lbBody{flex-direction:column-reverse;gap:10px}.lbCards{flex:0 0 auto;gap:8px}.lbPrev{flex:1;min-height:200px}
   .lbC{padding:10px 8px;gap:6px;border-radius:14px}.lbI{width:30px;height:30px;border-radius:9px}.lbI svg{width:18px;height:18px}.lbC h3{font-size:13px}.lbC p{font-size:10.5px;line-height:1.45}.lbPlay{height:36px;font-size:13.5px}.lbSub{height:28px;font-size:10.5px}}
 @media (max-height:430px) and (orientation:landscape){.lbC{padding:10px 10px;gap:5px}.lbC p{font-size:11px;line-height:1.45}.lbI{width:30px;height:30px}.lbPlay{height:36px}.lbC h3{font-size:14px}}
+
+/* ===== on-screen buttons: move, jump, reaction, phone (+ prompts when needed) ===== */
+.crB,.wpnB{display:none!important}body:not(.fightNeed) .atkB{display:none!important}
+.emB{bottom:calc(var(--sb) + 88px)!important}body:not(.touch) .emB{bottom:calc(var(--sb) + 14px)!important}
+.emP{grid-template-columns:repeat(3,64px)}.emSep{grid-column:1/-1;font:600 11px var(--ui);color:rgba(255,255,255,.6);padding:2px 2px 0;border-top:1px solid rgba(255,255,255,.12);margin-top:2px;padding-top:6px}
+.emP{max-height:calc(100vh - var(--st) - var(--sb) - 120px);overflow:auto}
+#phoneB.fab{position:fixed;z-index:24;display:grid!important;place-items:center;width:48px;height:48px;min-width:0;padding:0;border-radius:50%;right:calc(var(--sr) + 11px);bottom:calc(var(--sb) + 144px);background:rgba(12,14,18,.45);border:1px solid var(--line2);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:manipulation}
+#phoneB.fab svg{width:24px;height:24px}#phoneB.fab #phBadge{position:absolute;top:2px;right:2px}
+body:not(.touch) #phoneB.fab{bottom:calc(var(--sb) + 70px);right:calc(var(--sr) + 14px)}
+body.stkR #phoneB.fab{right:auto;left:calc(var(--sl) + 11px)}
+body.drive.touch #phoneB.fab{right:auto;left:calc(var(--sl) + 11px);bottom:calc(var(--sb) + 148px)}body.drive.touch.stkR #phoneB.fab{left:auto;right:calc(var(--sr) + 11px)}
+body.phoneOn #phoneB.fab{background:rgba(255,255,255,.9);color:#111}
+body.menu #phoneB.fab,body.gar #phoneB.fab,body.lobbyOn #phoneB.fab,body.ccOn #phoneB.fab,body.talk #phoneB.fab{display:none!important}
+.phone{top:auto!important;transform:none!important;bottom:calc(var(--sb) + 8px)!important;right:calc(var(--sr) + 70px)!important;left:auto!important;height:min(610px,calc(100vh - var(--sb) - var(--st) - 16px))!important}
+body.stkR .phone{right:auto!important;left:calc(var(--sl) + 70px)!important}
+@media (orientation:portrait){.phone{width:min(300px,calc(100vw - var(--sr) - var(--sl) - 84px))!important;height:min(600px,calc(100vh - var(--st) - var(--sb) - 90px))!important}}
 </style>
 </head>
 <body>
@@ -510,7 +526,7 @@ body.port #lobbyX,#lobbyX.port{background:linear-gradient(180deg,rgba(14,17,22,0
       <div class="help">
         <section><b>人（スマホ）</b><p><span>移動</span>スティック側の半分に指を置いて倒す（初期は左下）。大きく倒すと走る</p><p><span>カメラ</span>反対側の半分をドラッグ</p><p><span>ジャンプ</span>「ジャンプ」ボタン</p><p><span>お店</span>店の前で「〜に入る」</p></section>
         <section><b>運転（スマホ）</b><p><span>ハンドル</span>左下の ◀ ▶</p><p><span>アクセル・ブレーキ</span>右下。止まってブレーキを押し続けるとバック</p><p><span>クラクション</span>ハンドルの上の「ホーン」</p></section>
-        <section><b>パソコン（キーボードとマウス）</b><p><span>移動</span>W A S D（カメラの向きが前）</p><p><span>走る</span>Shift を押しながら移動</p><p><span>ジャンプ</span>Space</p><p><span>話す・乗る・入る</span>E</p><p><span>ポーズ（メニュー）</span>Esc</p><p><span>マップ</span>M</p><p><span>カメラを回す</span>マウスでドラッグ</p><p><span>近づく・離れる</span>マウスホイール</p><p><span>カメラ感度</span>設定 →「カメラ感度」</p><p><span>そのほか</span>I インベントリ ・ P スマホ ・ X しゃがむ ・ G エモート ・ Z パンチ ・ C 視点</p></section>
+        <section><b>パソコン（キーボードとマウス）</b><p><span>移動</span>W A S D（カメラの向きが前）</p><p><span>走る</span>Shift を押しながら移動</p><p><span>ジャンプ</span>Space</p><p><span>話す・乗る・入る</span>E</p><p><span>ポーズ（メニュー）</span>Esc</p><p><span>マップ</span>M</p><p><span>カメラを回す</span>マウスでドラッグ</p><p><span>近づく・離れる</span>マウスホイール</p><p><span>カメラ感度</span>設定 →「カメラ感度」</p><p><span>そのほか</span>I インベントリ ・ P スマホ ・ X しゃがむ ・ G リアクション ・ Q 持ち替え ・ Z パンチ ・ C 視点</p></section>
         <section><b>共通</b><p><span>乗る・降りる・話す</span>画面下の真ん中に出る表示（パソコンは E）</p><p><span>マップ</span>右上を押すと大きく表示。行きたい場所を押すと案内</p></section>
       </div>
       <button class="back" data-m="back">戻る</button>
@@ -3767,6 +3783,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-23c',d:'12月23日（3）',t:['画面のボタンを整理：いつも出るのは移動・ジャンプ・リアクション・スマホだけ。「車に乗る」などは必要な時だけ下に出ます','「しゃがむ」はリアクション（😀）の中へ：しゃがむ・しゃがみ歩き・立つ を選べます','スマホのボタン（スマホの形）を右側に追加。押すと右下に開き、もう一度押すか「閉じる」で閉じます','「持替」ボタンを削除。持ち替えはインベントリの武器（押すと持つ）か、Qキーで','👊ボタンは武器を持っている時や対戦エリアなど、必要な時だけ出ます']},
  {v:'2026-12-23b',d:'12月23日（2）',t:['ログインを直しました：同じ名前とパスワードなら、別のスマホ・パソコン・新しいURLでも入れます（GitHub版）','名前の大文字・小文字や前後の空白は同じ名前として扱います','「アカウントが見つかりません」「パスワードが違います」「通信できません」を分けて表示','セーブ・所持金・車・キャラクターはアカウントごとにオンラインに保存（GitHub版）','前のアカウントは、名前とパスワードを一度入れると、セーブごと新しい仕組みに移ります','管理者はサーバー側で決めた1人だけ（画面の入力では変えられません）','ログイン後は待機画面：公開・個人・一部公開サーバーのカードと、回るキャラクター、右上に設定','画面の表示を時刻・所持金・ミニマップだけに。近くの対象は下の小さな帯（例：E 車に乗る）、お知らせは隅に4秒','パソコン：WASDで移動、Shiftで走る、Spaceでジャンプ、Eで乗る・話す、Escでポーズ、Mでマップ、ドラッグで視点、ホイールで距離。設定にカメラ感度','文字を Noto Sans JP と Inter に','「前の版で遊ぶ」を削除、「持ち物」は「インベントリ」に']},
  {v:'2026-12-23a',d:'12月23日',t:['ログインしたら待機画面：公開・個人・一部公開サーバーを選んで遊べます','スマホのアプリを本物風のアイコンと英語名に（Maps・Messages・Inventory など）。管理者にはAdminアプリ','Messages はトークとフレンドだけに。「持ち物」は「インベントリ」になり、スマホでも見られます','パソコン：画面をクリックするとマウスで視点、左クリックでパンチ（Escで解除）','文字のフォントを新しく。頭の上の名前と「乗る」の表示を小さく見やすく','お店の看板・日よけ・植木・立て看板・玄関マットで本物の店らしく。ヘリのつや・ガラス・回転翼のぶれ・ライト','「前の版で遊ぶ」を削除']},
  {v:'2026-12-22h',d:'12月22日',t:['服・髪型の17体を最新版に差し替え（ジャンプでポケットが伸びる問題の修正、振りかぶって殴る大きなパンチ）','しゃがむボタン（パソコンはX）：しゃがんだまま歩くとゆっくり進みます','😀 エモート（パソコンはG）：手を振る・お辞儀・ダンス・座る（ベンチの前で）・拍手・いいね','地面に写真の素材：アスファルト・歩道のコンクリートとタイル・駅前の石畳・商店街のレンガ・公園の芝生と土、横断歩道とマンホール。遠くは軽い版','車から降りた時、体の向きが勝手に変わらないように（座っていた時の向きのまま降ります）']},
@@ -4266,7 +4283,7 @@ function combatStep(dt){atkCD=Math.max(0,atkCD-dt);ME.atkT=Math.max(0,ME.atkT-dt
   if(ME.hurtT>0)ME.hurtT-=dt;else if(ME.hp<100&&!ME.down){ME.hp=Math.min(100,ME.hp+dt*3);hpHud()}
   if(ME.down>0)dnStep(dt);dnWatch(dt);
   hospPinStep();arenaStep(dt);fishStep(dt);holdStep();dizzyStep(dt);birdStep(dt);giantStep(dt);copStep(dt);if(GIANT||WANT.lv)wantHud();else if(!$('wantH').hidden)wantHud();
-  const fb=canFight();document.body.classList.toggle('fight',fb)}
+  const fb=canFight();document.body.classList.toggle('fight',fb);document.body.classList.toggle('fightNeed',fb&&(CUR!=='fist'||!!GIANT||!!(WANT&&WANT.lv)||(typeof ARENA!=='undefined'&&ARENA&&inArena(ME.p.x,ME.p.z))))}
 addEventListener('keydown',e=>{if(inMenu||talkOn||bigOn||PH.on||e.repeat)return;if(e.code==='KeyZ'){e.preventDefault();attack()}else if(e.code==='KeyQ'){e.preventDefault();if(canFight())nextWpn()}
   else if(ME.fish&&(e.code==='Space'||e.code==='KeyE')){e.preventDefault();e.stopImmediatePropagation();fishMain()}else if(ME.fish&&e.code==='KeyX'){fishEnd()}},true);
 $('atkB').addEventListener('pointerdown',e=>{e.preventDefault();audio();attack()});$('wpnB').addEventListener('click',e=>{e.preventDefault();audio();nextWpn()});
@@ -4278,7 +4295,7 @@ function buyWpn(name,w,pr){const N={knife:'ナイフ',gun:'銃',ammo:'弾（12�
   if(w==='ammo'&&!INV.wpn.includes('gun')){talk(name+'の店員','弾は銃をお持ちの方にだけお売りしています。',[['わかった']]);return}
   if(INV.money<pr){talk(name+'の店員','すみません、お金が足りないようです（所持金 '+yen(INV.money)+'）。',[['わかった']]);return}
   INV.money-=pr;if(w==='ammo')INV.ammo+=12;else INV.wpn.push(w);saveInv();moneyHud();wpnHud();try{misEvent('buy',name)}catch(_){}
-  flashToast((w==='knife'?'🔪':'🔫')+' '+N+'を買いました（'+yen(pr)+'）'+(w==='ammo'?'　弾 '+INV.ammo+'発':'　Q（スマホは「持替」）で持ち替え、Z（スマホは攻撃ボタン）で使います'),3600)}
+  flashToast((w==='knife'?'🔪':'🔫')+' '+N+'を買いました（'+yen(pr)+'）'+(w==='ammo'?'　弾 '+INV.ammo+'発':'　持ち替えはインベントリかQキー。Z（スマホは👊ボタン）で使います'),3600)}
 function arenaStep(dt){if(!ARENA)return;for(const t of ARENA.tg){if(!t.up){t.t-=dt;if(t.t<=0)t.up=true}const tg=t.up?0:-1.45;t.m.rotation.x+=(tg-t.m.rotation.x)*Math.min(1,dt*10)}}
 let hospPin=false;function hospPinStep(){if(hospPin)return;hospPin=true;const H=hospInit();LMK.push(['中央病院','＋',H.x,H.z,'#d63031'])}
 PHA.fish=function(){const v=fishValue(),n=INV.fishbag.length;const c=el(`<div class="phCard"><h4>🪣 びく（売れる魚）</h4><p>${n?n+'匹・合計 '+yen(v):'まだ魚はいません'}</p><p class="phMuted">魚屋のカウンターで売れます。</p></div>`);phBody.appendChild(c);
@@ -4928,7 +4945,8 @@ PHA.chat=()=>{PH.chatWith=null;const tm=townMsgs(),last=tm[tm.length-1],rows=[['
 PHA.inv=()=>{const sec=(t,rows)=>{const d=el(`<div class="phCard"><h4>${t}</h4><div class="invL"></div></div>`),L=d.querySelector('.invL');if(!rows.length)L.appendChild(el('<p class="phMuted">なし</p>'));for(const[ic,n,c]of rows)L.appendChild(el(`<div class="invR"><i>${ic}</i><span>${esc(n)}</span><b>${c||''}</b></div>`));phBody.appendChild(d);return d};
   card(`<div class="phRow"><h4>💴 所持金</h4><b style="font-size:16px">${yen(INV.money)}</b></div>`);
   sec('🎒 持ち物',Object.entries(INV.items).filter(([k,v])=>v>0).map(([k,v])=>{const d=ITEMDEF[k]||['📦',k];return[d[0],d[1],'×'+v]}));
-  sec('🗡️ 武器',[...(INV.wpn||[]).map(w=>[w==='gun'?'🔫':'🔪',w==='gun'?'銃':'ナイフ','']),...((INV.ammo||0)>0?[['🔹','弾','×'+INV.ammo]]:[])]);
+  {const d=sec('🗡️ 武器（押すと持ち替え・キー：Q）',[...((INV.ammo||0)>0?[['🔹','弾','×'+INV.ammo]]:[])]),L=d.querySelector('.invL'),m=L.querySelector('.phMuted');if(m)m.remove();
+    for(const w of['fist',...['knife','gun'].filter(w=>(INV.wpn||[]).includes(w))]){const r=el(`<button class="invR invW${CUR===w?' on':''}"><i>${w==='gun'?'🔫':w==='knife'?'🔪':'✊'}</i><span>${w==='gun'?'銃':w==='knife'?'ナイフ':'素手'}</span><b>${CUR===w?'持っている':'持つ'}</b></button>`);r.addEventListener('click',()=>{audio();setWpn(w);phOpen('inv')});L.insertBefore(r,L.firstChild&&L.firstChild.classList&&L.firstChild.classList.contains('invW')?null:L.firstChild)}}
   {const F={};for(const f of(INV.fishbag||[]))(F[f.n]=F[f.n]||[]).push(f);sec('🐟 釣った魚（魚屋で売れます）',Object.entries(F).map(([n,L])=>['🐟',n+'（最大'+Math.max(...L.map(f=>f.cm||0))+'cm）','×'+L.length]))}
   phBody.appendChild(closetCard());{sec('🎨 色セット',[...(INV.clo||[]).map(k=>['🎨',(CLOSETS[k]?CLOSETS[k][0]:((ORGWEAR.find(o=>o[0]===k)||[])[1]||k))+'（色セット）',''])])}
   sec('🚗 車',[...OWNED].map(id=>{const c=CARS.find(x=>x.id===id);return['🚗',c?c.name:id,id===SPEC.id?'乗っている':'']}));
@@ -5831,16 +5849,20 @@ function shadowStep(dt){const on=AREA==='city';SHD.st.visible=SHD.dy.visible=on;
 ME.crouch=false;ME.emo=null;
 const EMOTES=[['wave','👋','手を振る'],['bow','🙇','お辞儀'],['dance','💃','ダンス'],['sit','🪑','座る'],['clap','👏','拍手'],['thumbs','👍','いいね']];
 const canPose=()=>mode==='walk'&&!ME.veh&&!ME.riding&&!ME.fish&&!ME.down&&!ME.fall&&!CSEQ&&!(ME.jy>0)&&!((ME.aj??-1)>=0)&&HUM&&HUM.na&&HUM.na.ex;
-function setCrouch(on){if(on&&!canPose())return;ME.crouch=!!on;if(on)ME.emo=null;$('crB').classList.toggle('on',ME.crouch)}
+function setCrouch(on){if(on&&!canPose())return;ME.crouch=!!on;if(!on)ME.crW=false;if(on)ME.emo=null;$('crB').classList.toggle('on',ME.crouch)}
 function emoPlay(k){if(!canPose()){flashToast('歩いている時に使えます',1600);return}const A=HUM.na;if(!A[k]){flashToast('この服ではまだ使えません',1600);return}
   if(ME.emo===k&&k==='dance'){ME.emo=null;emoUI();return}
   if(k==='sit'){let b=null,bd=1.8;for(const B of window.__BENCH||[]){const d=Math.hypot(B[0]-ME.p.x,B[1]-ME.p.z);if(d<bd){bd=d;b=B}}
     if(!b){flashToast('🪑 ベンチの前で使うと座れます（公園の噴水のまわりなど）',2600);return}ME.p.x=b[0]+Math.sin(b[2])*.06;ME.p.z=b[1]+Math.cos(b[2])*.06;ME.h=b[2]}
   setCrouch(false);ME.v=0;A[k].reset();A[k].play();ME.emo=k;emoUI()}
-function emoUI(){const P=$('emP');for(const b of P.querySelectorAll('button'))b.classList.toggle('on',b.dataset.k===ME.emo)}
+function emoUI(){const P=$('emP');for(const b of P.querySelectorAll('button'))b.classList.toggle('on',b.dataset.k?b.dataset.k===ME.emo:b.dataset.c==='cr'?!!ME.crouch&&!ME.crW:b.dataset.c==='cw'?!!ME.crouch&&!!ME.crW:b.dataset.c==='up'?!ME.crouch&&!ME.emo:false)}
 {const P=$('emP');for(const[k,ic,n]of EMOTES){const b=document.createElement('button');b.dataset.k=k;b.innerHTML=`<b>${ic}</b>${n}`;b.addEventListener('click',e=>{e.preventDefault();audio();emoPlay(k);if(k!=='dance')P.hidden=true});P.appendChild(b)}
   $('emB').addEventListener('click',e=>{e.preventDefault();audio();P.hidden=!P.hidden;emoUI()});
-  $('crB').addEventListener('pointerdown',e=>{e.preventDefault();audio();setCrouch(!ME.crouch)})}
+  $('crB').addEventListener('pointerdown',e=>{e.preventDefault();audio();setCrouch(!ME.crouch)});
+  // crouch choices live in the reaction panel: しゃがむ / しゃがみ歩き / 立つ
+  const sep=document.createElement('div');sep.className='emSep';sep.textContent='姿勢';P.appendChild(sep);
+  for(const[c,ic,n]of[['cr','🧎','しゃがむ'],['cw','🚶','しゃがみ歩き'],['up','🧍','立つ']]){const b=document.createElement('button');b.dataset.c=c;b.innerHTML=`<b>${ic}</b>${n}`;
+    b.addEventListener('click',e=>{e.preventDefault();audio();if(c==='up'){ME.emo=null;setCrouch(false)}else{setCrouch(true);ME.crW=c==='cw';if(ME.crouch&&c==='cw')flashToast('このまま動くと、しゃがんだまま歩きます',2000)}emoUI();P.hidden=true});P.appendChild(b)}}
 addEventListener('keydown',e=>{const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;if(ME.fish)return;
   if(e.code==='KeyX'&&!e.repeat&&mode==='walk'){setCrouch(!ME.crouch)}
   if(e.code==='KeyG'&&!e.repeat&&mode==='walk'){$('emP').hidden=!$('emP').hidden;emoUI()}
@@ -5991,6 +6013,7 @@ const LOBBY={on:false,played:false,back:false};
 setInterval(()=>{const st=TUT.on&&TSTEPS[TUT.i];document.body.classList.toggle('tutPh',!!(st&&st.ach==='phone'&&!PH.on))},400);
 {const b=document.createElement('button');b.dataset.m='phone';b.innerHTML='スマホ<small>地図・トーク・インベントリ（キー：P）</small>';const r=document.querySelector('[data-m="inv"]');if(r)r.parentElement.insertBefore(b,r);
   b.addEventListener('click',e=>{e.stopPropagation();audio();showMenu(false);phToggle(true)})}
+{const b=$('phoneB'),bd=$('phBadge');b.classList.add('fab');b.innerHTML='<svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="18.2" r="1" fill="currentColor"/></svg>';b.appendChild(bd);document.body.appendChild(b)}
 const Q='hi';function setQ(q){R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));R.setSize(innerWidth,innerHeight);const m=coarse?1024:2048;sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 setQ(Q);if(GFXQ!=='hi')applyGfx(GFXQ);LD_done('ready');
 applyEnv();placeStart();

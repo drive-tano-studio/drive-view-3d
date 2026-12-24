@@ -1945,7 +1945,7 @@ $('go').disabled=false;$('go').textContent='決定';$('resetB').hidden=true;
 // oy: angle around the car (0 = behind), op: height angle, od: distance (in car lengths)
 const VIEWS=[['free','自由'],['spin','自動回転'],['chase','追従'],['front','前'],['side','横'],['rear','後ろ'],['q3','斜め前'],['hood','ボンネット']];// no straight-down view
 const PRE={front:[Math.PI,.17,1.25],side:[Math.PI/2,.17,1.35],rear:[0,.18,1.3],q3:[2.45,.22,1.35],top:[.001,.7,2.3],spin:[2.45,.2,1.4]};
-let VIEW='free';store.set('view','free');// free camera by default (drag to look around)if(!['chase','hood','front','side','rear','q3'].includes(VIEW))VIEW='chase';// resume on a steady view
+let VIEW='chase';store.set('view','chase');// free camera by default (drag to look around)if(!['chase','hood','front','side','rear','q3'].includes(VIEW))VIEW='chase';// resume on a steady view
 let oy=2.45,op=.2,od=1.4,toy=oy,top_=op,tod=od;
 function setView(v){if(v==='chase'&&VIEW!=='chase')camBase.copy(cam.position);VIEW=v;if(!inMenu)store.set('view',v);const vn=VIEWS.find(x=>x[0]===v);if(vn&&$('viewN'))$('viewN').textContent=vn[1];document.querySelectorAll('.views button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));
   const p=PRE[v];if(p){toy=h0(p[0]);top_=p[1];tod=p[2]}}
@@ -2714,10 +2714,10 @@ const _v1=new T3.Vector3();
 const carOb=()=>({t:0,x:pos.x,z:pos.z,hx:SPEC.W/2+.05,hz:SPEC.L/2+.05,c:Math.cos(h),s:Math.sin(h)});
 function walkStep(dt,live){if(CSEQ||ME.door>0){ME.v=0;return}if(ME.veh){vehStep(dt,live);return}if(ME.fall&&!ME.down){fallStep(dt);return}if(ME.riding||ME.fish||ME.down||ME.pT>0||(window.ORD_&&ORD_.on)){ME.v=0;return}
   if(live&&JOY.m>.15){const cy=VIEW==='chase'||VIEW==='hood'||VIEW==='top'?camH:camH+oy,th=cy-Math.atan2(JOY.x,JOY.y);let d=th-ME.h;d=Math.atan2(Math.sin(d),Math.cos(d));
-    ME.h+=d*Math.min(1,dt*10);const run=JOY.m>.75||window.RUNT_,tv=(window.RUNT_?5.2:run?4:1.4*clamp((JOY.m-.15)/.45,.4,1))*Math.max(.35,Math.cos(d));ME.v+=clamp(tv-ME.v,-8*dt,(run?6:5)*dt)}
+    ME.h+=VIEW==='chase'?clamp(d*dt*10,-dt*2.8,dt*2.8):d*Math.min(1,dt*10);const run=JOY.m>.75||window.RUNT_,tv=(window.RUNT_?5.2:run?4:1.4*clamp((JOY.m-.15)/.45,.4,1))*Math.max(.35,Math.cos(d));ME.v+=clamp(tv-ME.v,-8*dt,(run?6:5)*dt)}
   else{// keyboard: W A S D move relative to the camera (W = away from the camera); Shift runs
   const jx=live?(inp.right?1:0)-(inp.left?1:0):0,jy=live?(inp.up?1:0)-(inp.down?1:0):0,run=live&&inp.hb;
-  if(jx||jy){const cy=VIEW==='chase'||VIEW==='hood'||VIEW==='top'?camH:camH+oy,th=cy-Math.atan2(jx,jy);let d=th-ME.h;d=Math.atan2(Math.sin(d),Math.cos(d));ME.h+=d*Math.min(1,dt*10);
+  if(jx||jy){const cy=VIEW==='chase'||VIEW==='hood'||VIEW==='top'?camH:camH+oy,th=cy-Math.atan2(jx,jy);let d=th-ME.h;d=Math.atan2(Math.sin(d),Math.cos(d));ME.h+=VIEW==='chase'?clamp(d*dt*10,-dt*2.8,dt*2.8):d*Math.min(1,dt*10);
     const tv=(run?5.2:1.6)*Math.max(.3,Math.cos(d));ME.v+=clamp(tv-ME.v,-8*dt,(run?7:5)*dt)}else ME.v+=clamp(-ME.v,-8*dt,5*dt)}
   const px0=ME.p.x,pz0=ME.p.z;ME.p.x+=Math.sin(ME.h)*ME.v*dt;ME.p.z+=Math.cos(ME.h)*ME.v*dt;OB_Y=ME.yb||0;
   for(let it=0;it<2;it++){let b=null;const co=carOb();for(const[a,q]of[[.28,0],[-.28,0],[0,.28],[0,-.28],[.2,.2],[-.2,.2],[.2,-.2],[-.2,-.2]]){const x=ME.p.x+a,z=ME.p.z+q,c=obstPen(x,z,(ME.jy||0)>.45)||penOb(co,x,z);if(c&&(!b||c.pen>b.pen))b=c}
@@ -3547,7 +3547,7 @@ function camera(dt){
   if(VIEW!=='hood'&&VIEW!=='top'&&$('gar').hidden){const O=mode==='walk'&&!ME.veh?_camO.set(ME.p.x,ME.y+1.45,ME.p.z):look,dx=cam.position.x-O.x,dy=cam.position.y-O.y,dz=cam.position.z-O.z,L=Math.hypot(dx,dy,dz);let hit=1;
     const m=.32,blk=(x,y,z)=>camBlocked(x,y,z)||camBlocked(x+m,y,z)||camBlocked(x-m,y,z)||camBlocked(x,y,z+m)||camBlocked(x,y,z-m);// the lens is not a point: keep a margin
     if(L>1.2)for(let t=.6/L;t<=1;t+=.2/L){const x=O.x+dx*t,y=O.y+dy*t,z=O.z+dz*t;if(blk(x,y,z)){hit=Math.max(.75/L,t-.35/L);break}}
-    camK=hit<camK?hit:camK+(hit-camK)*Math.min(1,dt*2.5);if(camK<.999){cam.position.set(O.x+dx*camK,O.y+dy*camK,O.z+dz*camK)}
+    camK+=(hit-camK)*Math.min(1,dt*(hit<camK?16:2.5));if(camK<.999){cam.position.set(O.x+dx*camK,O.y+dy*camK,O.z+dz*camK)}
     // squeezed right up against you (a car or a wall just behind): look from above and a little behind instead of from inside your head
     if(camK*L<2.2&&mode==='walk'){const hl=Math.hypot(dx,dz)||1,ux=dx/hl,uz=dz/hl;for(const[r,u]of[[2.2,2.3],[1.4,2.9],[.6,3.3]]){const x=O.x+ux*r,y=O.y+u,z=O.z+uz*r;if(!blk(x,y,z)){cam.position.set(x,y,z);break}}}}
   // inside a shop the camera stays in the room (it used to swing through the walls and show the field outside)
@@ -3908,6 +3908,8 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-24o',d:'12月24日（15）',t:['渋谷の歩行者が地面に埋まっていたのを直しました','東京らしく：屋上の室外機・貯水槽、ビルから突き出た縦看板（夜は光る）、細い道の電柱と電線','建物の陰影を強めに（地面近くの陰、階ごとの色の差、屋上を暗めに）']},
+ {v:'2026-12-24n',d:'12月24日（14）',t:['カメラは「追従」が基本に。歩いても車でも、いつも背中の後ろから映します（回したり揺れたりしません）','追従のとき、左右は「その場で向きを変える」動きに','壁に近づいたときのカメラの動きをなめらかに']},
  {v:'2026-12-24m',d:'12月24日（13）',t:['ログインのたびにチュートリアルが始まるのを直しました（新しいアカウントの最初だけ）','画質の設定を元の4段階（低・中・高・最高）に戻しました']},
  {v:'2026-12-24l',d:'12月24日（12）',t:['画質「最高」の渋谷：道路・歩道に写真の質感、建物の窓枠・ブラインド・汚れなど','道路に白線（中央線・外側線）','渋谷に走る車と歩く人を追加（本物の道の上を走ります）','大きい地図をタップすると、本物の道で道案内','病院・図書館・区役所・家も渋谷に','カメラが低い建物にぶつかって近づきすぎるのを直しました']},
  {v:'2026-12-24k',d:'12月24日（11）',t:['🗼 メインの街が渋谷になりました。スタートも保存も渋谷です','ガレージ（宮下パーク）・渋谷駅・サーキットへの道・ヘリポート（NHKの敷地）・全種類のお店（服屋はSHIBUYA109）を渋谷に置きました','前の街は「昔の街」として、スマホのTokyoアプリから行けます']},
@@ -6603,7 +6605,8 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
     diffuseColor.rgb=mix(diffuseColor.rgb,glass,win*(1.-aa*.35));
     float lit=mix(step(.42,tkH(id*1.73+sd+3.1)),.55,aa)*win;em=mix(vec3(1.,.8,.52),vec3(.82,.9,1.),step(.62,rnd))*lit*uNight*(.5+.5*rnd);
     if(id.y<.5&&st<2.5&&v>.35)em=mix(vec3(1.,.86,.62),vec3(.75,.9,1.),step(.5,rnd))*win*mix(.12,1.15,uNight);
-    diffuseColor.rgb*=.9+.1*smoothstep(0.,4.,v);
+    diffuseColor.rgb*=mix(.6,1.,smoothstep(0.,3.2,v))*(.9+.1*smoothstep(0.,18.,v));
+    diffuseColor.rgb*=.93+.07*tkH(vec2(floor(v/fh),sd));
     if(uUl>.5){
       // window frames, a darker band at each floor slab, blinds and room depth, rain streaks and grime near the ground
       float fr=(1.-smoothstep(.0,.06,min(min(f.x,1.-f.x),min(abs(f.y-.3),abs(f.y-.9)))))*win*(1.-aa);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.17,.19),fr*.8);
@@ -6613,7 +6616,7 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
       diffuseColor.rgb*=mix(.72,1.,smoothstep(0.,2.2,v));
       tkGl=max(tkGl,gl);
     }
-  }else if(wn.y>.45){float n=tkH(floor(vWP.xz*.5));diffuseColor.rgb*=.72+.14*n;}
+  }else if(wn.y>.45){float n=tkH(floor(vWP.xz*.5));diffuseColor.rgb*=(.62+.14*n)*vec3(.95,.96,1.);}
   tkWin=win;tkGl=gl;tkEm=em;`)
     .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.07,tkWin);metalnessFactor=mix(metalnessFactor,.12+.5*tkGl,tkWin);')
     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=tkEm;')};
@@ -6810,7 +6813,7 @@ function tkPeople(dt){if(AREA!=='tokyo'||!TK){for(const q of TKPEDS)q.C.g.visibl
     q.s+=q.v*dt;let e=G.E[q.e];if(q.s>=e.L){const n=G.N[q.dir>0?e.b:e.a];const o=n.e.filter(i=>i!==q.e);const i=o.length?o[(Math.random()*o.length)|0]:q.e;const node=q.dir>0?e.b:e.a;q.e=i;e=G.E[i];q.dir=i===q.e&&!o.length?-q.dir:(e.a===node?1:-1);q.s=0}
     const p=tkAt(e,q.s,q.dir,q.side*(e.w+1.4));let px=p.x,pz=p.z;if(obstPen(px,pz)){const p2=tkAt(e,q.s,q.dir,q.side*Math.max(1.2,e.w-.6));px=p2.x;pz=p2.z}
     let dh=p.h-q.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));q.h+=dh*Math.min(1,dt*5);q.x+=(px-q.x)*Math.min(1,dt*4);q.z+=(pz-q.z)*Math.min(1,dt*4);
-    const C=q.C,vis=d<(GFXQ==='lo'?60:95);C.g.visible=vis;if(!vis)continue;C.g.position.set(q.x,.05,q.z);C.g.rotation.y=q.h;C.t=(C.t+dt*q.v/1.2)%C.M.clip.duration;C.act.time=C.t;C.mixer.update(0)}}
+    const C=q.C,vis=d<(GFXQ==='lo'?60:95);C.g.visible=vis;if(!vis)continue;C.g.position.set(q.x,.05+(C.M.yOff||0),q.z);C.g.rotation.y=q.h;C.t=(C.t+dt*q.v/1.2)%C.M.clip.duration;C.act.time=C.t;C.mixer.update(0)}}
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);try{const t=performance.now(),dt=Math.min(.05,(t-(TKCT||t))/1000);TKCT=t;tkTraffic(dt);tkPeople(dt)}catch(e){if(!window.__tkErr){window.__tkErr=1;console.warn('tk',e)}}}}
 // --- route guidance on the real roads ---
 let TKROUTE=null,TKRT=0;
@@ -6874,6 +6877,39 @@ function tkQual(){const D=TK;if(!D||!D.MS)return;tkMarks(D);const u=!!window.ULT
 {const ts=tutStart;tutStart=function(how){if(how==='auto'){let dev=false;try{dev=localStorage.getItem((window.CR3D_PREFIX||'cr3d-')+'tutdone')==='1'}catch(_){}const t1=+store.get('first1',0),sv=store.get('save1',null);
     if(dev||tutDone()||(t1&&Date.now()-t1>3600e3)||(sv&&sv.t&&Date.now()-sv.t>3600e3)){store.set('tut1',true);return}}return ts.call(this)}}
 {const te=tutEnd;tutEnd=function(){te.apply(this,arguments);try{localStorage.setItem((window.CR3D_PREFIX||'cr3d-')+'tutdone','1')}catch(_){}}}
+
+// 追従カメラ: always right behind your back (walking, driving, riding), whatever you do
+{const c0=camera;camera=function(dt){if(VIEW==='chase'&&!inMenu&&$('gar').hidden){const W=mode==='walk',HH=W?(ME.veh?(ME.veh.h||ME.h):ME.h):h;let d=HH-camH;d=Math.atan2(Math.sin(d),Math.cos(d));camH+=d*Math.min(1,dt*(W?14:9));oy=toy=0;}return c0.apply(this,arguments)}}
+// ---- Tokyo detail: rooftop plant, vertical signs sticking out of shop buildings, utility poles and wires on the narrow streets ----
+function tkDetail(D){if(D.det||!D.G)return;D.det=true;const G=tkGraph(D),obs=OB.filter(o=>o.t===2&&o.tk===D.id),grp=new T3.Group();D.grp.add(grp);const m4=new T3.Matrix4(),q=new T3.Quaternion(),e=new T3.Euler(),v=new T3.Vector3(),sc=new T3.Vector3(),cc=new T3.Color();
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  // rooftops: air-conditioning units, water tanks, stair houses
+  {const box=new T3.BoxGeometry(1,1,1);box.translate(0,.5,0);const cyl=new T3.CylinderGeometry(.5,.5,1,12);cyl.translate(0,.5,0);const L=[],C=[];
+    for(const o of obs){const hh=o.top+.3;if(hh<6)continue;if(!tkIn(o.P,o.x,o.z))continue;const n=1+(rnd()*Math.min(5,o.r/5))|0;
+      for(let k=0;k<n;k++){const a=rnd()*6.28,r=rnd()*o.r*.35,x=o.x+Math.cos(a)*r,z=o.z+Math.sin(a)*r;if(!tkIn(o.P,x,z))continue;const t=rnd();
+        if(t<.2)L.push(['c',x,hh,z,1.2+rnd()*1.4,1.4+rnd()*1.6,0]);else if(t<.35)L.push(['b',x,hh,z,2.4+rnd()*2,2.6+rnd()*1,2.2+rnd()*2,rnd()*3.14]);else L.push(['b',x,hh,z,.8+rnd()*1.2,.7+rnd()*.6,.6+rnd()*.5,rnd()*3.14])}}
+    const B=L.filter(a=>a[0]==='b'),Cy=L.filter(a=>a[0]==='c');
+    const mb=new T3.InstancedMesh(box,new T3.MeshStandardMaterial({roughness:.75,metalness:.15}),B.length);B.forEach((a,i)=>{e.set(0,a[7],0);q.setFromEuler(e);m4.compose(v.set(a[1],a[2],a[3]),q,sc.set(a[4],a[5],a[6]));mb.setMatrixAt(i,m4);const g=.55+rnd()*.3;mb.setColorAt(i,cc.setRGB(g,g,g*1.02))});
+    const mc=new T3.InstancedMesh(cyl,new T3.MeshStandardMaterial({color:col('#b9bdc2'),roughness:.5,metalness:.3}),Cy.length);Cy.forEach((a,i)=>{m4.compose(v.set(a[1],a[2],a[3]),q.identity(),sc.set(a[4],a[5],a[4]));mc.setMatrixAt(i,m4)});
+    for(const m of[mb,mc]){m.castShadow=true;m.receiveShadow=true;grp.add(m)}}
+  // vertical signs on shop buildings near the station
+  {const T=['居酒屋','カラオケ','ラーメン','焼肉','ドラッグ','歯科','美容室','ゲーム','カフェ','寿司','BAR','整体','英会話','書店','中華','漫画喫茶'],COL=['#d6336c','#1971c2','#f08c00','#2f9e44','#e03131','#7048e8','#0c8599','#f59f00','#c2255c','#364fc7'];
+    const mats=T.map((t,i)=>{const c=document.createElement('canvas');c.width=128;c.height=512;const g=c.getContext('2d');const bg=COL[i%COL.length];g.fillStyle=bg;g.fillRect(0,0,128,512);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=8;g.strokeRect(6,6,116,500);g.fillStyle='#fff';g.font='900 86px "Noto Sans JP",sans-serif';g.textAlign='center';g.textBaseline='middle';
+      const ch=[...t];const step=Math.min(100,470/ch.length);ch.forEach((k,j)=>g.fillText(k,64,256+(j-(ch.length-1)/2)*step,110));const tx=new T3.CanvasTexture(c);tx.encoding=T3.sRGBEncoding;
+      const m=new T3.MeshStandardMaterial({map:tx,emissive:col('#ffffff'),emissiveMap:tx,emissiveIntensity:.25,roughness:.45});m.userData.sig=1;return m});
+    const geo=new T3.BoxGeometry(.28,1,.9);const per=T.map(()=>[]);
+    for(const o of obs){const lx=o.x-TKC.x,lz=o.z-TKC.z;if(Math.hypot(lx,lz)>650||o.top<9||o.r>45)continue;if(rnd()>.55)continue;const d=tkDoor(o);if(!d)continue;
+      const hh=Math.min(o.top-1.5,4+rnd()*8),y0=3.2;if(hh<2)continue;const fx=Math.sin(d.yaw),fz=Math.cos(d.yaw),side=rnd()<.5?1:-1,along=Math.min(d.L*.45,2+rnd()*3);
+      const x=d.wx+fx*.55+fz*along*side,z=d.wz+fz*.55-fx*along*side;per[(rnd()*T.length)|0].push([x,y0+hh/2,z,hh,d.yaw])}
+    D.signs=[];per.forEach((L,i)=>{if(!L.length)return;const m=new T3.InstancedMesh(geo,mats[i],L.length);L.forEach((a,k)=>{e.set(0,a[4],0);q.setFromEuler(e);m4.compose(v.set(a[0],a[1],a[2]),q,sc.set(1,a[3],1));m.setMatrixAt(k,m4)});m.castShadow=true;grp.add(m);D.signs.push(mats[i])})}
+  // utility poles and wires along the narrow streets
+  {const P=[],W=[];for(const ed of G.E){if(ed.w>3.8||ed.L<20)continue;const side=(ed.a+ed.b)%2?1:-1;let prev=null;for(let s=6;s<ed.L-4;s+=26){const p=tkAt(ed,s,1,side*(ed.w+.35));if(obstPen(p.x,p.z)){prev=null;continue}P.push([p.x,p.z,p.h]);if(prev){for(const hy of[7.4,7.9,8.4])W.push(prev[0],hy,prev[1],p.x,hy,p.z)}prev=[p.x,p.z]}}
+    const pole=new T3.CylinderGeometry(.13,.17,9,8);pole.translate(0,4.5,0);const arm=new T3.BoxGeometry(1.6,.1,.1);arm.translate(0,8.6,0);const tr=new T3.CylinderGeometry(.28,.28,.9,10);tr.translate(.45,6.6,0);
+    const mk=(g,c,n)=>{const m=new T3.InstancedMesh(g,new T3.MeshStandardMaterial({color:col(c),roughness:.8}),n);m.castShadow=true;grp.add(m);return m};
+    const mp=mk(pole,'#a9aaa6',P.length),ma=mk(arm,'#55585c',P.length),mt=mk(tr,'#8b9096',P.length);
+    P.forEach((a,i)=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],0,a[1]),q,sc.set(1,1,1));mp.setMatrixAt(i,m4);ma.setMatrixAt(i,m4);m4.compose(v.set(a[0],0,a[1]),q,sc.set(i%4?0.001:1,i%4?0.001:1,i%4?0.001:1));mt.setMatrixAt(i,m4);addOb({t:1,x:a[0],z:a[1],r:.22,tk:D.id})});
+    const lg=new T3.BufferGeometry();lg.setAttribute('position',new T3.Float32BufferAttribute(W,3));grp.add(new T3.LineSegments(lg,new T3.LineBasicMaterial({color:0x1d1f22,transparent:true,opacity:.75})))}}
+{const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK)return;try{tkDetail(TK)}catch(e){if(!window.__tkE2){window.__tkE2=1;console.warn('tkd',e)}}if(TK.signs){const k=.25+.9*TKU.night.value;for(const m of TK.signs)m.emissiveIntensity=k}}}
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;

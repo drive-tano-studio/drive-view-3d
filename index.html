@@ -452,10 +452,10 @@ body.walk.touch .runB{display:block}body.menu .runB,body.lobbyOn .runB,body.ccOn
 #pnIn[readonly],#ccName[readonly]{opacity:.7;pointer-events:none}
 .opt[hidden]{display:none!important}
 
-#qBar{position:fixed;z-index:21;top:calc(var(--st) + 8px);left:50%;transform:translateX(-50%);display:flex;gap:6px}
+#qBar{position:fixed;z-index:21;top:calc(var(--st) + 8px);left:calc(var(--sl) + 10px);display:flex;gap:6px}
 #qBar .qB{width:auto;min-width:58px;height:40px;padding:0 10px;border-radius:20px}#qBar .qB .bIn{flex-direction:row;gap:5px}#qBar .qB .ic{width:18px;height:18px}#qBar .qB small{font:600 11px var(--ui);white-space:nowrap}
 body.menu #qBar,body.lobbyOn #qBar,body.ccOn #qBar,body.gar #qBar,body.talk #qBar,body.rwOn #qBar,body.tutOn #qBar{display:none}
-@media (orientation:portrait){#qBar{top:calc(var(--st) + 8px);left:calc(var(--sl) + 8px);transform:none;gap:5px}#qBar .qB{min-width:0;width:36px;padding:0;height:36px}#qBar .qB small{display:none}}
+@media (orientation:portrait){#qBar{top:calc(var(--st) + 62px);left:calc(var(--sl) + 8px);transform:none;gap:5px}#admBadge{height:22px;line-height:22px;padding:0 7px;font-size:10.5px}#qBar .qB{min-width:0;width:36px;padding:0;height:36px}#qBar .qB small{display:none}}
 </style>
 </head>
 <body>
@@ -1945,7 +1945,7 @@ $('go').disabled=false;$('go').textContent='決定';$('resetB').hidden=true;
 // oy: angle around the car (0 = behind), op: height angle, od: distance (in car lengths)
 const VIEWS=[['free','自由'],['spin','自動回転'],['chase','追従'],['front','前'],['side','横'],['rear','後ろ'],['q3','斜め前'],['hood','ボンネット']];// no straight-down view
 const PRE={front:[Math.PI,.17,1.25],side:[Math.PI/2,.17,1.35],rear:[0,.18,1.3],q3:[2.45,.22,1.35],top:[.001,.7,2.3],spin:[2.45,.2,1.4]};
-let VIEW='chase';store.set('view','chase');if(!['chase','hood','front','side','rear','q3'].includes(VIEW))VIEW='chase';// resume on a steady view
+let VIEW='free';store.set('view','free');// free camera by default (drag to look around)if(!['chase','hood','front','side','rear','q3'].includes(VIEW))VIEW='chase';// resume on a steady view
 let oy=2.45,op=.2,od=1.4,toy=oy,top_=op,tod=od;
 function setView(v){if(v==='chase'&&VIEW!=='chase')camBase.copy(cam.position);VIEW=v;if(!inMenu)store.set('view',v);const vn=VIEWS.find(x=>x[0]===v);if(vn&&$('viewN'))$('viewN').textContent=vn[1];document.querySelectorAll('.views button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));
   const p=PRE[v];if(p){toy=h0(p[0]);top_=p[1];tod=p[2]}}
@@ -3520,7 +3520,7 @@ const _camO=new T3.Vector3();let garYaw=0;const garDrag={id:null,x:0,t:0};
 function camera(dt){
   const W=mode==='walk'&&!inMenu,VK=W&&ME.veh?VKIND[ME.veh.kind]:null,P=W?ME.p:pos,HH=W?ME.h:h,LL=W?(VK?VK.camL:1.1):SPEC.L,sp=W?(VK?Math.max(Math.abs(ME.veh.v||0),Math.hypot(ME.veh.vx||0,ME.veh.vz||0)):Math.abs(ME.v)):Math.hypot(vx,vz),by=W?ME.y:0;
   let dh=HH-camH;dh=Math.atan2(Math.sin(dh),Math.cos(dh));const cr=W?(JOY.m>.15?.45+1.4*Math.max(0,Math.cos(Math.atan2(JOY.x,JOY.y))):sp>.2?(VIEW==='chase'?5:8):0):(VIEW==='chase'?3:8);camH+=dh*Math.min(1,dt*cr);
-  if((VIEW==='chase'||VIEW==='free')&&sp>(W?.5:2)&&performance.now()-camDragT>1500&&!ptr.size){const a=Math.atan2(Math.sin(toy),Math.cos(toy));toy=a-a*Math.min(1,dt*.7);top_+=(.2-top_)*Math.min(1,dt*.7);tod+=(1.45-tod)*Math.min(1,dt*.5)}
+  if(VIEW==='chase'&&sp>(W?.5:2)&&performance.now()-camDragT>1500&&!ptr.size){const a=Math.atan2(Math.sin(toy),Math.cos(toy));toy=a-a*Math.min(1,dt*.7);top_+=(.2-top_)*Math.min(1,dt*.7);tod+=(1.45-tod)*Math.min(1,dt*.5)}
   const sk=W?0:Math.pow(clamp(sp/85,0,1),1.25);let fov=55+6*sk;
   if(VIEW==='hood'){if(W){const e=by+1.6;cam.position.set(P.x+Math.sin(HH)*.14,e,P.z+Math.cos(HH)*.14);look.set(P.x+Math.sin(HH)*10,e-.25,P.z+Math.cos(HH)*10);fov=64}
     else{cam.position.set(pos.x+Math.sin(h)*.4,CAR.eye,pos.z+Math.cos(h)*.4);look.set(pos.x+Math.sin(h)*20,.9,pos.z+Math.cos(h)*20);fov=60+20*sk}}
@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-24g',d:'12月24日（7）',t:['カメラは「自由」が基本に（ドラッグで好きな向きに。勝手に戻りません）','画面上のボタンが、時刻や管理者マークと重ならないように']},
  {v:'2026-12-24f',d:'12月24日（6）',t:['最初のキャラクター作りの時だけ、すべての服と色を無料で選べます（選んだ服と色はそのまま自分の物に）','そのあとは、持っている服と色だけで着替え。新しい服や色は街の洋服屋で買えます']},
  {v:'2026-12-24e',d:'12月24日（5）',t:['ほかのプレイヤーのリアクション・しゃがみ・ジャンプ・パンチ・転ぶ動きも見えるように。位置の送る間隔も短くしました','ほかのプレイヤーにパンチを当てると、相手は少しの間転びます（ダメージはなし）','カメラは「追従」が基本に。ドラッグで回しても、歩き出すと後ろに戻ります','画面の上に、カメラ・画質・音・マップのボタン']},
  {v:'2026-12-24d',d:'12月24日（4）',t:['設定から「名前を表示」をなくしました（名前はいつも表示）','設定から「時間」と「時間の流れ」をなくしました（時間は自動で進みます：1時間で1日）','GitHub版で管理者として認識されない問題を直しました','トークアプリで「トーク」タブを押しても、フレンドの画面のままだった問題を直しました']},
@@ -6541,7 +6542,7 @@ NAMEON=true;store.set('nameOn',true);
 if(TFLOW!=='normal'){TFLOW='normal';store.set('tflow','normal');try{tflowT=0;skyTick=0;applyEnv()}catch(e){}}
 ICON.cam='<rect x="3.5" y="7" width="17" height="12" rx="2.5"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 7l1.4-2.2h4.2L15.5 7"/>';ICON.hq='<rect x="3.5" y="5" width="17" height="14" rx="2.4"/><path d="M7.5 15V9M7.5 12h3M10.5 9v6M14 9h1.6a2.2 2.2 0 0 1 0 6H14Z"/>';ICON.snd='<path d="M4.5 10v4h3l5 3.6V6.4L7.5 10h-3Z"/><path d="M16 9.2c.9.8 1.4 1.8 1.4 2.8s-.5 2-1.4 2.8"/>';ICON.mute='<path d="M4.5 10v4h3l5 3.6V6.4L7.5 10h-3Z"/><path d="M16 9.5l4 5M20 9.5l-4 5"/>';ICON.mapi='<path d="M9 5 3.5 7v12L9 17l6 2 5.5-2V5L15 7 9 5ZM9 5v12M15 7v12"/>';
 {const bar=document.createElement('div');bar.id='qBar';document.body.appendChild(bar);
-  const VW=[['chase','追従'],['q3','斜め前'],['side','横'],['front','前'],['hood','運転席'],['free','自由']],GQ=[['lo','低'],['mid','中'],['hi','高'],['ultra','最高']];
+  const VW=[['free','自由'],['chase','追従'],['q3','斜め前'],['side','横'],['front','前'],['hood','運転席']],GQ=[['lo','低'],['mid','中'],['hi','高'],['ultra','最高']];
   const mk=(id,ic,fn)=>{const b=document.createElement('button');b.className='qB glassB';b.id=id;b.innerHTML=`<span class="bIn">${ico(ic)}<small></small></span>`;b.addEventListener('click',e=>{e.stopPropagation();audio();fn(b);draw()});bar.appendChild(b);return b};
   const segClick=(sid,v)=>{const x=document.querySelector('#'+sid+' button[data-v="'+v+'"]');if(x)x.click()};
   mk('qCam','cam',()=>{const i=VW.findIndex(v=>v[0]===VIEW);setView(VW[(i+1)%VW.length][0])});

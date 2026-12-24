@@ -1459,7 +1459,7 @@ const label=(w,h,bg,fg,txt,sub,font=64)=>tex(w,h,(g,W,H)=>{g.fillStyle=bg;g.fill
 // ---- ground: grass outside, asphalt over the whole street grid ----
 const groundM=new T3.MeshStandardMaterial({map:grass,roughness:1}),ground=new T3.Mesh(new T3.PlaneGeometry(6000,6000),groundM);window.__GNDM=groundM;ground.rotation.x=-Math.PI/2;ground.position.y=-.04;ground.receiveShadow=true;groundM.polygonOffset=true;groundM.polygonOffsetFactor=6;groundM.polygonOffsetUnits=12;scene.add(ground);
 const roadM=std({map:cityAsph,roughness:.9,side:T3.FrontSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
-const roadOM=std({map:asphaltO,transparent:true,depthWrite:false,roughness:.9,polygonOffset:true,polygonOffsetFactor:-1});
+const roadOM=std({map:asphaltO,transparent:true,opacity:.55,depthWrite:false,roughness:.9,polygonOffset:true,polygonOffsetFactor:-1});
 const ROADR=[];// [x0,z0,x1,z1] asphalt rectangles
 for(let k=-NB;k<=NB;k++)for(let a=-NB;a<NB;a++){if(SEG(0,k,a))ROADR.push([a*S+RW,k*S-RW,(a+1)*S-RW,k*S+RW]);if(SEG(1,k,a))ROADR.push([k*S-RW,a*S+RW,k*S+RW,(a+1)*S-RW])}
 for(let i=-NB;i<=NB;i++)for(let j=-NB;j<=NB;j++)if(NODEX(i,j))ROADR.push([i*S-RW,j*S-RW,i*S+RW,j*S+RW]);
@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-24i',d:'12月24日（9）',t:['画質「最高」の草が、駐車場や空き地のアスファルトから生えていたのを直しました（芝生の上だけに生えます）','道路のひび割れの模様を薄くして、地面をきれいに']},
  {v:'2026-12-24h',d:'12月24日（8）',t:['歩道や広場の地面を少し暗くして、白っぽさを抑えました','車の塗装のつやをさらに強く：映り込みをもっと明るく、くっきり']},
  {v:'2026-12-24g',d:'12月24日（7）',t:['カメラは「自由」が基本に（ドラッグで好きな向きに。勝手に戻りません）','画面上のボタンが、時刻や管理者マークと重ならないように']},
  {v:'2026-12-24f',d:'12月24日（6）',t:['最初のキャラクター作りの時だけ、すべての服と色を無料で選べます（選んだ服と色はそのまま自分の物に）','そのあとは、持っている服と色だけで着替え。新しい服や色は街の洋服屋で買えます']},
@@ -6419,10 +6420,10 @@ function ultraBuild(){if(UG.built)return;UG.built=true;const G=UG.grp=new T3.Gro
   const tuft=new T3.BufferGeometry();{const P=[],U=[],N=[],I=[];for(let k=0;k<3;k++){const a=k*Math.PI/3,c=Math.cos(a)*.5,s=Math.sin(a)*.5,b=P.length/3;P.push(-c,0,-s,c,0,s,c,.62,s,-c,.62,-s);U.push(0,0,1,0,1,1,0,1);N.push(0,1,0,0,1,0,0,1,0,0,1,0);I.push(b,b+1,b+2,b,b+2,b+3,b,b+2,b+1,b,b+3,b+2)}
     tuft.setAttribute('position',new T3.Float32BufferAttribute(P,3));tuft.setAttribute('uv',new T3.Float32BufferAttribute(U,2));tuft.setAttribute('normal',new T3.Float32BufferAttribute(N,3));tuft.setIndex(I)}
   const grassM=new T3.MeshStandardMaterial({map:grassT,alphaTest:.35,side:T3.FrontSide,roughness:.9});UG.tuft=tuft;UG.grassM=grassM;
-  const spots=[];const addG=(x,z,r,n)=>{for(let i=0;i<n;i++){const a=UR(0,6.283),d=Math.sqrt(URnd())*r,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;if(onRoad(px,pz))continue;spots.push([px,pz,UR(.7,1.35)])}};
+  const spots=[];const addG=(x,z,r,n)=>{for(let i=0;i<n;i++){const a=UR(0,6.283),d=Math.sqrt(URnd())*r,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;if(!lawnOK(px,pz)&&!(r<1))continue;spots.push([px,pz,UR(.7,1.35)])}};
   for(const[x,z]of STREES)addG(x,z,.75,5);for(const[x,z]of PTREES)addG(x,z,3.2,14);
   {const P=PARK,n=Math.min(2600,Math.round((P.x1-P.x0)*(P.z1-P.z0)/9));for(let i=0;i<n;i++){const x=UR(P.x0+1,P.x1-1),z=UR(P.z0+1,P.z1-1);if(!onRoad(x,z))spots.push([x,z,UR(.6,1.3)])}}
-  for(const[x0,z0,x1,z1]of FOOT){if(URnd()<.45)continue;const e=URnd()<.5;for(let i=0;i<6;i++){const t=URnd(),x=e?x0+(x1-x0)*t:(URnd()<.5?x0-.35:x1+.35),z=e?(URnd()<.5?z0-.35:z1+.35):z0+(z1-z0)*t;if(!onRoad(x,z))spots.push([x,z,UR(.5,.9)])}}
+  
   const gN=Math.min(spots.length,9000),gm=new T3.InstancedMesh(tuft,grassM,gN),gc=new T3.Color();for(let i=0;i<gN;i++){const[x,z,s]=spots[i];D.position.set(x,GY(x,z),z);D.rotation.set(0,UR(0,6.283),0);D.scale.set(s,s*UR(.8,1.25),s);D.updateMatrix();gm.setMatrixAt(i,D.matrix);gc.setHSL(UR(.2,.3),UR(.25,.5),UR(.75,1));gm.setColorAt(i,gc)}
   gm.instanceColor.needsUpdate=true;gm.receiveShadow=true;G.add(gm);
   {const N=coarse?3500:7000,fm=new T3.InstancedMesh(tuft,grassM,N);fm.instanceColor=new T3.InstancedBufferAttribute(new Float32Array(N*3).fill(1),3);fm.frustumCulled=false;fm.receiveShadow=true;fm.count=0;G.add(fm);UG.field={m:fm,N,x:1e9,z:1e9}}
@@ -6433,7 +6434,7 @@ function ultraBuild(){if(UG.built)return;UG.built=true;const G=UG.grp=new T3.Gro
   const bushM=new T3.MeshStandardMaterial({map:lt,alphaTest:.4,side:T3.DoubleSide,roughness:.85,color:new T3.Color(1,1.05,.95)});
   const bs=[];for(const[x,z]of PTREES)if(URnd()<.6){const a=UR(0,6.3),d=UR(1.5,3.5);bs.push([x+Math.cos(a)*d,z+Math.sin(a)*d,UR(.8,1.5)])}
   {const P=PARK;for(let x=P.x0+1.5;x<P.x1-1;x+=UR(2.4,4.5))for(const z of[P.z0+1.2,P.z1-1.2])if(URnd()<.75)bs.push([x,z,UR(.8,1.25)]);for(let z=P.z0+1.5;z<P.z1-1;z+=UR(2.4,4.5))for(const x of[P.x0+1.2,P.x1-1.2])if(URnd()<.75)bs.push([x,z,UR(.8,1.25)])}
-  for(const[x0,z0,x1,z1]of FOOT)if(URnd()<.22){const cx=URnd()<.5?x0-.7:x1+.7,cz=URnd()<.5?z0-.7:z1+.7;if(!onRoad(cx,cz))bs.push([cx,cz,UR(.6,1)])}
+  
   const bm=new T3.InstancedMesh(bush,bushM,Math.max(1,bs.length));bs.forEach(([x,z,s],i)=>{D.position.set(x,GY(x,z),z);D.rotation.set(0,UR(0,6.3),0);D.scale.set(s,s*UR(.75,1.1),s);D.updateMatrix();bm.setMatrixAt(i,D.matrix);gc.setHSL(UR(.2,.32),UR(.3,.6),UR(.7,1.05));bm.setColorAt(i,gc)});
   if(bm.instanceColor)bm.instanceColor.needsUpdate=true;bm.castShadow=true;bm.receiveShadow=true;G.add(bm);
   // rocks: lumpy stones with a speckled surface
@@ -6464,10 +6465,16 @@ function ultraBuild(){if(UG.built)return;UG.built=true;const G=UG.grp=new T3.Gro
   const tm=[];for(let i=0;i<STREES.length;i+=9){const[x,z]=STREES[i];for(let a=0;a<6.28;a+=.5){const px=x+Math.sin(a)*7,pz=z+Math.cos(a)*7;if(onRoad(px,pz)){tm.push([px,pz,a+UR(-.4,.4)]);break}}}
   const tmM=new T3.MeshStandardMaterial({map:tyreT,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,roughness:.6});
   mk(new T3.PlaneGeometry(1.8,UR(7,11)).rotateX(-Math.PI/2),tmM,tm,([x,z,a])=>{D.position.set(x,GY(x,z)+.02,z);D.rotation.set(0,a,0);D.scale.set(1,1,1)}).castShadow=false}
+// where grass may grow: real lawn only (not streets, car parks / open lots, pavements, buildings, the ring road or the spokes)
+const UFOOT=(()=>{const H=new Map();FOOT.forEach((f,i)=>{for(let x=Math.floor(f[0]/16);x<=Math.floor(f[2]/16);x++)for(let z=Math.floor(f[1]/16);z<=Math.floor(f[3]/16);z++){const k=x+','+z;if(!H.has(k))H.set(k,[]);H.get(k).push(i)}});return H})();
+function lawnOK(x,z){if(onRoad(x,z))return false;const[bi,bj]=blkOf(x,z);if(bi>=-NB&&bi<NB&&bj>=-NB&&bj<NB){const t=btype(bi,bj);if(OPENB(t))return false;const fx=x-bi*S,fz=z-bj*S;if(fx<RW+.5||fx>S-RW-.5||fz<RW+.5||fz>S-RW-.5)return false;
+    if(inSlab(x,z)&&!(x>PARK.x0+.8&&x<PARK.x1-.8&&z>PARK.z0+.8&&z<PARK.z1-.8))return false}
+  else{const r=Math.hypot(x,z);if(Math.abs(r-RR)<7.5)return false;for(const[ax,sg,a,b]of SPOKE){const along=ax?z*sg:x*sg,side=ax?x:z;if(Math.abs(side)<RW+1.5&&along>a-2&&along<b+2)return false}}
+  const L=UFOOT.get(Math.floor(x/16)+','+Math.floor(z/16));if(L)for(const i of L){const f=FOOT[i];if(x>f[0]-.6&&x<f[2]+.6&&z>f[1]-.6&&z<f[3]+.6)return false}return true}
 function ultraField(){const F=UG.field;if(!F||!window.ULTRA_||AREA!=='city')return;const cx=cam.position.x,cz=cam.position.z;if(Math.hypot(cx-F.x,cz-F.z)<10)return;F.x=cx;F.z=cz;
   const D=new T3.Object3D(),m=F.m,c=new T3.Color(),R0=coarse?32:44,st=coarse?1.05:.92;let n=0;const gx=Math.floor((cx-R0)/st),gz=Math.floor((cz-R0)/st);
   for(let i=gx;i<=gx+2*R0/st&&n<F.N;i++)for(let j=gz;j<=gz+2*R0/st&&n<F.N;j++){let h=(i*73856093^j*19349663)>>>0;const rr=()=>((h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296);
-    if(rr()>.42)continue;const x=i*st+rr()*st,z=j*st+rr()*st,d=Math.hypot(x-cx,z-cz);if(d>R0)continue;if(onRoad(x,z))continue;if(inSlab(x,z)&&!(x>PARK.x0+.8&&x<PARK.x1-.8&&z>PARK.z0+.8&&z<PARK.z1-.8))continue;
+    if(rr()>.42)continue;const x=i*st+rr()*st,z=j*st+rr()*st,d=Math.hypot(x-cx,z-cz);if(d>R0)continue;if(!lawnOK(x,z))continue;
     const s=(.55+rr()*.5)*Math.min(1,(R0-d)/8);D.position.set(x,GY(x,z),z);D.rotation.set(0,rr()*6.28,0);D.scale.set(s,s*(.8+rr()*.5),s);D.updateMatrix();m.setMatrixAt(n,D.matrix);c.setHSL(.18+rr()*.06,.25+rr()*.2,.78+rr()*.25);m.setColorAt(n,c);n++}
   m.count=n;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
 setInterval(ultraField,300);

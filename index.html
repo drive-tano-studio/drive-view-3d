@@ -448,6 +448,8 @@ body:not(.touch) #menuB.menuIc{display:none!important}
 .runB{position:fixed;z-index:22;display:none;width:56px;height:56px;border-radius:50%;padding:0;right:calc(var(--sr) + 92px);bottom:calc(var(--sb) + 14px);touch-action:none}
 body.walk.touch .runB{display:block}body.menu .runB,body.lobbyOn .runB,body.ccOn .runB,body.rwOn .runB{display:none!important}body.stkR .runB{right:auto;left:calc(var(--sl) + 92px)}
 .runB .ic{width:26px;height:26px}
+#admBadge{align-self:center;height:26px;line-height:26px;padding:0 10px;border-radius:13px;background:linear-gradient(180deg,#f5c84c,#d99a12);color:#1a1300;font:700 12px var(--ui);box-shadow:0 2px 8px rgba(0,0,0,.25)}#admBadge[hidden]{display:none}
+#pnIn[readonly],#ccName[readonly]{opacity:.7;pointer-events:none}
 </style>
 </head>
 <body>
@@ -3900,6 +3902,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-24c',d:'12月24日（3）',t:['プレイヤー名はアカウント名で固定（変更できなくなりました）','管理者でログインしている間は、右上に金色の「管理者」マーク']},
  {v:'2026-12-24b',d:'12月24日（2）',t:['公開サーバー（と一部公開サーバー）で、ほかのプレイヤーが街に見えるように：歩いている人はその人のキャラクターで、運転中は車で表示。頭の上に名前','ほかのプレイヤーの近くに行くと、下に「○○さんにフレンド申請を送る」。届いた申請はトーク → フレンドで承認・お断り','管理者サーバーを新しい管理者アカウント用に作り直し']},
  {v:'2026-12-24a',d:'12月24日',t:['東京らしい町並みに：細長いビルがすき間なく並ぶ通り（雑居ビル）を中心部に','ビルの角に、通りへ飛び出す縦の看板（居酒屋・カラオケ・歯科など）。夜は光ります','屋上に広告看板（架空の広告）','交差点の近くの歩道に、白いガードパイプ']},
  {v:'2026-12-23k',d:'12月23日（11）',t:['町並みを新しく：街の中心はガラス張りの高層ビル（細い枠と床ごとの帯、空や雲が映ります）','四角い白いビルを、グレーや濃い色の外壁と黒い窓枠の今どきの建物に','郊外の家は、白い外壁・黒い窓枠・平らな屋根の今どきの家が中心に。三角屋根は茶色の瓦から濃いグレーの金属屋根に','遠くの景色：とがった山をやめ、なめらかに重なる山並みと、かすんだ遠くのビル群に']},
@@ -4432,13 +4435,13 @@ PHA.fish=function(){const v=fishValue(),n=INV.fishbag.length;const c=el(`<div cl
 
 // ---------- player names over heads (your own, and other players' when playing online) ----------
 const cleanName=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,12);
-let PNAME=cleanName(store.get('pname',null))||cleanName(window.CR3D_USER)||'ゲスト',NAMEON=store.get('nameOn',true);
+let PNAME=cleanName(window.CR3D_USER)||cleanName(store.get('pname',null))||'ゲスト',NAMEON=store.get('nameOn',true);
 function nameCanvas(t){const c=document.createElement('canvas'),g=c.getContext('2d'),F='800 44px "M PLUS 1p",sans-serif';g.font=F;const w=Math.ceil(g.measureText(t).width)+52;c.width=w;c.height=72;g.font=F;
   g.fillStyle='rgba(12,14,18,.62)';g.beginPath();if(g.roundRect)g.roundRect(0,6,w,60,30);else g.rect(0,6,w,60);g.fill();g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,38);return c}
 function makeNameTag(t){const c=nameCanvas(t),T=new T3.CanvasTexture(c);T.anisotropy=4;const s=new T3.Sprite(new T3.SpriteMaterial({map:T,transparent:true,depthTest:false,depthWrite:false}));s.renderOrder=999;s.scale.set(.2*c.width/72,.2,1);s.visible=false;scene.add(s);return s}
 function retag(s,t){const c=nameCanvas(t);s.material.map.dispose();s.material.map=new T3.CanvasTexture(c);s.material.needsUpdate=true;s.scale.set(.2*c.width/72,.2,1)}
 const NTAG=makeNameTag(PNAME);
-function setPName(n){n=cleanName(n);if(!n||n===PNAME)return!!n;PNAME=n;store.set('pname',n);retag(NTAG,n);$('pnIn').value=n;flashToast('名前を「'+n+'」にしました',1800);return true}
+function setPName(n){n=cleanName(n);if(n&&n!==PNAME)flashToast('名前は変更できません（アカウント名のままです）',2000);$('pnIn').value=PNAME;if($('ccName'))$('ccName').value=PNAME;return true}// the name is the account name and cannot be changed
 $('pnB').addEventListener('click',()=>{audio();const n=cleanName($('pnIn').value);if(!n){flashToast('名前を入れてください',1500);$('pnIn').value=PNAME;return}setPName(n);$('pnIn').blur()});
 function nameStep(){const on=NAMEON&&!inMenu&&!(CCR&&CCR.on)&&!ME.riding&&!(mode==='drive'&&VIEW==='hood');NTAG.visible=on;if(!on)return;
   if(mode==='drive')NTAG.position.set(pos.x,(typeof GY==='function'?GY(pos.x,pos.z):0)+1.95,pos.z);
@@ -6511,6 +6514,10 @@ setInterval(()=>{if(!NET2.ready)return;const me=NET2.uid;
 {const pf=PHA.friends;PHA.friends=function(){const I=NET2.ready?frIncoming():[];if(I.length){const c=card(`<h4>フレンド申請（${I.length}）</h4><div class="frIn"></div>`),B=c.querySelector('.frIn');
     for(const u of I){const x=el(`<div class="mrRow"><span></span><div class="row"></div></div>`);x.querySelector('span').textContent=plName(u)+'（'+FID(u)+'）';B.appendChild(x);const r=x.querySelector('.row');btn(r,'承認',()=>{frAccept(u);phOpen('friends')});btn(r,'断る',()=>{frDecline(u);phOpen('friends')},'sub')}}
   pf.apply(this,arguments)}}
+// name fields are read-only (the name is the account name)
+{const f=()=>{for(const id of['pnIn','ccName']){const e=$(id);if(e){e.readOnly=true;e.value=PNAME;e.title='名前は変更できません'}}const b=$('pnB');if(b)b.hidden=true};f();setInterval(f,1500)}
+// a small "管理者" badge next to the money while you are the admin
+{const b=document.createElement('span');b.id='admBadge';b.textContent='管理者';b.hidden=true;const tr=document.querySelector('.hud .tr');if(tr)tr.insertBefore(b,tr.firstChild);setInterval(()=>{b.hidden=!(typeof ADMIN!=='undefined'&&ADMIN)},1000)}
 const Q='hi';function setQ(q){R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));R.setSize(innerWidth,innerHeight);const m=coarse?1024:2048;sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 setQ(Q);if(GFXQ!=='hi')applyGfx(GFXQ);LD_done('ready');
 applyEnv();placeStart();

@@ -6353,7 +6353,7 @@ setInterval(()=>{if(!RACE||!RACE.mp){let any=false;for(const g of Object.values(
 // first login date: kept with the account's save (so it follows the account to other devices) and shown in Settings
 {const f=+store.get('first1',0),c=+window.CR3D_FIRST||Date.now();if(!f||c<f)store.set('first1',c)}
 const jDate=t=>{const d=new Date(t);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'};
-function acctRow(){const n=$('acName'),f=$('acFirst');if(!n)return;n.textContent=(window.CR3D_USER||PNAME||'ゲスト')+(typeof ADMIN!=='undefined'&&ADMIN?'（管理者）':'');const t=+store.get('first1',0);f.textContent=t?'初ログイン：'+jDate(t):''}
+function acctRow(){const n=$('acName'),f=$('acFirst');if(!n)return;n.textContent=(window.CR3D_USER||PNAME||'ゲスト')+(typeof ADMIN!=='undefined'&&ADMIN?'（管理者）':'');const t=+store.get('first1',0);f.textContent=(t?'初ログイン：'+jDate(t)+'　':'')+'版：'+(UPDATES[0]&&UPDATES[0].v||'')+(window.CR3D_ONLINE==='firebase'?(typeof ADMIN!=='undefined'&&ADMIN?'・管理者OK':'・管理者ではない'):'')}
 acctRow();setInterval(acctRow,2000);
 
 // ================= 最高画質（ULTRA）: extra detail that is only built and drawn when chosen in Settings =================

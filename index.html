@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-25a',d:'12月25日',t:['いただいた素材を使いました：外壁（しっくい・コンクリート・タイル）、住宅の瓦屋根、歩道の敷石に写真の質感と凹凸','主人公9人のモデルを改良版に（パンチの振りかぶりと突き出し、ジャンプの動き、服が腕に引っぱられて伸びる問題を修正）']},
  {v:'2026-12-24o',d:'12月24日（15）',t:['渋谷の歩行者が地面に埋まっていたのを直しました','東京らしく：屋上の室外機・貯水槽、ビルから突き出た縦看板（夜は光る）、細い道の電柱と電線','建物の陰影を強めに（地面近くの陰、階ごとの色の差、屋上を暗めに）']},
  {v:'2026-12-24n',d:'12月24日（14）',t:['カメラは「追従」が基本に。歩いても車でも、いつも背中の後ろから映します（回したり揺れたりしません）','追従のとき、左右は「その場で向きを変える」動きに','壁に近づいたときのカメラの動きをなめらかに']},
  {v:'2026-12-24m',d:'12月24日（13）',t:['ログインのたびにチュートリアルが始まるのを直しました（新しいアカウントの最初だけ）','画質の設定を元の4段階（低・中・高・最高）に戻しました']},
@@ -6576,21 +6577,28 @@ ICON.cam='<rect x="3.5" y="7" width="17" height="12" rx="2.5"/><circle cx="12" c
 AREAC.tokyo={x:0,z:20000};const TKC=AREAC.tokyo;
 const TKMAPS=[{id:'shibuya',n:'渋谷',f:'maps/shibuya.json',sp:[-94,-164,Math.PI],desc:'渋谷駅のまわり 半径1km（スクランブル交差点・道玄坂・宮下公園・代々木体育館の近くまで）',src:'渋谷区・港区・目黒区'},
   {id:'shinjuku',n:'新宿',soon:1},{id:'ginza',n:'銀座',soon:1},{id:'akiba',n:'秋葉原',soon:1}];
-const TKU={night:{value:0},ul:{value:0}},TKC_={};let TK=null,TKBUSY=false;
+const TKU={night:{value:0},ul:{value:0},tx:{value:1}},TKC_={};let TK=null,TKBUSY=false;
 async function tkFetch(m){const r=await fetch(m.f);if(!r.ok)throw new Error('HTTP '+r.status);let b;let GJ=null;if(/\.json$/.test(m.f)){const j=await r.json(),bs=atob(j.b64);GJ=j.g||null;b=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)b[i]=bs.charCodeAt(i)}else b=new Uint8Array(await r.arrayBuffer());
   if(b[0]===0x1f&&b[1]===0x8b){if(typeof DecompressionStream==='undefined')throw new Error('この端末では読み込めません（iOS 16.4以降が必要です）');b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
   if(String.fromCharCode(b[0],b[1],b[2],b[3])!=='PLT1')throw new Error('地図データが壊れています');const jl=new DataView(b.buffer,b.byteOffset).getUint32(4,true);
   const M=JSON.parse(new TextDecoder().decode(b.subarray(8,8+jl))),base=b.byteOffset+8+jl;return{M,G:GJ,A:(o,T)=>new T(b.buffer.slice(base+o[0],base+o[0]+o[1]))}}
 // buildings: one shader draws windows, glass walls, balconies, shopfronts and lit rooms at night from the wall's own position
+let TKWT=null;function tkWallTex(){if(TKWT)return TKWT;const L=new T3.TextureLoader(),t=f=>{const x=L.load('models/tex/'+f+'.jpg');x.wrapS=x.wrapT=T3.RepeatWrapping;x.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return x};
+  return TKWT={pl:t('plaster_diff'),plN:t('plaster_nor'),co:t('concrete_diff'),coN:t('concrete_nor'),br:t('brick_diff'),brN:t('brick_nor'),rf:t('roof_diff'),rfN:t('roof_nor')}}
 function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.82,metalness:0,side:T3.FrontSide});
-  m.onBeforeCompile=sh=>{sh.uniforms.uNight=TKU.night;sh.uniforms.uUl=TKU.ul;
+  m.onBeforeCompile=sh=>{sh.uniforms.uNight=TKU.night;sh.uniforms.uUl=TKU.ul;sh.uniforms.uTx=TKU.tx;{const W=tkWallTex();for(const k in W)sh.uniforms['t_'+k]={value:W[k]}}
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 bst;varying vec2 vB;varying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=bst;vWP=transformed;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight,uUl;varying vec2 vB;varying vec3 vWP;float tkWin=0.,tkGl=0.;vec3 tkEm=vec3(0.);float tkH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight,uUl,uTx;uniform sampler2D t_pl,t_plN,t_co,t_coN,t_br,t_brN,t_rf,t_rfN;varying vec2 vB;varying vec3 vWP;float tkWin=0.,tkGl=0.;vec3 tkEm=vec3(0.),tkN=vec3(0.,0.,1.),tkT=vec3(1.,0.,0.),tkBt=vec3(0.,1.,0.),tkWN=vec3(0.,1.,0.);vec3 tkL(vec3 c){return pow(c,vec3(2.2));}float tkH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
     .replace('#include <color_fragment>',`#include <color_fragment>
   vec3 wn=normalize(cross(dFdx(vWP),dFdy(vWP)));float st=floor(vB.x*255.+.5),sd=floor(vB.y*255.+.5);float win=0.,gl=0.;vec3 em=vec3(0.);
   if(abs(wn.y)<.45){vec2 ax=normalize(vec2(-wn.z,wn.x));float u=dot(vWP.xz,ax),v=vWP.y;
     float fh=st==3.?2.9:st==0.?3.9:3.4,cw=st==0.?1.5:st==3.?2.7:st==2.?2.3:2.;
     vec2 c=vec2(u/cw,v/fh),f=fract(c),id=floor(c);float rnd=tkH(id+sd*.37);
+    vec3 tn=vec3(0.,0.,1.);if(uTx>.5){vec2 tu=vec2(-u,v);
+      if(st==2.&&sd>150.){vec2 q=tu/1.5;diffuseColor.rgb=mix(diffuseColor.rgb,tkL(texture2D(t_br,q).rgb)*vec3(1.9,1.75,1.7),.88);tn=texture2D(t_brN,q).xyz*2.-1.;}
+      else if(st==2.||st==3.){vec2 q=tu/2.4;diffuseColor.rgb*=tkL(texture2D(t_pl,q).rgb)/vec3(.443,.399,.341)*vec3(.98,1.,1.04);tn=texture2D(t_plN,q).xyz*2.-1.;tn.xy*=.6;}
+      else{vec2 q=tu/3.;diffuseColor.rgb*=tkL(texture2D(t_co,q).rgb)/vec3(.295,.278,.246)*vec3(.97,1.,1.04);tn=texture2D(t_coN,q).xyz*2.-1.;}
+      tkT=-vec3(ax.x,0.,ax.y);tkBt=vec3(0.,1.,0.);}
     if(v>.35){
       if(st==0.){win=step(.05,f.x)*step(f.x,.95)*step(.06,f.y)*step(f.y,.97);gl=1.;}
       else if(st==1.){win=step(.03,f.x)*step(f.x,.97)*step(.36,f.y)*step(f.y,.9);gl=.4;}
@@ -6601,6 +6609,7 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
     }
     // far away the window grid is smaller than a pixel: use its average instead of flickering
     vec2 fw=fwidth(c);float aa=smoothstep(.18,.5,max(fw.x,fw.y));float avg=st==0.?.82:st==1.?.5:st==2.?.42:st==3.?.12:.05;win=mix(win,avg,aa);
+    tkN=mix(tn,vec3(0.,0.,1.),clamp(win*1.5,0.,1.));tkWN=wn;
     vec3 glass=mix(vec3(.07,.09,.12),vec3(.2,.25,.31),rnd*.7);
     diffuseColor.rgb=mix(diffuseColor.rgb,glass,win*(1.-aa*.35));
     float lit=mix(step(.42,tkH(id*1.73+sd+3.1)),.55,aa)*win;em=mix(vec3(1.,.8,.52),vec3(.82,.9,1.),step(.62,rnd))*lit*uNight*(.5+.5*rnd);
@@ -6616,11 +6625,13 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
       diffuseColor.rgb*=mix(.72,1.,smoothstep(0.,2.2,v));
       tkGl=max(tkGl,gl);
     }
-  }else if(wn.y>.45){float n=tkH(floor(vWP.xz*.5));diffuseColor.rgb*=(.62+.14*n)*vec3(.95,.96,1.);}
+  }else if(wn.y>.45){float n=tkH(floor(vWP.xz*.5));
+    if(uTx>.5&&st==3.){vec2 q=vec2(vWP.x,-vWP.z)/2.2;diffuseColor.rgb=mix(diffuseColor.rgb,tkL(texture2D(t_rf,q).rgb)*mix(vec3(2.1),vec3(1.6,1.75,2.2),step(.5,fract(sd*.0137))),.9);tkN=texture2D(t_rfN,q).xyz*2.-1.;tkT=vec3(1.,0.,0.);tkBt=vec3(0.,0.,-1.);tkWN=wn;}
+    else{diffuseColor.rgb*=(.62+.14*n)*vec3(.95,.96,1.);if(uTx>.5){vec2 q=vWP.xz/3.;diffuseColor.rgb*=tkL(texture2D(t_co,q).rgb)/vec3(.295,.278,.246);tkN=texture2D(t_coN,q).xyz*2.-1.;tkN.xy*=.5;tkT=vec3(1.,0.,0.);tkBt=vec3(0.,0.,-1.);tkWN=wn;}}}
   tkWin=win;tkGl=gl;tkEm=em;`)
     .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.07,tkWin);metalnessFactor=mix(metalnessFactor,.12+.5*tkGl,tkWin);')
-    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=tkEm;')};
-  m.customProgramCacheKey=()=>'tkbld1';return m}
+    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=tkEm;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(uTx>.5&&tkN.z<.999){vec3 pn=normalize(tkT*tkN.x*.85+tkBt*tkN.y*.85+tkWN*tkN.z);normal=normalize((viewMatrix*vec4(pn,0.)).xyz);}')};
+  m.customProgramCacheKey=()=>'tkbld2';return m}
 const TKPAL=[['#6f7882','#59626c','#838c95','#4c545d','#6d7670'],['#b9b4aa','#9fa2a4','#c4bcae','#948e85','#cfcac2','#8a9096','#a8957d','#8c7b6b'],['#d2cab9','#c2b097','#b0a698','#dcd5c9','#a18b74','#c3bdb3','#b49f8a','#8f8478'],['#ddd5c7','#cdbfa8','#b9ac98','#e4e0d8','#a99c8d','#857a6e','#c5baae'],['#a3a6a9','#8f9498','#b1ada5']];
 const tkStyle=(u,hh)=>u===7?4:u===5||hh<8?3:(hh>=40&&(u===1||u===2||u===0||u===6))?0:(u===3||u===4)?2:(u===1||u===2||u===6)?1:hh>=12?1:2;
 let TKTEX=null;function tkTex(){if(TKTEX)return TKTEX;
@@ -6633,7 +6644,7 @@ function tkBuild(id,D){const{M,A}=D,grp=new T3.Group();grp.visible=false;scene.a
   const CH=new Map();let vo=0,io=0,fo=0;const foots=[];
   for(let i=0;i<M.b.length;i++){const[nv,ni,hh,u,stc,nf,name]=M.b[i];let cx=0,cz=0;for(let k=0;k<nf;k++){cx+=F[(fo+k)*2];cz+=F[(fo+k)*2+1]}cx=cx/nf*q;cz=cz/nf*q;
     const key=Math.floor(cx/200)+','+Math.floor(cz/200);let c=CH.get(key);if(!c)CH.set(key,c={b:[],nv:0,ni:0});c.b.push([vo,nv,io,ni,u,hh,i]);c.nv+=nv;c.ni+=ni;
-    foots.push({o:fo,n:nf,cx,cz,h:hh,name});vo+=nv;io+=ni;fo+=nf}
+    let my=0;for(let k=0;k<nv;k++){const y=V[(vo+k)*3+1];if(y>my)my=y}foots.push({o:fo,n:nf,cx,cz,h:my*q,name});vo+=nv;io+=ni;fo+=nf}
   const mat=tkBldMat();
   for(const c of CH.values()){let mx=0,mz=0,nn=0;for(const[v0,nv]of c.b)for(let k=0;k<nv;k+=7){mx+=V[(v0+k)*3]*q;mz+=V[(v0+k)*3+2]*q;nn++}mx=Math.round(mx/nn);mz=Math.round(mz/nn);const P=new Float32Array(c.nv*3),C=new Uint8Array(c.nv*3),S=new Uint8Array(c.nv*2),Ix=new Uint32Array(c.ni);let pv=0,pi=0;
     for(const[v0,nv,i0,ni,u,hh,bi]of c.b){const st=tkStyle(u,hh),pal=TKPAL[st],sd=(bi*2654435761>>>0)%997,cc=col(pal[sd%pal.length]).offsetHSL(0,0,((sd%13)-6)*.008);
@@ -6864,10 +6875,14 @@ function tkMarks(D){if(D.marks||!D.G)return;const G=tkGraph(D),P=[],I=[];const q
   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
   const m=new T3.Mesh(g,new T3.MeshStandardMaterial({color:col('#e9e8e2'),roughness:.55,side:T3.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}));m.receiveShadow=true;m.renderOrder=3;D.grp.add(m);D.marks=m}
 // ---- good quality: photo textures for asphalt, paving stones and concrete ----
+let TKPV=null;function tkPave(D){const S=D.MS;if(!S||!S.walk)return;const want=GFXQ!=='lo'&&!window.ULTRA_;if(S.__pv===want)return;S.__pv=want;if(!S.w0)S.w0=S.walk.material;
+  if(want){if(!TKPV){const L=new T3.TextureLoader(),t=(f,srgb)=>{const x=L.load('models/tex/'+f+'.jpg');x.wrapS=x.wrapT=T3.RepeatWrapping;x.repeat.set(1.7,1.7);if(srgb)x.encoding=T3.sRGBEncoding;x.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return x};
+    TKPV=new T3.MeshStandardMaterial({map:t('paving_diff',1),normalMap:t('paving_nor'),roughnessMap:t('paving_rough'),color:col('#a9b6c4'),side:T3.FrontSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})}S.walk.material=TKPV}
+  else if(!window.ULTRA_)S.walk.material=S.w0}
 let TKPBR=null;function tkPBR(){if(TKPBR)return TKPBR;const L=new T3.TextureLoader(),t=(f,rep,srgb)=>{const x=L.load('models/ground/'+f);x.wrapS=x.wrapT=T3.RepeatWrapping;x.repeat.set(rep,rep);if(srgb)x.encoding=T3.sRGBEncoding;x.anisotropy=R.capabilities.getMaxAnisotropy();return x};
   const mk=(n,rep,o)=>new T3.MeshStandardMaterial(Object.assign({map:t(n+'_diff.jpg',rep,1),normalMap:t(n+'_nor.jpg',rep),roughnessMap:t(n+'_rough.jpg',rep),side:T3.FrontSide},o||{}));
-  return TKPBR={road:mk('asphalt_02',.22,{color:col('#d4d4d2'),polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),walk:new T3.MeshStandardMaterial({map:tkTex().walk,color:col('#a9a7a1'),normalMap:t('concrete_tiles_nor.jpg',1),roughnessMap:t('concrete_tiles_rough.jpg',1),side:T3.FrontSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),ground:mk('concrete_pavement',1,{color:col('#a3a9ae')})}}
-function tkQual(){const D=TK;if(!D||!D.MS)return;tkMarks(D);const u=!!window.ULTRA_;TKU.ul.value=u?1:0;if(D.__q===u)return;D.__q=u;const S=D.MS;
+  return TKPBR={road:mk('asphalt_02',.22,{color:col('#d4d4d2'),polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),walk:new T3.MeshStandardMaterial({map:(()=>{const x=L.load('models/tex/paving_diff.jpg');x.wrapS=x.wrapT=T3.RepeatWrapping;x.repeat.set(1.7,1.7);x.encoding=T3.sRGBEncoding;return x})(),color:col('#a9b6c4'),normalMap:(()=>{const x=L.load('models/tex/paving_nor.jpg');x.wrapS=x.wrapT=T3.RepeatWrapping;x.repeat.set(1.7,1.7);return x})(),roughnessMap:(()=>{const x=L.load('models/tex/paving_rough.jpg');x.wrapS=x.wrapT=T3.RepeatWrapping;x.repeat.set(1.7,1.7);return x})(),side:T3.FrontSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),ground:mk('concrete_pavement',1,{color:col('#a3a9ae')})}}
+function tkQual(){const D=TK;if(!D||!D.MS)return;tkMarks(D);const u=!!window.ULTRA_;TKU.ul.value=u?1:0;TKU.tx.value=GFXQ==='lo'?0:1;tkPave(D);if(D.__q===u)return;D.__q=u;const S=D.MS;
   if(!S.o0)S.o0={road:S.road.material,walk:S.walk&&S.walk.material,ground:S.ground&&S.ground.material};
   if(u){const B=tkPBR();S.road.material=B.road;if(S.walk)S.walk.material=B.walk;if(S.ground)S.ground.material=B.ground;S.over.visible=false}
   else{S.road.material=S.o0.road;if(S.walk)S.walk.material=S.o0.walk;if(S.ground)S.ground.material=S.o0.ground;S.over.visible=true}}

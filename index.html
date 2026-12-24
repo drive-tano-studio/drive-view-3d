@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-24k',d:'12月24日（11）',t:['🗼 メインの街が渋谷になりました。スタートも保存も渋谷です','ガレージ（宮下パーク）・渋谷駅・サーキットへの道・ヘリポート（NHKの敷地）・全種類のお店（服屋はSHIBUYA109）を渋谷に置きました','前の街は「昔の街」として、スマホのTokyoアプリから行けます']},
  {v:'2026-12-24j',d:'12月24日（10）',t:['🗼 本物の東京の街「渋谷」を追加（国土交通省PLATEAUのデータから。建物6,555棟・道路・歩道）','スマホの「Tokyo」アプリから行けます。新宿・銀座・秋葉原は準備中']},
  {v:'2026-12-24i',d:'12月24日（9）',t:['画質「最高」の草が、駐車場や空き地のアスファルトから生えていたのを直しました（芝生の上だけに生えます）','道路のひび割れの模様を薄くして、地面をきれいに']},
  {v:'2026-12-24h',d:'12月24日（8）',t:['歩道や広場の地面を少し暗くして、白っぽさを抑えました','車の塗装のつやをさらに強く：映り込みをもっと明るく、くっきり']},
@@ -6644,21 +6645,21 @@ function tkBuild(id,D){const{M,A}=D,grp=new T3.Group();grp.visible=false;scene.a
     addOb({t:2,x:f.cx+X0,z:f.cz+Z0,r:r+.3,P,tk:id})}
   // map image: 1 px = 1 m, drawn the same way round as the town map
   const o=Math.ceil(M.rad+60),cv=document.createElement('canvas');cv.width=cv.height=2*o;const g=cv.getContext('2d');g.fillStyle='#b9bcc1';g.fillRect(0,0,2*o,2*o);
-  const U_=x=>o-x,poly=(nm,fill)=>{const L=M.layers[nm];if(!L||!L[0])return;const[nv,ni,vo2,vl,io2,il]=L,VV=A([vo2,vl],Int16Array),II=A([io2,il],Uint32Array);g.fillStyle=fill;g.beginPath();for(let k=0;k<ni;k+=3){for(let t=0;t<3;t++){const p=II[k+t];const X=U_(VV[p*2]*q),Y=U_(VV[p*2+1]*q);t?g.lineTo(X,Y):g.moveTo(X,Y)}g.closePath()}g.fill()};
+  const U_=x=>o+x,poly=(nm,fill)=>{const L=M.layers[nm];if(!L||!L[0])return;const[nv,ni,vo2,vl,io2,il]=L,VV=A([vo2,vl],Int16Array),II=A([io2,il],Uint32Array);g.fillStyle=fill;g.beginPath();for(let k=0;k<ni;k+=3){for(let t=0;t<3;t++){const p=II[k+t];const X=U_(VV[p*2]*q),Y=U_(VV[p*2+1]*q);t?g.lineTo(X,Y):g.moveTo(X,Y)}g.closePath()}g.fill()};
   poly('asph','#f4f5f7');poly('walk','#d9dce0');
   g.fillStyle='#4a4f57';for(const f of foots){g.beginPath();for(let k=0;k<f.n;k++){const X=U_(F[(f.o+k)*2]*q),Y=U_(F[(f.o+k)*2+1]*q);k?g.lineTo(X,Y):g.moveTo(X,Y)}g.closePath();g.fill()}
   return{id,grp,map:{c:cv,o,x:X0,z:Z0},M,n:M.b.length}}
 async function tkLoad(m){if(TKC_[m.id])return TKC_[m.id];const D=await tkFetch(m);return TKC_[m.id]=tkBuild(m.id,D)}
 {const sa=setArea;setArea=function(a){sa(a);for(const k in TKC_)TKC_[k].grp.visible=a==='tokyo'&&TK===TKC_[k];if(a==='tokyo'){ground.visible=false;$('mm').hidden=false}}}
 let TKRET=null;
-async function tkGo(m){if(m.soon){flashToast(m.n+'は準備中です。できたらお知らせします',2400);return}
+let tkGo=async function(m){if(m.soon){flashToast(m.n+'は準備中です。できたらお知らせします',2400);return}
   if(TKBUSY)return;if(RACE||ME.veh||ME.riding||ME.fish||ME.down||(typeof CSEQ!=='undefined'&&CSEQ)){flashToast('今は移動できません（車か歩きのときに使えます）',2400);return}
   if(!['city','circuit','course','tokyo'].includes(AREA)){flashToast('外に出てから使ってください',2000);return}
   TKBUSY=true;flashToast('🗼 '+m.n+'の街を読み込み中…（初回は少し時間がかかります）',6000);let D;
   try{D=await tkLoad(m)}catch(e){TKBUSY=false;flashToast(m.n+'を読み込めませんでした：'+(e&&e.message||e),3600);return}
   if(AREA==='city')TKRET={x:mode==='drive'?pos.x:ME.p.x,z:mode==='drive'?pos.z:ME.p.z,h:mode==='drive'?h:ME.h,car:[pos.x,pos.z,h]};
   phToggle(false);fadeDo(()=>{TK=D;const[sx,sz,sh]=m.sp,X=TKC.x+sx,Z=TKC.z+sz;arrive('tokyo',X,Z,sh,[X+Math.cos(sh)*3.2,Z-Math.sin(sh)*3.2,sh],'🗼 '+m.n+'に着きました');TKBUSY=false;try{misEvent('visit',m.n)}catch(_){}})}
-function tkBack(){if(AREA!=='tokyo')return;const r=TKRET||{x:STDOOR.x,z:STDOOR.z,h:STDOOR.yaw,car:[CENT.x,CENT.z-11,Math.PI]};phToggle(false);
+let tkBack=function(){if(AREA!=='tokyo')return;const r=TKRET||{x:STDOOR.x,z:STDOOR.z,h:STDOOR.yaw,car:[CENT.x,CENT.z-11,Math.PI]};phToggle(false);
   fadeDo(()=>{TK=null;arrive('city',r.x,r.z,r.h,r.car,'街に戻りました')})}
 {const sg=saveGame;saveGame=function(){if(AREA==='tokyo'){const r=TKRET||{x:STDOOR.x,z:STDOOR.z,h:STDOOR.yaw,car:[CENT.x,CENT.z-11,Math.PI]};store.set('save1',{v:2,area:'city',mode:'walk',car:ci,owned:[...OWNED],me:[r.x,r.z,r.h],pos:[+r.car[0].toFixed(2),+r.car[1].toFixed(2),+r.car[2].toFixed(3)],nav:null,t:Date.now()});return}return sg.apply(this,arguments)}}
 // polygon walls
@@ -6668,21 +6669,101 @@ function tkBack(){if(AREA!=='tokyo')return;const r=TKRET||{x:STDOOR.x,z:STDOOR.z
 // map: the small round map and the big map show the district
 {const ms=mapStep;mapStep=function(){TKU.night.value=TIME==='night'?1:TIME==='eve'?.55:0;if(AREA!=='tokyo'||!TK)return ms.apply(this,arguments);
   if(bigOn&&(bigT+=1)%8===0)drawBig();if(!MAPON)return;const P_=mode==='walk'?ME.p:pos,h_=mode==='walk'?ME.h:h,g=mmx,R_=120,k=.62,C=TK.map;g.clearRect(0,0,240,240);g.save();g.beginPath();g.arc(R_,R_,R_-2,0,7);g.clip();g.fillStyle='#b9bcc1';g.fillRect(0,0,240,240);
-  g.translate(R_,R_);g.scale(k,k);g.drawImage(C.c,-C.o+(P_.x-C.x),-C.o+(P_.z-C.z));if(mode==='walk'){g.fillStyle='#e10600';g.beginPath();g.arc(-(pos.x-P_.x),-(pos.z-P_.z),4.5,0,7);g.fill()}g.restore();
+  g.translate(R_,R_);g.scale(-k,-k);g.drawImage(C.c,C.x-P_.x-C.o,C.z-P_.z-C.o);g.scale(-1,-1);if(mode==='walk'){g.fillStyle='#e10600';g.beginPath();g.arc(-(pos.x-P_.x),-(pos.z-P_.z),4.5,0,7);g.fill()}g.restore();
   g.save();g.translate(R_,R_);g.rotate(-h_);g.fillStyle=mode==='walk'?'#19a1ff':'#e10600';g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(0,5);g.lineTo(-9,10);g.closePath();g.fill();g.stroke();g.restore();
   g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;g.beginPath();g.arc(R_,R_,R_-2,0,7);g.stroke()}}
-{const db=drawBig;drawBig=function(){if(AREA!=='tokyo'||!TK)return db.apply(this,arguments);const g=bmx,C=TK.map,s=720/(2*C.o),X=x=>(C.o-(x-C.x))*s,Y=z=>(C.o-(z-C.z))*s;g.clearRect(0,0,720,720);g.drawImage(C.c,0,0,2*C.o,2*C.o,0,0,720,720);
-  const P_=mode==='walk'?ME.p:pos,h_=mode==='walk'?ME.h:h;g.save();g.translate(X(P_.x),Y(P_.z));g.rotate(-h_);g.fillStyle='#e10600';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(0,-16);g.lineTo(11,12);g.lineTo(0,6);g.lineTo(-11,12);g.closePath();g.fill();g.stroke();g.restore();
-  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,690,720,30);g.fillStyle='#fff';g.font='600 15px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('出典：国土交通省 PLATEAU（3D都市モデル）を加工して作成',360,705)}}
+{const db=drawBig;drawBig=function(){if(AREA!=='tokyo'||!TK)return db.apply(this,arguments);const g=bmx,C=TK.map,s=720/(2*C.o),X=x=>(C.o+(x-C.x))*s,Y=z=>(C.o+(z-C.z))*s;g.clearRect(0,0,720,720);g.drawImage(C.c,0,0,2*C.o,2*C.o,0,0,720,720);
+  const P_=mode==='walk'?ME.p:pos,h_=mode==='walk'?ME.h:h;g.save();g.translate(X(P_.x),Y(P_.z));g.rotate(Math.PI-h_);g.fillStyle='#e10600';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(0,-16);g.lineTo(11,12);g.lineTo(0,6);g.lineTo(-11,12);g.closePath();g.fill();g.stroke();g.restore();
+  g.fillStyle='rgba(20,22,26,.8)';g.beginPath();g.arc(690,30,20,0,7);g.fill();g.fillStyle='#fff';g.font='800 18px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('北',690,31);g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,690,720,30);g.fillStyle='#fff';g.font='600 15px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('出典：国土交通省 PLATEAU（3D都市モデル）を加工して作成',360,705)}}
 // phone app
 ICO.tokyo='<path d="M12 3 9.2 20h5.6L12 3Z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 20h8M10.2 13h3.6M9.6 16.5h4.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="9" r="1.3" fill="#fff"/>';
 HOMEAPPS.splice(HOMEAPPS.findIndex(a=>a[0]==='map')+1,0,['tokyo','Tokyo',ICO.tokyo,'linear-gradient(160deg,#ff7a59,#d6336c)']);appsSync();
 PHA.tokyo=()=>{card(`<h4>東京の街へ行く</h4><p>本物の東京の建物と道路のデータ（国土交通省 PLATEAU）から作った街です。今いる場所から移動します。乗っている車もいっしょです。</p>`);
-  if(AREA==='tokyo'){const d=el('<div class="phCard"><h4>今：'+(TKMAPS.find(m=>TKC_[m.id]===TK)||{n:'東京'}).n+'</h4><p>街に戻ると、出発した場所に戻ります。</p></div>');phBody.appendChild(d);btn(d,'街に戻る',tkBack)}
+  if(AREA==='tokyo'){const d=el('<div class="phCard"><h4>今：'+(TKMAPS.find(m=>TKC_[m.id]===TK)||{n:'東京'}).n+'</h4><p>前の版の街（昔の街）にも行けます。渋谷へはここから戻れます。</p></div>');phBody.appendChild(d);btn(d,'昔の街へ行く',tkBack,'sub')}
   for(const m of TKMAPS){const d=el(`<div class="phCard"><div class="phRow"><h4>${m.n}</h4><span class="phMuted">${m.soon?'準備中':'行ける'}</span></div>${m.desc?'<p>'+m.desc+'</p>':''}</div>`);phBody.appendChild(d);
     if(!m.soon&&!(AREA==='tokyo'&&TK===TKC_[m.id]))btn(d,m.n+'へ行く',()=>tkGo(m))}
   card(`<p class="phMuted">出典：国土交通省 Project PLATEAU 3D都市モデル（${TKMAPS.filter(m=>m.src).map(m=>m.src).join('、')}）を加工して作成。建物の形・高さ・道路の形は本物どおりで、窓や色はゲームで付けています。</p>`)};
 window.tkGo_=tkGo;window.tkBack_=tkBack;
+// ================= Shibuya is home: the town's places moved into the real district =================
+let TKHOME=store.get('tkhome',true),TKBACK=null,TKFAC=null,TKAUTO=false;
+const tkFree=(x,z,r)=>{if(obstPen(x,z))return false;for(let a=0;a<6.28;a+=.785)if(obstPen(x+Math.cos(a)*r,z+Math.sin(a)*r))return false;return true};
+function tkSpot(lx,lz,r=1){const X=TKC.x+lx,Z=TKC.z+lz;for(let d=0;d<220;d+=1.5)for(let a=0;a<6.28;a+=d?Math.min(.8,1.6/d):7){const x=X+Math.cos(a)*d,z=Z+Math.sin(a)*d;if(tkFree(x,z,r))return{x,z}}return{x:X,z:Z}}
+const tkIn=(P,x,z)=>{let ins=false;const n=P.length>>1;for(let i=0,j=n-1;i<n;j=i++){const xi=P[2*i],zi=P[2*i+1],xj=P[2*j],zj=P[2*j+1];if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))ins=!ins}return ins};
+// a door on a building's outer wall: the middle of its longest free side
+function tkDoor(o){const P=o.P,n=P.length>>1;let best=null;for(let i=0,j=n-1;i<n;j=i++){const ax=P[2*j],az=P[2*j+1],bx=P[2*i],bz=P[2*i+1],L=Math.hypot(bx-ax,bz-az);if(L<4)continue;
+    let nx=(bz-az)/L,nz=-(bx-ax)/L;const mx=(ax+bx)/2,mz=(az+bz)/2;if(tkIn(P,mx+nx*.5,mz+nz*.5)){nx=-nx;nz=-nz}
+    const dx=mx+nx*1.4,dz=mz+nz*1.4;if(!tkFree(dx,dz,.6)||obstPen(mx+nx*3.5,mz+nz*3.5))continue;const sc=L+(best?0:0);if(!best||sc>best.sc)best={sc,x:dx,z:dz,wx:mx+nx*.08,wz:mz+nz*.08,yaw:Math.atan2(nx,nz),L}}return best}
+function tkSign(text,color,w=2.6){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#16181c';g.fillRect(0,0,512,128);g.fillStyle=color||'#d6336c';g.fillRect(0,0,22,128);g.fillStyle='#fff';g.font='800 64px "Noto Sans JP",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,268,68,460);
+  const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;const m=new T3.Mesh(new T3.PlaneGeometry(w,w/4),new T3.MeshStandardMaterial({map:t,emissive:col('#ffffff'),emissiveMap:t,emissiveIntensity:.55,roughness:.5}));return m}
+function tkMarkDoor(grp,D,text,color){const s=tkSign(text,color,Math.min(3.2,Math.max(2,D.L*.5)));s.position.set(D.wx+Math.sin(D.yaw)*.06,3.3,D.wz+Math.cos(D.yaw)*.06);s.rotation.y=D.yaw;grp.add(s);
+  const dr=new T3.Mesh(new T3.PlaneGeometry(1.8,2.4),new T3.MeshStandardMaterial({color:col('#1b2a36'),roughness:.08,metalness:.6,emissive:col('#ffd9a0'),emissiveIntensity:.18}));dr.position.set(D.wx+Math.sin(D.yaw)*.04,1.2,D.wz+Math.cos(D.yaw)*.04);dr.rotation.y=D.yaw;grp.add(dr);
+  const mat=new T3.Mesh(new T3.RingGeometry(.55,.75,28).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({color:col(color||'#ffd34d'),transparent:true,opacity:.75}));mat.position.set(D.x,.07,D.z);grp.add(mat)}
+// the places: picked once from the real map (fixed choices, so they are always in the same spot)
+function tkFacilities(){if(TKFAC)return TKFAC;const D=TKC_.shibuya;if(!D)return null;const grp=new T3.Group();D.grp.add(grp);const F={grp,shops:[],list:[]};
+  const obs=OB.filter(o=>o.t===2&&o.tk==='shibuya');const at=(lx,lz)=>{const X=TKC.x+lx,Z=TKC.z+lz;let b=null,bd=1e9;for(const o of obs){const d=Math.hypot(o.x-X,o.z-Z);if(d<bd&&(tkIn(o.P,X,Z)||d<o.r+12)){bd=d;b=o}}return b};
+  const add=(k,n,ic,colr,x,z,yaw,extra)=>{const f=Object.assign({k,n,ic,col:colr,x,z,yaw},extra||{});F.list.push(f);return f};
+  // spawn: the scramble crossing
+  {const s=tkSpot(-94,-164,2.5);F.spawn={x:s.x,z:s.z,h:Math.PI}}
+  // the station: Shibuya Station, Hachiko exit
+  {const s=tkSpot(-58,-112,1.2);add('stn','渋谷駅（電車）','駅','#1d6fd1',s.x,s.z,Math.PI);const p=new T3.Mesh(new T3.CylinderGeometry(.08,.08,3.2,8),new T3.MeshStandardMaterial({color:0x9aa1a8,metalness:.6,roughness:.4}));p.position.set(s.x+1.4,1.6,s.z);grp.add(p);const sg=tkSign('渋谷駅  JR・地下鉄','#1d6fd1',2.4);sg.position.set(s.x+1.4,3.4,s.z);sg.rotation.y=Math.PI;grp.add(sg)}
+  // garage: the car park under Miyashita Park
+  {const s=tkSpot(36,-395,3.2);const G={x:s.x,z:s.z,sx:s.x+3.5,sz:s.z,h:Math.PI/2,area:'tokyo',mx:s.x-1,mz:s.z+2.5,mh:Math.PI/2,tk:1};GARS.push(G);add('gar','ガレージ（宮下パーク駐車場）','G','#ff8a00',s.x,s.z,0,{G});const sg=tkSign('P  ガレージ','#ff8a00',3);sg.position.set(s.x-2,3.6,s.z);sg.rotation.y=Math.PI/2;grp.add(sg)}
+  // the circuit: from the big crossing by Shibuya Stream (drive or walk up)
+  {const s=tkSpot(210,95,3);add('circ','サーキットへの道','旗','#19d27a',s.x,s.z,0);const g=new T3.Mesh(new T3.BoxGeometry(5,1.1,.25),new T3.MeshStandardMaterial({map:(()=>{const c=document.createElement('canvas');c.width=512;c.height=112;const q=c.getContext('2d');for(let i=0;i<16;i++)for(let j=0;j<4;j++){q.fillStyle=(i+j)%2?'#111':'#fff';q.fillRect(i*32,j*28,32,28)}const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;return t})(),roughness:.6}));g.position.set(s.x,4.2,s.z);grp.add(g);for(const sd of[-2.4,2.4]){const p=new T3.Mesh(new T3.CylinderGeometry(.1,.1,4.8,8),new T3.MeshStandardMaterial({color:0xdddddd}));p.position.set(s.x+sd,2.4,s.z);grp.add(p)}}
+  // heliport: NHK broadcasting centre has one on the roof; ours is on its grounds
+  {let s=null;for(const[lx,lz]of[[-470,-760],[-420,-700],[-560,-640],[-380,-820]]){const q=tkSpot(lx,lz,9.5);if(tkFree(q.x,q.z,9.5)){s=q;break}}if(!s)s=tkSpot(-470,-760,6);F.pad={x:s.x,z:s.z,r:9,y:0};add('heli','ヘリポート','H','#e8a317',s.x,s.z,0);
+    const c=tex(256,256,(q,w,hh)=>{q.fillStyle='#2e3238';q.beginPath();q.arc(128,128,126,0,7);q.fill();q.strokeStyle='#ffd34d';q.lineWidth=10;q.beginPath();q.arc(128,128,104,0,7);q.stroke();q.fillStyle='#fff';q.font='900 150px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('H',128,136)});
+    const pad=new T3.Mesh(new T3.CircleGeometry(9,40).rotateX(-Math.PI/2),new T3.MeshStandardMaterial({map:c,roughness:.8,polygonOffset:true,polygonOffsetFactor:-3}));pad.position.set(s.x,.08,s.z);pad.receiveShadow=true;grp.add(pad)}
+  // shops: every kind of shop in the old town gets a real building in Shibuya; the clothes shop is SHIBUYA109
+  {const kinds=[];for(const s of SHOPS)if(!s.area&&!kinds.find(k=>k.name===s.name))kinds.push(s);const used=new Set(),taken=[];
+    const pick=(o,s)=>{const d=tkDoor(o);if(!d)return false;if(taken.some(t=>Math.hypot(t[0]-d.x,t[1]-d.z)<14))return false;used.add(o);taken.push([d.x,d.z]);const S={...s,x:d.x,z:d.z,yaw:d.yaw+Math.PI,area:'tokyo',tk:1};F.shops.push(S);tkMarkDoor(grp,d,s.name,s.color);return true};
+    const fixed={'洋服':[-262,-178],'電器店':[-190,-60],'カフェ':[-160,-250],'チューニング':[330,-40],'本屋':[-120,-300],'コンビニ':[-40,-60]};
+    for(const s of kinds){const fx=fixed[s.name];if(fx){const o=at(fx[0],fx[1]);if(o&&!used.has(o))pick(o,s)}}
+    const cand=obs.filter(o=>{const lx=o.x-TKC.x,lz=o.z-TKC.z,r=Math.hypot(lx,lz);return r>60&&r<520&&o.r>5&&o.r<40}).sort((a,b)=>Math.hypot(a.x-TKC.x+90,a.z-TKC.z+180)-Math.hypot(b.x-TKC.x+90,b.z-TKC.z+180));
+    let ci=0;for(const s of kinds){if(F.shops.find(q=>q.name===s.name))continue;while(ci<cand.length){const o=cand[ci++];if(used.has(o))continue;if(pick(o,s))break}}
+    for(const S of F.shops)add('shop',S.name,ICON[S.name]||'店',S.color||'#d6336c',S.x,S.z,S.yaw,{S})}
+  return TKFAC=F}
+// helicopters fly from the Shibuya heliport; the vehicles run here as they do in the town
+function tkHeliPad(){const F=tkFacilities();if(!F||!HELIPAD||HELIPAD.tk)return;const old={...HELIPAD};HELIPAD.x=F.pad.x;HELIPAD.z=F.pad.z;HELIPAD.y=0;HELIPAD.r=9;HELIPAD.tk=1;delete HELIPAD.dx;delete HELIPAD.dz;
+  for(const V of VEH)if(V.kind==='heli'&&(Math.hypot(V.x-old.x,V.z-old.z)<30||Math.abs(V.z-TKC.z)>3000)){V.x=F.pad.x+(V.own?(Math.random()-.5)*4:0);V.z=F.pad.z;V.y=0;V.h=0}}
+{const vs=vehStepAll;vehStepAll=function(dt){if(AREA!=='tokyo')return vs.apply(this,arguments);AREA='city';try{vs.apply(this,arguments);tkHeliPad()}finally{AREA='tokyo'}}}
+{const vn=vehNearAct;vehNearAct=function(){if(AREA!=='tokyo')return vn.apply(this,arguments);AREA='city';try{return vn.apply(this,arguments)}finally{AREA='tokyo'}}}
+// coming back from a place (the station, a shop, the circuit, a garage hall...): you come back to Shibuya, not to the old town
+function tkPlace(B){if(!B)return;if(mode==='drive'){resetCar(B.x,B.z,B.h);ME.p.set(B.x,0,B.z)}else{ME.p.set(B.x,0,B.z);ME.h=B.h;ME.v=0;ME.yb=ME.y=0;const c=B.car||[B.x+Math.cos(B.h)*3,B.z-Math.sin(B.h)*3,B.h];resetCar(c[0],c[1],c[2])}
+  snapCam(mode==='drive'?pos:ME.p,mode==='drive'?h:ME.h);setTimeout(saveGame,80)}
+let TKFORCE=false;
+{const sa=setArea;setArea=function(a){if(a==='city'&&TKHOME&&!TKFORCE&&TKC_.shibuya){TK=TKC_.shibuya;sa('tokyo');const B=TKBACK||(tkFacilities()||{}).spawn;setTimeout(()=>tkPlace(B),0);return}sa(a)}}
+const tkLeaveFrom=(x,z,yaw,car)=>{TKBACK={x,z,h:yaw,car}};
+// what you can do near each place
+{const ga=gateAct;gateAct=function(P,sp){if(AREA!=='tokyo')return ga.apply(this,arguments);const F=tkFacilities();if(!F)return null;const W=mode==='walk';
+  for(const f of F.list){const d=Math.hypot(P.x-f.x,P.z-f.z);
+    if(f.k==='shop'&&W&&d<2.2)return[f.n+'に入る',()=>enterShop(f.S)];
+    if(f.k==='stn'&&W&&d<3)return['渋谷駅に入る',()=>{tkLeaveFrom(f.x,f.z,0);enterStation()}];
+    if(f.k==='gar'&&d<(W?4:8)&&sp<4)return['ガレージに入る',()=>{GAR=f.G;fadeDo(()=>openGarage())}];
+    if(f.k==='circ'&&d<(W?4:14)&&sp<6)return['サーキットへ行く',()=>{tkLeaveFrom(f.x,f.z-6,Math.PI,[f.x+3,f.z-6,Math.PI]);enterPark()}]}
+  return null}}
+// keep the district loaded and the player in it
+async function tkResume(){if(TKBUSY)return;TKBUSY=true;try{const m=TKMAPS[0];const D=await tkLoad(m);TK=D;tkFacilities();const inTk=Math.abs((mode==='drive'?pos.z:ME.p.z)-TKC.z)<2000;
+    fadeDo(()=>{TKFORCE=false;setArea('tokyo');if(!inTk)tkPlace((tkFacilities()||{}).spawn);else snapCam(mode==='drive'?pos:ME.p,mode==='drive'?h:ME.h);flashToast('🗼 渋谷',1600)})}
+  catch(e){flashToast('渋谷を読み込めませんでした：'+(e&&e.message||e)+'（昔の街で遊べます）',4200);TKHOME=false}finally{TKBUSY=false}}
+setInterval(()=>{try{if(!window.__GO||!TKHOME||TKBUSY)return;if(document.getElementById('boot')&&!document.getElementById('boot').hidden)return;{const lb=document.getElementById('lobbyX');if(lb&&!lb.hidden&&lb.offsetParent)return}if(typeof TUT!=='undefined'&&TUT.on)return;if(CCR.on)return;
+  if(AREA==='city'&&!RACE&&!CSEQ&&!ME.veh)tkResume();
+  else if(AREA==='tokyo'&&TK){const P=mode==='drive'?pos:ME.p;if(Math.hypot(P.x-TKC.x,P.z-TKC.z)>2500)tkPlace((tkFacilities()||{}).spawn)}}catch(_){}},1500);
+// saving in Shibuya keeps your real position
+{const sg=saveGame;saveGame=function(){if(AREA==='tokyo'&&TKHOME){store.set('save1',{v:2,area:'tokyo',mode:mode==='drive'?'drive':'walk',car:ci,owned:[...OWNED],me:[+ME.p.x.toFixed(2),+ME.p.z.toFixed(2),+ME.h.toFixed(3)],pos:[+pos.x.toFixed(2),+pos.z.toFixed(2),+h.toFixed(3)],nav:null,t:Date.now()});return}return sg.apply(this,arguments)}}
+// the old town stays as a place you can visit
+tkBack=function(){if(AREA!=='tokyo')return;TKHOME=false;store.set('tkhome',false);TKFORCE=true;phToggle(false);fadeDo(()=>{TK=null;arrive('city',STDOOR.x,STDOOR.z,STDOOR.yaw,[CENT.x,CENT.z-11,Math.PI],'昔の街に来ました（スマホのTokyoアプリから渋谷に戻れます）');TKFORCE=false})};
+window.tkBack_=tkBack;
+{const tg=tkGo;tkGo=async function(m){if(!m.soon&&m.id==='shibuya'){TKHOME=true;store.set('tkhome',true);if(AREA==='tokyo')return;if(AREA==='city'){TKBACK=null;tkResume();phToggle(false);return}}return tg.apply(this,arguments)}}
+window.tkGo_=tkGo;
+// map pins
+const TKPINC={stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
+{const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;
+  for(const f of TKFAC.list){if(f.k==='shop'&&f.n!=='洋服'&&f.n!=='チューニング')continue;rimPin(g,R_,k,P_,f.x,f.z,C,(x,y)=>f.k==='circ'?flagPin(g,x,y,10):pin(g,x,y,TKPINC[f.k],f.k==='shop'?(f.n==='洋服'?'服':'改'):f.ic,10))}
+  for(const V of VEH)if(V.kind==='heli'&&V!==ME.veh&&Math.hypot(V.x-P_.x,V.z-P_.z)<190){const x=R_-(V.x-P_.x)*k,y=R_-(V.z-P_.z)*k;g.fillStyle='#e8a317';g.beginPath();g.arc(x,y,5,0,7);g.fill()}}}
+{const db=drawBig;drawBig=function(){db.apply(this,arguments);if(AREA!=='tokyo'||!TK||!TKFAC)return;const g=bmx,C=TK.map,s=720/(2*C.o),X=x=>(C.o+(x-C.x))*s,Y=z=>(C.o+(z-C.z))*s;g.textAlign='center';g.textBaseline='middle';
+  for(const f of TKFAC.list){const x=X(f.x),y=Y(f.z);if(f.k==='shop'){g.fillStyle=f.col||'#d9488b';g.beginPath();g.arc(x,y,4.5,0,7);g.fill();continue}if(f.k==='circ')flagPin(g,x,y,12);else pin(g,x,y,TKPINC[f.k],f.ic,12);
+    g.font='800 15px "Noto Sans JP",sans-serif';const w=g.measureText(f.n).width+12;g.fillStyle='rgba(20,22,26,.78)';g.fillRect(x-w/2,y+15,w,22);g.fillStyle='#fff';g.fillText(f.n,x,y+26)}}}
 
 const Q='hi';function setQ(q){R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));R.setSize(innerWidth,innerHeight);const m=coarse?1024:2048;sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 setQ(Q);if(GFXQ!=='hi')applyGfx(GFXQ);LD_done('ready');

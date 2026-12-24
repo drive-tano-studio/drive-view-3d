@@ -626,7 +626,7 @@ body.walk.touch .runB{display:block}body.menu .runB,body.lobbyOn .runB,body.ccOn
   const sha=async t=>hex(await crypto.subtle.digest('SHA-256',te(t)));
   const kdf=async(pw,salt)=>{const k=await crypto.subtle.importKey('raw',te(pw),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:te(salt),iterations:100000,hash:'SHA-256'},k,256))};
   const ids=async(name,pw)=>{const key=nk(name),h=(await sha('cr3d-name:'+key)).slice(0,40);return{key,h,email:'u'+h+'@users.drive-view-3d.firebaseapp.com',pass:pw==null?null:'P'+await kdf(pw,'cr3d-fb:'+key)}};
-  const ADMIN_EMAIL='uc237c7fd844f1395ca24f34644cec265ef016fb2@users.drive-view-3d.firebaseapp.com';// = the account named "tano"
+  const ADMIN_EMAIL='u15a8bfe99684a8ef4f3be27eba0aed2798e8f895@users.drive-view-3d.firebaseapp.com';// = the admin account
   const T=(p,ms)=>Promise.race([p,new Promise((_,ng)=>setTimeout(()=>ng({code:'timeout'}),ms||12000))]);
   const K=e=>{const c=String(e&&e.code||e&&e.message||e||'');return /operation-not-allowed|admin-restricted|configuration-not-found/.test(c)?{kind:'setup',why:'auth',code:c}:/permission-denied/.test(c)?{kind:'setup',why:'rules',code:c}:/not-found|failed-precondition/.test(c)&&!/user-not-found/.test(c)?{kind:'setup',why:'db',code:c}:{kind:'net',code:c}};
   const pers=async(fb,keep)=>{try{await fb.auth().setPersistence(keep?fb.auth.Auth.Persistence.LOCAL:fb.auth.Auth.Persistence.SESSION)}catch(e){}};
@@ -1232,7 +1232,7 @@ const atlasT=[0,1].map(lit=>tex(1024,1024,(g)=>{g.fillStyle='#000';g.fillRect(0,
 atlasT[1].encoding=T3.sRGBEncoding;
 const AT=i=>[(i%4)/4,1-((i/4|0)+1)/4];   // atlas cell origin (u,v)
 // --- collectors (merged at the end) ---
-const WM={},PL={},ROOF=[],KAWA=[],VC=[],ATL=[],WIN={};
+const WM={},PL={},ROOF=[],KAWA=[],VC=[],ATL=[],WIN={},VSIGN=[],BILLB=[];
 for(const k of WTK){WM[k]=[];PL[k]=[];WIN[k]=[]}
 const tmpM=new T3.Matrix4(),tmpQ=new T3.Quaternion(),UPV=new T3.Vector3(0,1,0),ONE1=new T3.Vector3(1,1,1);
 const at=(g,x,y,z,yaw=0)=>g.applyMatrix4(tmpM.compose(new T3.Vector3(x,y,z),tmpQ.setFromAxisAngle(UPV,yaw),ONE1));
@@ -1337,6 +1337,8 @@ function makeBuilding(x0,z0,x1,z1,o){FOOT.push([x0,z0,x1,z1]);const k=o.type,T=W
     const fs=boxMass(k,a,b,c,e,yy0,yy1,tintC,true),top=!masses.some((m,j)=>j!==mi&&m[4]>=n1&&m[0]<c&&m[2]>a&&m[1]<e&&m[3]>b);
     const corners=[[a,e],[c,e],[c,b],[a,b]];
     fs.forEach((f,i)=>{const[ax,az]=corners[i],mx=ax+f.tx*f.L/2,mz=az+f.tz*f.L/2;
+      if(n0===0&&street(f.nx,f.nz,mx,mz)&&k!=='glass'&&k!=='panel'&&n1>=3&&Math.hypot(mx,mz)<430&&Math.random()<.62)VSIGN.push([ax,az,f.tx,f.tz,f.nx,f.nz,f.L,yy1]);
+      if(n0===0&&top&&street(f.nx,f.nz,mx,mz)&&n1>=4&&n1<=14&&f.L>=8&&Math.hypot(mx,mz)<420&&Math.random()<.12&&!masses.some((m,j)=>j!==mi&&m[5]>n1))BILLB.push([ax,az,f.tx,f.tz,f.nx,f.nz,f.L,yy1]);
       if(n0===0&&street(f.nx,f.nz,mx,mz))groundFloor(f,ax,az,k);
       else if(n0===0&&Math.random()<.5&&k!=='panel'&&k!=='glass')for(let q=0;q<2;q++)ATL.push(at(atlasBox(.82,.62,.3,14),ax+f.tx*rnd(1,f.L-1)+f.nx*.16,SLAB+.47,az+f.tz*rnd(1,f.L-1)+f.nz*.16,Math.atan2(f.nx,f.nz)));
       if(T.balc&&(i===0||i===2))balconies(f,ax,az,yy0,yy1,tintC);else if(k!=='panel'&&k!=='glass'&&n1>2)wallAC(f,ax,az,yy1)});
@@ -1361,6 +1363,9 @@ function lotBuilding(lx0,lz0,lx1,lz1,blk){const cx=(lx0+lx1)/2,cz=(lz0+lz1)/2,dc
   if(zone<=1&&r<(zone?.2:.12)){const along=w>d,n=Math.max(1,Math.round((along?w:d)/rnd(9,12)));for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,g=rnd(.6,1.6);
       const bx0=along?lx0+w*t0+g/2:lx0,bx1=along?lx0+w*t1-g/2:lx1,bz0=along?lz0:lz0+d*t0+g/2,bz1=along?lz1:lz0+d*t1-g/2;
       makeBuilding(bx0,bz0,bx1,bz1,{type:pick(['modern','modern','tile','brick']),floors:pick([2,2,3]),form:'box',gable:Math.random()<.2,blk})}return}
+  if(zone<=1&&r>(zone?.2:.12)&&r<(zone?.5:.42)){const along=w>d,n=Math.max(2,Math.round((along?w:d)/rnd(5.5,8)));for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,g=rnd(.15,.5);
+      const bx0=along?lx0+w*t0+g/2:lx0,bx1=along?lx0+w*t1-g/2:lx1,bz0=along?lz0:lz0+d*t0+g/2,bz1=along?lz1:lz0+d*t1-g/2;
+      makeBuilding(bx0,bz0,bx1,bz1,{type:pick(['conc','tile','conc','brick','modern']),floors:Math.round(zone?rnd(4,8):rnd(5,11)),form:'box',blk})}return}
   const tower=zone===0?r>.72:zone===1?r>.92:r>.97;
   const type=tower?pick(['glass','glass','glass','panel']):zone===0?pick(['glass','glass','panel','conc','tile']):zone===1?pick(['tile','glass','conc','modern','panel']):pick(['modern','tile','conc','brick']);
   const F=tower?Math.round(zone===0?rnd(30,52):zone===1?rnd(18,28):rnd(9,12)):zone===0?Math.round(rnd(10,30)):zone===1?Math.round(rnd(4,12)):Math.round(rnd(3,7));
@@ -1746,6 +1751,43 @@ const PSIGM={};{const box=IM(new T3.BoxGeometry(.42,.78,.26),darkG,SIGHEADS,(m,{
   IM(new T3.PlaneGeometry(1,1).rotateX(-Math.PI/2),std({color:col('#ecebe6'),roughness:.6}),M,(m,[x,z,w,l,a])=>m.compose(V3(x,.047,z),QY(a),V3(w,1,l)),false)}
 // merge and add buildings
 finishBuildings();
+const atG=(g,x,y,z,yaw)=>{g.rotateY(yaw||0);g.translate(x,y,z);return g};
+// ================= Tokyo street details: vertical tenant signs on the mixed-use blocks, rooftop billboards, pedestrian guard fences =================
+{const C=8,Rr=4,W=1024,H=1024,cw=W/C,ch=H/Rr;const WORDS=['居酒屋','カラオケ','焼肉','ラーメン','歯科','英会話','美容室','整体院','不動産','中華料理','寿司','喫茶','ネイル','学習塾','眼科','薬局','BAR','焼鳥','そば','うどん','古着','鍼灸','写真館','ジム','ヨガ','牛丼','餃子','お好み焼','ホテル','麻雀','マッサージ'];
+  const PAL=[['#ffffff','#c8102e'],['#f6d000','#1a1a1a'],['#1f4fa3','#ffffff'],['#c8102e','#ffffff'],['#1d1d1d','#f4c430'],['#ffffff','#1f4fa3'],['#2a7a3a','#ffffff'],['#f08a24','#ffffff'],['#6a2c91','#ffffff'],['#ffffff','#111111'],['#e7356f','#ffffff'],['#0b8f8c','#ffffff']];
+  const at=document.createElement('canvas');at.width=W;at.height=H;const g=at.getContext('2d');let k=0;
+  for(let r=0;r<Rr;r++)for(let c=0;c<C;c++){const x=c*cw,y=r*ch;if(r===Rr-1&&c===C-1){g.fillStyle='#2a2c30';g.fillRect(x,y,cw,ch);continue}
+    const[bg,fg]=PAL[(k*5+r)%PAL.length],t=WORDS[k%WORDS.length];k++;g.fillStyle=bg;g.fillRect(x,y,cw,ch);g.strokeStyle=fg;g.globalAlpha=.85;g.lineWidth=6;g.strokeRect(x+7,y+7,cw-14,ch-14);g.globalAlpha=1;
+    g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';const ch_=[...t],fs=Math.min(92,(ch-40)/ch_.length*.92);g.font=`900 ${fs}px "Noto Sans JP","M PLUS 1p",sans-serif`;
+    ch_.forEach((q,i)=>{g.save();g.translate(x+cw/2,y+20+(i+.5)*(ch-40)/ch_.length);if(/[A-Za-z]/.test(q))g.rotate(Math.PI/2);g.fillText(q,0,0);g.restore()})}
+  const T=new T3.CanvasTexture(at);T.encoding=T3.sRGBEncoding;T.anisotropy=8;const M=new T3.MeshStandardMaterial({map:T,roughness:.45,metalness:.05,emissive:0xffffff,emissiveIntensity:0});SIGNS_LIT.push(M);
+  const P=[],N=[],U=[],tmp=new T3.Matrix4(),q=new T3.Quaternion(),UP=new T3.Vector3(0,1,0),dark=[(C-1+.5)/C,1-(Rr-1+.5)/Rr];let cell=0;
+  const add=(geo)=>{const g2=geo.toNonIndexed();P.push(...g2.attributes.position.array);N.push(...g2.attributes.normal.array);U.push(...g2.attributes.uv.array)};
+  for(const[ax,az,tx,tz,nx,nz,L,y1]of VSIGN){const s=Math.random()<.5?.9:L-.9,y0=SLAB+GF+.6,top=Math.min(y1-.3,y0+rnd(7,13));if(top-y0<3)continue;let y=y0;
+    while(y<top-1.2){const h=Math.min(top-y,rnd(2.2,3.4)),b=new T3.BoxGeometry(.22,h,.9),uv=b.attributes.uv,cc=cell++%(C*Rr-1),cx=cc%C,cy=(cc/C)|0;
+      for(let i=0;i<uv.count;i++){if(i<8){const u=uv.getX(i),v=uv.getY(i);uv.setXY(i,(cx+(i<4?u:1-u))/C,1-(cy+1-v)/Rr)}else uv.setXY(i,dark[0],dark[1])}
+      b.rotateY(Math.atan2(nx,nz));b.translate(ax+tx*s+nx*.62,y+h/2,az+tz*s+nz*.62);add(b);
+      const br=new T3.BoxGeometry(.06,.06,.5);{const u2=br.attributes.uv;for(let i=0;i<u2.count;i++)u2.setXY(i,dark[0],dark[1])}br.rotateY(Math.atan2(nx,nz));for(const yy of[y+.3,y+h-.3]){const b2=br.clone().translate(ax+tx*s+nx*.25,yy,az+tz*s+nz*.25);add(b2)}
+      y+=h+.12}}
+  if(P.length){const G=new T3.BufferGeometry();G.setAttribute('position',new T3.Float32BufferAttribute(P,3));G.setAttribute('normal',new T3.Float32BufferAttribute(N,3));G.setAttribute('uv',new T3.Float32BufferAttribute(U,2));const m=new T3.Mesh(G,M);m.castShadow=true;m.receiveShadow=true;scene.add(m)}
+  // rooftop billboards: a steel frame and a lit poster
+  const BW=1024,BH=512,ba=document.createElement('canvas');ba.width=BW;ba.height=BH;const bg=ba.getContext('2d');
+  const ADS=[['#d81b3c','#ffffff','新発売','スパークリング ウォーター'],['#0f2a4a','#f6c945','TOKYO','いつもの街に、新しい夜を。'],['#f4f1e8','#1b1b1b','進学なら','駅前 個別指導 0120-000-000'],['#1e8f5a','#ffffff','グリーン保険','あなたの毎日に、安心を。']];
+  ADS.forEach(([b1,f1,t1,t2],i)=>{const x=(i%2)*BW/2,y=((i/2)|0)*BH/2,w=BW/2,h=BH/2;bg.fillStyle=b1;bg.fillRect(x,y,w,h);bg.fillStyle=f1;bg.textAlign='left';bg.textBaseline='middle';bg.font=`900 ${h*.36}px "Noto Sans JP",sans-serif`;bg.fillText(t1,x+w*.07,y+h*.42);bg.font=`700 ${h*.12}px "Noto Sans JP",sans-serif`;bg.fillText(t2,x+w*.07,y+h*.78);bg.globalAlpha=.25;bg.beginPath();bg.arc(x+w*.86,y+h*.4,h*.32,0,7);bg.fill();bg.globalAlpha=1});
+  const BT=new T3.CanvasTexture(ba);BT.encoding=T3.sRGBEncoding;BT.anisotropy=8;const BM=new T3.MeshStandardMaterial({map:BT,roughness:.5,emissive:0xffffff,emissiveIntensity:0});SIGNS_LIT.push(BM);
+  const BP=[],BN=[],BU=[],frame=[];BILLB.forEach(([ax,az,tx,tz,nx,nz,L,y1],i)=>{const w=Math.min(L-1.5,rnd(7,10)),h=w*.42,mid=L/2,cx=ax+tx*mid-nx*1.2,cz=az+tz*mid-nz*1.2,y=y1+1.2+h/2,yaw=Math.atan2(nx,nz);
+    const p=new T3.PlaneGeometry(w,h),uv=p.attributes.uv,c=i%4,ox=(c%2)/2,oy=((c/2)|0)/2;for(let j=0;j<uv.count;j++)uv.setXY(j,ox+uv.getX(j)/2,1-oy-(1-uv.getY(j))/2);p.rotateY(yaw);p.translate(cx+nx*.06,y,cz+nz*.06);const g2=p.toNonIndexed();BP.push(...g2.attributes.position.array);BN.push(...g2.attributes.normal.array);BU.push(...g2.attributes.uv.array);
+    VC.length;frame.push({g:atG(new T3.BoxGeometry(w+.3,h+.3,.25),cx,y,cz,yaw),c:col('#3b3f45')});for(const s of[-w*.35,w*.35])frame.push({g:atG(new T3.BoxGeometry(.25,1.4,.25),cx+tx*s-nx*.5,y1+.7,cz+tz*s-nz*.5,yaw),c:col('#4a4e55')});frame.push({g:atG(new T3.BoxGeometry(w,.12,1.2),cx-nx*.5,y-h/2-.25,cz-nz*.5,yaw),c:col('#4a4e55')})});
+  if(BP.length){const G=new T3.BufferGeometry();G.setAttribute('position',new T3.Float32BufferAttribute(BP,3));G.setAttribute('normal',new T3.Float32BufferAttribute(BN,3));G.setAttribute('uv',new T3.Float32BufferAttribute(BU,2));scene.add(new T3.Mesh(G,BM));
+    const fm=new T3.Mesh(mergeGC(frame),new T3.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.5}));fm.castShadow=true;scene.add(fm)}}
+// pedestrian guard fences along the kerb near crossings in the centre (white pipe rails)
+{const seg=(()=>{const L=[];const pipe=(l,x,y,z,rx)=>{const c=new T3.CylinderGeometry(.03,.03,l,6);if(rx)c.rotateZ(Math.PI/2);c.translate(x,y,z);L.push(c)};pipe(.9,-.98,.45,0);pipe(.9,.98,.45,0);pipe(2,0,.86,0,1);pipe(2,0,.5,0,1);
+    const P=[],N=[];for(const g of L){const q=g.toNonIndexed();P.push(...q.attributes.position.array);N.push(...q.attributes.normal.array)}const G=new T3.BufferGeometry();G.setAttribute('position',new T3.Float32BufferAttribute(P,3));G.setAttribute('normal',new T3.Float32BufferAttribute(N,3));return G})();
+  const F=[];for(let bi=-NB;bi<NB;bi++)for(let bj=-NB;bj<NB;bj++){const t=btype(bi,bj);if(OPENB(t)||t==='void'||t==='park'||clipB(bi,bj))continue;const x0=bi*S+RW,x1=(bi+1)*S-RW,z0=bj*S+RW,z1=(bj+1)*S-RW;if(Math.hypot((x0+x1)/2,(z0+z1)/2)>430)continue;const i_=.4;
+    for(const[cx,cz,sx,sz]of[[x0,z0,1,1],[x1,z0,-1,1],[x0,z1,1,-1],[x1,z1,-1,-1]])for(let d=RC+5.2;d<RC+13;d+=2.05){F.push([cx+sx*d,cz+sz*i_,0]);F.push([cx+sx*i_,cz+sz*d,Math.PI/2])}}
+  const im=new T3.InstancedMesh(seg,new T3.MeshStandardMaterial({color:col('#e9ebec'),roughness:.4,metalness:.3}),Math.max(1,F.length)),m4=new T3.Matrix4(),q=new T3.Quaternion(),ys=new T3.Vector3(0,1,0);
+  F.forEach(([x,z,a],i)=>{m4.compose(new T3.Vector3(x,SLAB,z),q.setFromAxisAngle(ys,a),new T3.Vector3(1,1,1));im.setMatrixAt(i,m4)});im.castShadow=true;im.receiveShadow=true;scene.add(im);for(const[x,z,a]of F)obBox(x,z,a?.08:1.02,a?1.02:.08).low=true}
+
 // guardrail round the edge of the road grid, so cars stay on the asphalt
 { const railM=std({color:col('#8a6a4a'),roughness:.85}),posts=[],rails=[];const N=420;for(let i=0;i<N;i++){const a=i/N*Math.PI*2,a2=(i+1)/N*Math.PI*2,x=Math.cos(a)*WR,z=Math.sin(a)*WR;posts.push([x,z]);
     const mx=(x+Math.cos(a2)*WR)/2,mz=(z+Math.sin(a2)*WR)/2,L=WR*Math.PI*2/N;rails.push([mx,mz,-a-Math.PI/2,L]);obBox(mx,mz,.4,L/2+.2,-a)}
@@ -3858,6 +3900,8 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-24b',d:'12月24日（2）',t:['公開サーバー（と一部公開サーバー）で、ほかのプレイヤーが街に見えるように：歩いている人はその人のキャラクターで、運転中は車で表示。頭の上に名前','ほかのプレイヤーの近くに行くと、下に「○○さんにフレンド申請を送る」。届いた申請はトーク → フレンドで承認・お断り','管理者サーバーを新しい管理者アカウント用に作り直し']},
+ {v:'2026-12-24a',d:'12月24日',t:['東京らしい町並みに：細長いビルがすき間なく並ぶ通り（雑居ビル）を中心部に','ビルの角に、通りへ飛び出す縦の看板（居酒屋・カラオケ・歯科など）。夜は光ります','屋上に広告看板（架空の広告）','交差点の近くの歩道に、白いガードパイプ']},
  {v:'2026-12-23k',d:'12月23日（11）',t:['町並みを新しく：街の中心はガラス張りの高層ビル（細い枠と床ごとの帯、空や雲が映ります）','四角い白いビルを、グレーや濃い色の外壁と黒い窓枠の今どきの建物に','郊外の家は、白い外壁・黒い窓枠・平らな屋根の今どきの家が中心に。三角屋根は茶色の瓦から濃いグレーの金属屋根に','遠くの景色：とがった山をやめ、なめらかに重なる山並みと、かすんだ遠くのビル群に']},
  {v:'2026-12-23j',d:'12月23日（10）',t:['「走る」ボタン（スマホ）：押すと走る、もう一度押すと歩く。パソコンは Shift。走る速さを少し上げました']},
  {v:'2026-12-23i',d:'12月23日（9）',t:['設定の画質に「最高」を追加（パソコン・新しいiPad向け）。選んだ時だけ、細かい物を作って表示します','最高：物と物のすき間の自然な暗がり、映画のような色合い、画面の端を少し暗く、ギザギザを目立たなく','最高：草むら・茂み・岩・落ち葉、道路工事のバリケードとポール・コーン、交差点のタイヤ跡、くっきりした影']},
@@ -6003,7 +6047,7 @@ const APPDEF=[['map','Maps','linear-gradient(160deg,#5ad06a,#1f9e46)'],['chat','
   ['car','Garage','linear-gradient(160deg,#ff5f57,#c4161c)'],['notes','Alerts','linear-gradient(160deg,#ff6b6b,#e0322b)'],['settings','Settings','linear-gradient(160deg,#a9adb6,#5d626e)']];
 HOMEAPPS.length=0;for(const[id,n,c]of APPDEF)HOMEAPPS.push([id,n,ICO[id],c]);
 const ADMAPP=['admin','Admin',ICO.admin,'linear-gradient(160deg,#3b82f6,#1d4ed8)'];
-function appsSync(){APPS.length=0;APPS.push(...HOMEAPPS);if(typeof ADMIN!=='undefined'&&(ADMIN||OWNER))APPS.push(ADMAPP);if(PH.on&&!PH.app)phHome()}
+function appsSync(){APPS.length=0;APPS.push(...HOMEAPPS);if(typeof ADMIN!=='undefined'&&ADMIN)APPS.push(ADMAPP);if(PH.on&&!PH.app)phHome()}
 appsSync();
 // tabs: Inventory first; Messages = Talk + Friends only
 PGRP.items[0][1]='アイテム';PGRP.chat=[['chat','トーク'],['friends','フレンド']];
@@ -6049,7 +6093,7 @@ function heliDress(V){if(V._dr||!V.g||!V.m)return;V._dr=1;
 // nearest action: one pill, bottom centre; key on the left, words on the right; fades in and out
 {const P=document.createElement('button');P.id='prox';P.innerHTML='<i id="proxK">E</i><span id="proxT"></span>';document.body.appendChild(P);let cur=null;
   const pick=()=>{const busy=talkOn||bigOn||inMenu||!$('gar').hidden||PH.on||(window.CCR&&CCR.on)||document.body.classList.contains('lobbyOn');if(busy)return null;
-    if(ENT&&!$('entB').hidden)return{t:ENT[0],f:()=>$('entB').click()};if(ACT&&!$('act').hidden)return{t:ACT[0],f:()=>$('act').click()};return null};
+    if(ENT&&!$('entB').hidden)return{t:ENT[0],f:()=>$('entB').click()};if(ACT&&!$('act').hidden)return{t:ACT[0],f:()=>$('act').click()};if(window.PROXX)return window.PROXX;return null};
   const words=t=>String(t).replace(/^[EF]：/,'').replace(new RegExp('^'+(SPEC&&SPEC.name||'@@')+'に乗る$'),'車に乗る').replace(/^🅿️\s*|^🚗\s*/,'');
   setInterval(()=>{const c=pick();cur=c;if(c){const t=words(c.t);if($('proxT').textContent!==t)$('proxT').textContent=t;$('proxK').textContent=touchDev?'●':'E';P.classList.add('on')}else P.classList.remove('on')},100);
   P.addEventListener('click',e=>{e.preventDefault();audio();if(cur)cur.f()});
@@ -6423,6 +6467,50 @@ ICON.runp='<circle cx="14.5" cy="4.6" r="1.9"/><path d="M13.6 8 10.4 11.6l3 2.4-
 {const b=document.createElement('button');b.id='runB';b.className='runB glassB';b.setAttribute('aria-label','走る');b.innerHTML=`<span class="bIn">${ico('runp')}<small>走る</small></span>`;document.body.appendChild(b);window.RUNT_=false;
   const set=on=>{window.RUNT_=on;b.classList.toggle('on',on)};b.addEventListener('pointerdown',e=>{e.preventDefault();audio();set(!window.RUNT_)});
   setInterval(()=>{if(window.RUNT_&&(mode!=='walk'||ME.veh||ME.crouch))set(false)},500)}
+
+// ================= other players in the world: on a shared server, everyone sends where they are about every 1.5 s, and the others are drawn walking (their own character) or driving =================
+const RP={L:new Map(),last:0,lx:1e9,lz:1e9};
+{const pd=plyDoc;plyDoc=function(){const d=pd();if(MYSRV.type!=='solo'){const drv=mode==='drive';d.ps={a:AREA,x:+(drv?pos.x:ME.p.x).toFixed(2),z:+(drv?pos.z:ME.p.z).toFixed(2),y:+(drv?0:(ME.yb||0)).toFixed(2),h:+(drv?h:ME.h).toFixed(3),m:drv?'d':ME.veh?'v':'w',v:+(drv?Math.hypot(vx,vz):ME.v||0).toFixed(2),car:SPEC&&SPEC.id,l:LOOK,t:Date.now()}}return d}}
+setInterval(()=>{if(!online()||MYSRV.type==='solo'||typeof AREA==='undefined')return;const drv=mode==='drive',x=drv?pos.x:ME.p.x,z=drv?pos.z:ME.p.z,now=Date.now();
+  if(Math.hypot(x-RP.lx,z-RP.lz)>.8||now-RP.last>8000){RP.lx=x;RP.lz=z;RP.last=now;plyPush()}},1500);
+function rpMake(u){const g=new T3.Group();scene.add(g);const tag=makeNameTag(plName(u));const car=aiMesh();car.visible=false;scene.add(car);return{g,tag,car,m:null,mix:null,acts:{},cur:null,mid:'',ld:false,x:0,z:0,y:0,h:0,tx:0,tz:0,vx:0,vz:0,st:0,init:false}}
+function rpModel(R,L){const id=L&&L.model||'male_white_tshirt';if(R.mid===id&&R.m){try{tintHero(R.m,normLook(L))}catch(e){}return}if(R.ld)return;R.ld=true;
+  heroGLTF(id).then(gl=>{R.ld=false;if(R.dead)return;if(R.m)R.g.remove(R.m);const bb=new T3.Box3().setFromObject(gl.scene),hh=(typeof heroH==='function'?heroH(id):1.72),k=hh/((bb.max.y-bb.min.y)||1),m=heroInstance(gl,id);
+    m.scale.setScalar(k);m.position.y=-bb.min.y*k;m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});try{tintHero(m,normLook(L))}catch(e){}R.g.add(m);R.m=m;R.mid=id;R.mix=new T3.AnimationMixer(m);R.acts={};
+    for(const n of['idle','walk','run']){const c=gl.animations.find(a=>a.name===n);if(c)R.acts[n]=R.mix.clipAction(c)}R.cur=null}).catch(()=>{R.ld=false})}
+function rpAct(R,n){if(R.cur===n||!R.acts[n])return;const a=R.acts[n];a.reset().play();if(R.cur&&R.acts[R.cur])R.acts[R.cur].crossFadeTo(a,.25,false);R.cur=n}
+function rpStep(dt){const now=Date.now(),seen=new Set();
+  if(online()&&MYSRV.type!=='solo'&&NET2.ready){const me=NET2.uid,px=mode==='drive'?pos.x:ME.p.x,pz=mode==='drive'?pos.z:ME.p.z;
+    for(const[u,d]of Object.entries(NET2.players||{})){if(u===me||!d||!d.ps||!sameSrv(u))continue;const p=d.ps;if(now-(+p.t||0)>30000||p.a!==AREA)continue;if(Math.hypot(p.x-px,p.z-pz)>350)continue;if(seen.size>=14)break;seen.add(u);
+      let R=RP.L.get(u);if(!R){R=rpMake(u);RP.L.set(u,R)}
+      if(R.st!==p.t){const dtS=R.st?Math.max(.3,(p.t-R.st)/1000):1;if(R.init){R.vx=(p.x-R.tx)/dtS;R.vz=(p.z-R.tz)/dtS;const sp=Math.hypot(R.vx,R.vz);if(sp>60){R.vx=R.vz=0}}R.tx=p.x;R.tz=p.z;R.ty=p.y||0;R.th=p.h;R.m_=p.m;R.v=p.v;R.st=p.t;R.at=performance.now();
+        if(!R.init){R.x=p.x;R.z=p.z;R.y=p.y||0;R.h=p.h;R.init=true}if(p.m!=='d')rpModel(R,p.l)}}}
+  for(const[u,R]of RP.L){if(!seen.has(u)){R.dead=true;scene.remove(R.g);scene.remove(R.car);scene.remove(R.tag);RP.L.delete(u);continue}
+    const age=Math.min(1.6,(performance.now()-R.at)/1000),gx=R.tx+R.vx*age,gz=R.tz+R.vz*age,k=Math.min(1,dt*6);R.x+=(gx-R.x)*k;R.z+=(gz-R.z)*k;R.y+=((R.ty||0)-R.y)*k;
+    let dh=R.th-R.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));R.h+=dh*Math.min(1,dt*8);const drv=R.m_==='d';
+    R.car.visible=drv;R.g.visible=!drv;
+    if(drv){R.car.position.set(R.x,0,R.z);R.car.rotation.y=R.h}else{R.g.position.set(R.x,R.y,R.z);R.g.rotation.y=R.h;if(R.mix){const sp=Math.hypot(R.vx,R.vz)||R.v||0;rpAct(R,sp>2.6?'run':sp>.35?'walk':'idle');R.mix.update(dt)}}
+    R.tag.visible=NAMEON!==false;R.tag.position.set(R.x,(drv?1.9:R.y+2.05),R.z)}}
+{const rs=raceStep;raceStep=function(dt){rs(dt);try{rpStep(dt)}catch(e){if(!RP.err){RP.err=1;console.warn('players',e)}}}}
+
+
+// ================= friend requests: walk up to a player and send one; they accept or decline in Friends =================
+const FRQ={out:store.get('frOut1',[]),acc:store.get('frAcc1',[]),no:store.get('frNo1',[]),told:{}};const frqSave=()=>{store.set('frOut1',FRQ.out);store.set('frAcc1',FRQ.acc);store.set('frNo1',FRQ.no)};
+{const pd=plyDoc;plyDoc=function(){const d=pd();d.fr=FRQ.out.slice(-20);d.fa=FRQ.acc.slice(-40);return d}}
+function frSend(u){if(FRIENDS.includes(u)){flashToast(plName(u)+' さんとはもうフレンドです',1800);return}if(!FRQ.out.includes(u)){FRQ.out.push(u);frqSave();plyPush()}flashToast('👥 '+plName(u)+' さんにフレンド申請を送りました',2200)}
+function frIncoming(){const me=NET2.uid,L=[];for(const[u,d]of Object.entries(NET2.players||{}))if(u!==me&&d&&Array.isArray(d.fr)&&d.fr.includes(me)&&!FRIENDS.includes(u)&&!FRQ.no.includes(u))L.push(u);return L}
+function frAccept(u){if(!FRIENDS.includes(u)){FRIENDS.push(u);frSave()}if(!FRQ.acc.includes(u))FRQ.acc.push(u);frqSave();plyPush();flashToast('👥 '+plName(u)+' さんとフレンドになりました',2200)}
+function frDecline(u){if(!FRQ.no.includes(u))FRQ.no.push(u);frqSave()}
+setInterval(()=>{if(!NET2.ready)return;const me=NET2.uid;
+  // my requests that were accepted
+  for(const u of FRQ.out){const d=(NET2.players||{})[u];if(d&&Array.isArray(d.fa)&&d.fa.includes(me)&&!FRIENDS.includes(u)){FRIENDS.push(u);frSave();flashToast('👥 '+plName(u)+' さんがフレンド申請を承認しました',2600)}}
+  for(const u of frIncoming())if(!FRQ.told[u]){FRQ.told[u]=1;flashToast('👥 '+plName(u)+' さんからフレンド申請が届きました（スマホ → トーク → フレンド）',3600);PH.badge=(PH.badge||0)+1}
+  // the player right next to you: offer a request in the bottom pill
+  let best=null,bd=3.2;if(mode==='walk'&&!ME.veh)for(const[u,R]of RP.L){if(R.m_==='d'||!R.init)continue;const d=Math.hypot(R.x-ME.p.x,R.z-ME.p.z);if(d<bd){bd=d;best=u}}
+  window.PROXX=best&&!FRIENDS.includes(best)?{t:FRQ.out.includes(best)?plName(best)+' さんに申請済み':plName(best)+' さんにフレンド申請を送る',f:()=>frSend(best)}:null},500);
+{const pf=PHA.friends;PHA.friends=function(){const I=NET2.ready?frIncoming():[];if(I.length){const c=card(`<h4>フレンド申請（${I.length}）</h4><div class="frIn"></div>`),B=c.querySelector('.frIn');
+    for(const u of I){const x=el(`<div class="mrRow"><span></span><div class="row"></div></div>`);x.querySelector('span').textContent=plName(u)+'（'+FID(u)+'）';B.appendChild(x);const r=x.querySelector('.row');btn(r,'承認',()=>{frAccept(u);phOpen('friends')});btn(r,'断る',()=>{frDecline(u);phOpen('friends')},'sub')}}
+  pf.apply(this,arguments)}}
 const Q='hi';function setQ(q){R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));R.setSize(innerWidth,innerHeight);const m=coarse?1024:2048;sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 setQ(Q);if(GFXQ!=='hi')applyGfx(GFXQ);LD_done('ready');
 applyEnv();placeStart();

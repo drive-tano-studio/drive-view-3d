@@ -450,6 +450,7 @@ body.walk.touch .runB{display:block}body.menu .runB,body.lobbyOn .runB,body.ccOn
 .runB .ic{width:26px;height:26px}
 #admBadge{align-self:center;height:26px;line-height:26px;padding:0 10px;border-radius:13px;background:linear-gradient(180deg,#f5c84c,#d99a12);color:#1a1300;font:700 12px var(--ui);box-shadow:0 2px 8px rgba(0,0,0,.25)}#admBadge[hidden]{display:none}
 #pnIn[readonly],#ccName[readonly]{opacity:.7;pointer-events:none}
+.opt[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -557,7 +558,7 @@ body.walk.touch .runB{display:block}body.menu .runB,body.lobbyOn .runB,body.ccOn
         <div class="opt acRow"><span>アカウント</span><div class="acI"><b id="acName"></b><small id="acFirst"></small></div></div>
         <div class="opt"><span>音</span><div class="seg" id="segSnd"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
         <div class="opt"><span>マップ</span><div class="seg" id="segM"><button data-v="1">表示</button><button data-v="0">非表示</button></div></div>
-        <div class="opt"><span>時間</span><div class="seg" id="segT"><button data-v="day">昼</button><button data-v="eve">夕方</button><button data-v="night">夜</button></div></div>
+        <div class="opt" hidden><span>時間</span><div class="seg" id="segT"><button data-v="day">昼</button><button data-v="eve">夕方</button><button data-v="night">夜</button></div></div>
         <div class="opt"><span>天気</span><div class="seg" id="segW"><button data-v="clear">晴れ</button><button data-v="cloudy">曇り</button><button data-v="rain">雨</button><button data-v="snow">雪</button></div></div>
         <div class="opt"><span>天気の変化</span><div class="seg" id="segWA"><button data-v="0">固定</button><button data-v="1">自動で変わる</button></div></div>
         <div class="opt"><span>雨・雪の強さ</span><div class="seg" id="segWI"><button data-v="0">弱</button><button data-v="1">中</button><button data-v="2">強</button></div></div>
@@ -569,12 +570,12 @@ body.walk.touch .runB{display:block}body.menu .runB,body.lobbyOn .runB,body.ccOn
         <div class="opt"><span>移動スティック</span><div class="seg" id="segSK"><button data-v="L">左下</button><button data-v="R">右下</button></div></div>
         <div class="opt"><span>画面の向き</span><div class="seg" id="segO"><button data-v="auto">自動</button><button data-v="land">横</button><button data-v="port">縦</button></div></div>
         <div class="opt"><span>画質</span><div class="seg" id="segGQ"><button data-v="lo">低（軽い）</button><button data-v="mid">中（スマホ標準）</button><button data-v="hi">高</button><button data-v="ultra">最高</button></div></div>
-        <div class="opt"><span>名前を表示</span><div class="seg" id="segNM"><button data-v="1">表示</button><button data-v="0">非表示</button></div></div>
+        <div class="opt" hidden><span>名前を表示</span><div class="seg" id="segNM"><button data-v="1">表示</button><button data-v="0">非表示</button></div></div>
         <div class="opt nameOpt"><span>プレイヤーネーム</span><div class="seg"><input id="pnIn" maxlength="12" autocomplete="off" enterkeyhint="done"><button id="pnB">変更</button></div></div>
         <div class="opt"><span>主人公の見た目</span><div class="seg"><button id="lookB">変更する</button></div></div>
         <div class="opt"><span>チュートリアル</span><div class="seg"><button id="tutB">もう一度見る</button></div></div>
         <div class="opt"><span>アップデート情報</span><div class="seg"><button id="updB">見る</button></div></div>
-        <div class="opt"><span>時間の流れ</span><div class="seg" id="segF"><button data-v="fix">固定</button><button data-v="slow">ゆっくり（4時間で1日）</button><button data-v="normal">普通（1時間で1日）</button><button data-v="fast">速い（15分で1日）</button></div></div>
+        <div class="opt" hidden><span>時間の流れ</span><div class="seg" id="segF"><button data-v="fix">固定</button><button data-v="slow">ゆっくり（4時間で1日）</button><button data-v="normal">普通（1時間で1日）</button><button data-v="fast">速い（15分で1日）</button></div></div>
       </div>
       <button class="back" data-m="back">戻る</button>
     </div>
@@ -3902,6 +3903,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-24d',d:'12月24日（4）',t:['設定から「名前を表示」をなくしました（名前はいつも表示）','設定から「時間」と「時間の流れ」をなくしました（時間は自動で進みます：1時間で1日）','GitHub版で管理者として認識されない問題を直しました','トークアプリで「トーク」タブを押しても、フレンドの画面のままだった問題を直しました']},
  {v:'2026-12-24c',d:'12月24日（3）',t:['プレイヤー名はアカウント名で固定（変更できなくなりました）','管理者でログインしている間は、右上に金色の「管理者」マーク']},
  {v:'2026-12-24b',d:'12月24日（2）',t:['公開サーバー（と一部公開サーバー）で、ほかのプレイヤーが街に見えるように：歩いている人はその人のキャラクターで、運転中は車で表示。頭の上に名前','ほかのプレイヤーの近くに行くと、下に「○○さんにフレンド申請を送る」。届いた申請はトーク → フレンドで承認・お断り','管理者サーバーを新しい管理者アカウント用に作り直し']},
  {v:'2026-12-24a',d:'12月24日',t:['東京らしい町並みに：細長いビルがすき間なく並ぶ通り（雑居ビル）を中心部に','ビルの角に、通りへ飛び出す縦の看板（居酒屋・カラオケ・歯科など）。夜は光ります','屋上に広告看板（架空の広告）','交差点の近くの歩道に、白いガードパイプ']},
@@ -5104,7 +5106,7 @@ const grpOf=id=>PGRP[id]?id:(Object.keys(PGRP).find(k=>PGRP[k].some(t=>t[0]===id
 const subB=id=>{try{return window.APPB[id]?window.APPB[id]()||0:0}catch(_){return 0}},grpB=g=>(PGRP[g]?PGRP[g].reduce((a,[s])=>a+subB(s),0):0)+subB(g);
 phOpen=function(id){const g=grpOf(id),sub=PGRP[id]?((PH.tab&&PH.tab[id])||PGRP[id][0][0]):id;(PH.tab=PH.tab||{})[g]=sub;PH.app=sub;phLeaveSettings();$('phHome').hidden=true;$('phApp').hidden=false;
   const H=HOMEAPPS.find(a=>a[0]===g)||ALLAPPS.find(a=>a[0]===sub)||[g,''];$('phTitle').textContent=H[1];const T=$('phTabs');T.innerHTML='';T.hidden=!PGRP[g];
-  if(PGRP[g])for(const[s,n]of PGRP[g]){const b=document.createElement('button');const u=subB(s);b.className=s===sub?'on':'';b.innerHTML=n+(u?`<u>${u}</u>`:'');b.addEventListener('click',()=>{audio();phOpen(s)});T.appendChild(b)}
+  if(PGRP[g])for(const[s,n]of PGRP[g]){const b=document.createElement('button');const u=subB(s);b.className=s===sub?'on':'';b.innerHTML=n+(u?`<u>${u}</u>`:'');b.addEventListener('click',()=>{audio();(PH.tab=PH.tab||{})[g]=s;phOpen(s)});T.appendChild(b)}
   phBody.innerHTML='';phBody.scrollTop=0;(PHA[sub]||(()=>{}))()};
 phHome=function(){PH.app=null;phLeaveSettings();$('phApp').hidden=true;$('phHome').hidden=false;const H=$('phHome');H.innerHTML='';
   try{const g=goalNext(),r=goalRate(),b=document.createElement('button');b.className='phGoal';b.innerHTML=g?`<small>次の目標<em>達成率 ${r}%</em></small><b>${g[1]}</b><i><u style="width:${r}%"></u></i>`:`<small>目標<em>達成率 100%</em></small><b>すべての目標を達成しました！</b><i><u style="width:100%"></u></i>`;b.addEventListener('click',()=>{audio();phOpen('ach')});H.appendChild(b)}catch(_){}
@@ -5894,7 +5896,7 @@ const BLAP=()=>store.get('bestlap1',{}),BDR=()=>store.get('bestdr1',{}),RHIST=()
 let OWNER=false,ADMREG=null;
 const admTab=()=>{const has=PGRP.chat.some(t=>t[0]==='admin');if((ADMIN||OWNER)&&!has)PGRP.chat.push(['admin','🛡️ 管理者']);if(!ADMIN&&!OWNER&&has)PGRP.chat=PGRP.chat.filter(t=>t[0]!=='admin')};
 const admKick=()=>{if(MYSRV.type==='admin'&&!ADMIN){MYSRV={id:'pub',type:'pub'};srvSave();srvPush()}};
-async function admCheck(){try{if(!NET2.db){admKick();return}const d=await NET2.db.doc('cfg/admin').get();ADMREG=d.exists?d.data():null;
+async function admCheck(){try{if(!NET2.db){admKick();return}if(window.CR3D_ONLINE!=='firebase'){const d=await NET2.db.doc('cfg/admin').get();ADMREG=d.exists?d.data():null}// the GitHub copy keeps no cfg/ (its rules do not allow reading it)
   // GitHub copy: OWNER already means this logged-in account is listed in admins/ (set only from the Firebase console).
   // Claude copy: you must be the game's owner (checked by Claude) AND logged in to the registered admin account.
   ADMIN=window.CR3D_ONLINE==='firebase'?OWNER:!!(OWNER&&ADMREG&&ADMREG.h&&window.CR3D_AK&&(await sha('adm:'+window.CR3D_AK))===ADMREG.h)}catch(_){ADMIN=false}admTab();admKick();try{appsSync()}catch(_){}}
@@ -6518,6 +6520,9 @@ setInterval(()=>{if(!NET2.ready)return;const me=NET2.uid;
 {const f=()=>{for(const id of['pnIn','ccName']){const e=$(id);if(e){e.readOnly=true;e.value=PNAME;e.title='名前は変更できません'}}const b=$('pnB');if(b)b.hidden=true};f();setInterval(f,1500)}
 // a small "管理者" badge next to the money while you are the admin
 {const b=document.createElement('span');b.id='admBadge';b.textContent='管理者';b.hidden=true;const tr=document.querySelector('.hud .tr');if(tr)tr.insertBefore(b,tr.firstChild);setInterval(()=>{b.hidden=!(typeof ADMIN!=='undefined'&&ADMIN)},1000)}
+// names always shown; time of day can't be changed by players (it flows on its own)
+NAMEON=true;store.set('nameOn',true);
+if(TFLOW!=='normal'){TFLOW='normal';store.set('tflow','normal');try{tflowT=0;skyTick=0;applyEnv()}catch(e){}}
 const Q='hi';function setQ(q){R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));R.setSize(innerWidth,innerHeight);const m=coarse?1024:2048;sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 setQ(Q);if(GFXQ!=='hi')applyGfx(GFXQ);LD_done('ready');
 applyEnv();placeStart();

@@ -6569,10 +6569,10 @@ ICON.cam='<rect x="3.5" y="7" width="17" height="12" rx="2.5"/><circle cx="12" c
 {const tone=()=>{const L=[...Object.values(window.__SLABM||{}),window.__PPLAZA,window.__PPATH].filter(Boolean);for(const m of L)if(!m.userData.__tn){m.userData.__tn=1;m.color.multiplyScalar(.7);m.needsUpdate=true}};tone();setTimeout(tone,4000);setTimeout(tone,15000)}
 // ================= real Tokyo: districts built from MLIT's PLATEAU 3D city models (buildings, roads, pavements) =================
 AREAC.tokyo={x:0,z:20000};const TKC=AREAC.tokyo;
-const TKMAPS=[{id:'shibuya',n:'渋谷',f:'maps/shibuya.bin',sp:[-94,-164,Math.PI],desc:'渋谷駅のまわり 半径1km（スクランブル交差点・道玄坂・宮下公園・代々木体育館の近くまで）',src:'渋谷区・港区・目黒区'},
+const TKMAPS=[{id:'shibuya',n:'渋谷',f:'maps/shibuya.json',sp:[-94,-164,Math.PI],desc:'渋谷駅のまわり 半径1km（スクランブル交差点・道玄坂・宮下公園・代々木体育館の近くまで）',src:'渋谷区・港区・目黒区'},
   {id:'shinjuku',n:'新宿',soon:1},{id:'ginza',n:'銀座',soon:1},{id:'akiba',n:'秋葉原',soon:1}];
 const TKU={night:{value:0}},TKC_={};let TK=null,TKBUSY=false;
-async function tkFetch(m){const r=await fetch(m.f);if(!r.ok)throw new Error('HTTP '+r.status);let b=new Uint8Array(await r.arrayBuffer());
+async function tkFetch(m){const r=await fetch(m.f);if(!r.ok)throw new Error('HTTP '+r.status);let b;if(/\.json$/.test(m.f)){const j=await r.json(),bs=atob(j.b64);b=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)b[i]=bs.charCodeAt(i)}else b=new Uint8Array(await r.arrayBuffer());
   if(b[0]===0x1f&&b[1]===0x8b){if(typeof DecompressionStream==='undefined')throw new Error('この端末では読み込めません（iOS 16.4以降が必要です）');b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
   if(String.fromCharCode(b[0],b[1],b[2],b[3])!=='PLT1')throw new Error('地図データが壊れています');const jl=new DataView(b.buffer,b.byteOffset).getUint32(4,true);
   const M=JSON.parse(new TextDecoder().decode(b.subarray(8,8+jl))),base=b.byteOffset+8+jl;return{M,A:(o,T)=>new T(b.buffer.slice(base+o[0],base+o[0]+o[1]))}}

@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-25b',d:'12月25日（2）',t:['渋谷の通りを本物の東京に近く：横断歩道（しま模様）、街路樹、街灯、信号、白いガードレール、屋上の大きな広告看板と大型ビジョン、遠くがかすむ空気感']},
  {v:'2026-12-25a',d:'12月25日',t:['いただいた素材を使いました：外壁（しっくい・コンクリート・タイル）、住宅の瓦屋根、歩道の敷石に写真の質感と凹凸','主人公9人のモデルを改良版に（パンチの振りかぶりと突き出し、ジャンプの動き、服が腕に引っぱられて伸びる問題を修正）']},
  {v:'2026-12-24o',d:'12月24日（15）',t:['渋谷の歩行者が地面に埋まっていたのを直しました','東京らしく：屋上の室外機・貯水槽、ビルから突き出た縦看板（夜は光る）、細い道の電柱と電線','建物の陰影を強めに（地面近くの陰、階ごとの色の差、屋上を暗めに）']},
  {v:'2026-12-24n',d:'12月24日（14）',t:['カメラは「追従」が基本に。歩いても車でも、いつも背中の後ろから映します（回したり揺れたりしません）','追従のとき、左右は「その場で向きを変える」動きに','壁に近づいたときのカメラの動きをなめらかに']},
@@ -6925,6 +6926,45 @@ function tkDetail(D){if(D.det||!D.G)return;D.det=true;const G=tkGraph(D),obs=OB.
     P.forEach((a,i)=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],0,a[1]),q,sc.set(1,1,1));mp.setMatrixAt(i,m4);ma.setMatrixAt(i,m4);m4.compose(v.set(a[0],0,a[1]),q,sc.set(i%4?0.001:1,i%4?0.001:1,i%4?0.001:1));mt.setMatrixAt(i,m4);addOb({t:1,x:a[0],z:a[1],r:.22,tk:D.id})});
     const lg=new T3.BufferGeometry();lg.setAttribute('position',new T3.Float32BufferAttribute(W,3));grp.add(new T3.LineSegments(lg,new T3.LineBasicMaterial({color:0x1d1f22,transparent:true,opacity:.75})))}}
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK)return;try{tkDetail(TK)}catch(e){if(!window.__tkE2){window.__tkE2=1;console.warn('tkd',e)}}if(TK.signs){const k=.25+.9*TKU.night.value;for(const m of TK.signs)m.emissiveIntensity=k}}}
+// ---- Tokyo streets, closer to the real thing: zebra crossings, street trees, lamps and signals, guard rails, rooftop billboards, haze ----
+function tkStreets(D){if(D.st2||!D.G)return;D.st2=true;const G=tkGraph(D),grp=new T3.Group();D.grp.add(grp);const m4=new T3.Matrix4(),q=new T3.Quaternion(),e=new T3.Euler(),v=new T3.Vector3(),sc=new T3.Vector3();
+  let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const inst=(geo,mat,L,f)=>{if(!L.length)return null;const m=new T3.InstancedMesh(geo,mat,L.length);L.forEach((a,i)=>{f(a);m.setMatrixAt(i,m4)});m.castShadow=true;m.receiveShadow=true;grp.add(m);return m};
+  // zebra crossings where streets meet
+  {const S=[];for(let ni=0;ni<G.N.length;ni++){const n=G.N[ni];if(n.e.length<3)continue;for(const ei of n.e){const ed=G.E[ei];if(ed.w<3.2||ed.L<18)continue;const dir=ed.a===ni?1:-1,d0=Math.min(ed.L*.4,ed.w+3.2);
+      const c=tkAt(ed,d0,dir,0),across=ed.w*2-1;const fx=Math.sin(c.h),fz=Math.cos(c.h);for(let k=-across/2+.25;k<across/2;k+=.9){S.push([c.x+fz*k,c.z-fx*k,c.h])}}}
+    const g=new T3.PlaneGeometry(.5,3.6).rotateX(-Math.PI/2);inst(g,new T3.MeshStandardMaterial({color:col('#ecebe6'),roughness:.6,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8}),S,a=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],.05,a[1]),q,sc.set(1,1,1))}).castShadow=false}
+  // street lamps and guard rails along the wider roads; traffic signals at big crossings
+  {const Lp=[],Rl=[],Sg=[];for(const ed of G.E){if(ed.w<4||ed.L<24)continue;for(const side of[1,-1]){for(let s=10;s<ed.L-10;s+=24){const p=tkAt(ed,s,1,side*(ed.w+.45));if(!obstPen(p.x,p.z))Lp.push([p.x,p.z,p.h+(side>0?Math.PI/2:-Math.PI/2)])}
+      for(let s=12;s<ed.L-12;s+=2.4){const p=tkAt(ed,s,1,side*(ed.w+.15));if(!obstPen(p.x,p.z))Rl.push([p.x,p.z,p.h])}}}
+    for(let ni=0;ni<G.N.length;ni++){const n=G.N[ni];if(n.e.length<3)continue;const wide=n.e.filter(i=>G.E[i].w>=4.5);if(wide.length<2)continue;for(const ei of wide){const ed=G.E[ei],dir=ed.a===ni?1:-1,p=tkAt(ed,Math.min(ed.L*.4,ed.w+5.5),dir,-(ed.w+.4));if(!obstPen(p.x,p.z))Sg.push([p.x,p.z,p.h+Math.PI])}}
+    const metal=new T3.MeshStandardMaterial({color:col('#8d949b'),roughness:.4,metalness:.7});
+    const pole=new T3.CylinderGeometry(.07,.1,7.5,8).translate(0,3.75,0),arm=new T3.BoxGeometry(.08,.08,1.6).translate(0,7.4,.75),head=new T3.BoxGeometry(.32,.16,.6).translate(0,7.3,1.5);
+    const lampM=new T3.MeshStandardMaterial({color:col('#f4f1e6'),emissive:col('#ffe2a8'),emissiveIntensity:0});D.lampM=lampM;
+    for(const g of[pole,arm])inst(g,metal,Lp,a=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],0,a[1]),q,sc.set(1,1,1))});inst(head,lampM,Lp,a=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],0,a[1]),q,sc.set(1,1,1))});
+    const rail=new T3.BoxGeometry(.05,.07,2.3).translate(0,.85,0),post=new T3.CylinderGeometry(.035,.035,.85,6).translate(0,.42,0);const white=new T3.MeshStandardMaterial({color:col('#e7e9ea'),roughness:.35,metalness:.5});
+    inst(rail,white,Rl,a=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],0,a[1]),q,sc.set(1,1,1))});inst(post,white,Rl,a=>{m4.compose(v.set(a[0],0,a[1]),q.identity(),sc.set(1,1,1))});
+    const sp=new T3.CylinderGeometry(.09,.11,5.2,8).translate(0,2.6,0),sarm=new T3.BoxGeometry(.08,.08,3.2).translate(0,5.1,1.6),sbox=new T3.BoxGeometry(1.2,.36,.28).translate(0,5,3.1);
+    inst(sp,metal,Sg,a=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],0,a[1]),q,sc.set(1,1,1))});inst(sarm,metal,Sg,a=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],0,a[1]),q,sc.set(1,1,1))});
+    const lc=document.createElement('canvas');lc.width=128;lc.height=40;{const g=lc.getContext('2d');g.fillStyle='#2b2f33';g.fillRect(0,0,128,40);[['#2fbf71',22],['#ffb020',64],['#ff3b30',106]].forEach(([c,x],i)=>{g.fillStyle=i===0?c:'#3c4146';g.beginPath();g.arc(x,20,14,0,7);g.fill()})}const lt=new T3.CanvasTexture(lc);lt.encoding=T3.sRGBEncoding;
+    inst(sbox,new T3.MeshStandardMaterial({map:lt,emissiveMap:lt,emissive:col('#ffffff'),emissiveIntensity:.6,roughness:.5}),Sg,a=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],0,a[1]),q,sc.set(1,1,1))})}
+  // street trees on the pavements of the wider roads (the town's own street-tree model)
+  {const T=[];for(const ed of G.E){if(ed.w<3.6||ed.L<30)continue;for(const side of[1,-1])for(let s=14;s<ed.L-14;s+=9+rnd()*3){const p=tkAt(ed,s,1,side*(ed.w+1.6));if(!tkFree(p.x,p.z,1.4))continue;T.push([p.x,p.z,rnd()*6.28,.85+rnd()*.3])}}
+    treeGLTF('tree_street_green_lod').then(gl=>{const parts=[];gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(o.isMesh)parts.push(o)});const sp={sc:TSPEC.street.sc*1.5,y:TSPEC.street.y};
+      for(const o of parts){const m=new T3.InstancedMesh(o.geometry,o.material,T.length);T.forEach((a,i)=>{e.set(0,a[2],0);q.setFromEuler(e);const s=sp.sc*a[3];const M=new T3.Matrix4().compose(v.set(a[0],sp.y,a[1]),q,sc.set(s,s,s));m.setMatrixAt(i,M.multiply(o.matrixWorld))});m.castShadow=true;m.receiveShadow=true;grp.add(m)}
+      for(const a of T)addOb({t:1,x:a[0],z:a[1],r:.3,tk:D.id})}).catch(()=>{})}
+  // rooftop billboards and big screens around the station (made-up adverts)
+  {const ADS=[['のど、ちょくせつ','うるおう','#1e88e5'],['カラオケ','24時間','#e53935'],['英会話','いまから','#3949ab'],['新発売','ソーダ','#00acc1'],['夏の','セール','#fb8c00'],['ゲーム','新作','#8e24aa'],['くすり','ドラッグ','#43a047'],['シネマ','上映中','#212121'],['不動産','渋谷','#f4511e'],['カフェ','新メニュー','#6d4c41']];
+    const mats=ADS.map(([a,b,c2])=>{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.fillStyle=c2;g.fillRect(0,0,512,256);g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.arc(430,40,160,0,7);g.fill();g.fillStyle='#fff';g.font='900 72px "Noto Sans JP",sans-serif';g.textAlign='center';g.fillText(a,256,110,480);g.font='900 92px "Noto Sans JP",sans-serif';g.fillText(b,256,215,480);const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;return new T3.MeshStandardMaterial({map:t,emissiveMap:t,emissive:col('#ffffff'),emissiveIntensity:.35,roughness:.5})});D.adM=mats;
+    const obs=OB.filter(o=>o.t===2&&o.tk===D.id&&o.top>12&&o.top<60&&Math.hypot(o.x-TKC.x+60,o.z-TKC.z+150)<420&&tkIn(o.P,o.x,o.z));const frame=new T3.MeshStandardMaterial({color:col('#4a4f55'),roughness:.6,metalness:.5});
+    let n=0;for(const o of obs){if(rnd()>.45)continue;const d=tkDoor(o);if(!d)continue;const w=Math.min(12,Math.max(6,d.L*.7)),hh=w*.5,mt=mats[(n++)%mats.length];
+      const b=new T3.Mesh(new T3.PlaneGeometry(w,hh),mt);const back=(d.L<8?1.5:3);b.position.set(d.wx-Math.sin(d.yaw)*back,o.top+.3+1.2+hh/2,d.wz-Math.cos(d.yaw)*back);b.rotation.y=d.yaw;grp.add(b);
+      const fr=new T3.Mesh(new T3.BoxGeometry(w+.3,1.2,.3),frame);fr.position.set(b.position.x-Math.sin(d.yaw)*.2,o.top+.3+.6,b.position.z-Math.cos(d.yaw)*.2);fr.rotation.y=d.yaw;grp.add(fr);
+      if(n%3===0){const s2=new T3.Mesh(new T3.PlaneGeometry(Math.min(9,d.L*.55),Math.min(9,d.L*.55)*.56),mats[(n+4)%mats.length]);s2.position.set(d.wx+Math.sin(d.yaw)*.12,Math.min(o.top-5,14),d.wz+Math.cos(d.yaw)*.12);s2.rotation.y=d.yaw;grp.add(s2)}}}}
+{const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK){if(scene.fog&&scene.fog.__tk){scene.fog.near=160;scene.fog.far=3300;scene.fog.__tk=0}return}
+  try{tkStreets(TK)}catch(e){if(!window.__tkE3){window.__tkE3=1;console.warn('tks',e)}}const nt=TKU.night.value;if(TK.lampM)TK.lampM.emissiveIntensity=nt*2.2;if(TK.adM)for(const m of TK.adM)m.emissiveIntensity=.35+nt*.9;
+  if(scene.fog){scene.fog.near=90;scene.fog.far=1700;scene.fog.__tk=1}mtn.visible=false}}
+{const sa=setArea;setArea=function(a){sa(a);if(a!=='tokyo')mtn.visible=true}}
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;

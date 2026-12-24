@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-25d',d:'12月25日（4）',t:['窓が壁より奥に引っ込んで見えるように（斜めから見ると窓の横や窓台が見え、日の当たり方で影ができます）','外壁の質感と凹凸を強く（近くで見るとしっくい・コンクリート・タイルだと分かる）','車やガラスに、まわりの渋谷のビルが映り込むように','街路樹を、枝分かれして葉の房が付いた木に変え、根元に植え込みを']},
  {v:'2026-12-25c',d:'12月25日（3）',t:['渋谷の光と影：高いビルの長くくっきりした影、建物のすき間の陰、明るい看板や街灯のにじむ光（画質「中」以上）','ビルの壁に、たくさんのお店の看板（夜は光る）','夜は街灯の下が明るく照らされます','道路を少し濃く、光が映り込むように']},
  {v:'2026-12-25b',d:'12月25日（2）',t:['渋谷の通りを本物の東京に近く：横断歩道（しま模様）、街路樹、街灯、信号、白いガードレール、屋上の大きな広告看板と大型ビジョン、遠くがかすむ空気感']},
  {v:'2026-12-25a',d:'12月25日',t:['いただいた素材を使いました：外壁（しっくい・コンクリート・タイル）、住宅の瓦屋根、歩道の敷石に写真の質感と凹凸','主人公9人のモデルを改良版に（パンチの振りかぶりと突き出し、ジャンプの動き、服が腕に引っぱられて伸びる問題を修正）']},
@@ -6579,7 +6580,7 @@ ICON.cam='<rect x="3.5" y="7" width="17" height="12" rx="2.5"/><circle cx="12" c
 AREAC.tokyo={x:0,z:20000};const TKC=AREAC.tokyo;
 const TKMAPS=[{id:'shibuya',n:'渋谷',f:'maps/shibuya.json',sp:[-94,-164,Math.PI],desc:'渋谷駅のまわり 半径1km（スクランブル交差点・道玄坂・宮下公園・代々木体育館の近くまで）',src:'渋谷区・港区・目黒区'},
   {id:'shinjuku',n:'新宿',soon:1},{id:'ginza',n:'銀座',soon:1},{id:'akiba',n:'秋葉原',soon:1}];
-const TKU={night:{value:0},ul:{value:0},tx:{value:1}},TKC_={};let TK=null,TKBUSY=false;
+const TKU={night:{value:0},ul:{value:0},tx:{value:1},sun:{value:new T3.Vector3(0,1,0)}},TKC_={};let TK=null,TKBUSY=false;
 async function tkFetch(m){const r=await fetch(m.f);if(!r.ok)throw new Error('HTTP '+r.status);let b;let GJ=null;if(/\.json$/.test(m.f)){const j=await r.json(),bs=atob(j.b64);GJ=j.g||null;b=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)b[i]=bs.charCodeAt(i)}else b=new Uint8Array(await r.arrayBuffer());
   if(b[0]===0x1f&&b[1]===0x8b){if(typeof DecompressionStream==='undefined')throw new Error('この端末では読み込めません（iOS 16.4以降が必要です）');b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
   if(String.fromCharCode(b[0],b[1],b[2],b[3])!=='PLT1')throw new Error('地図データが壊れています');const jl=new DataView(b.buffer,b.byteOffset).getUint32(4,true);
@@ -6588,9 +6589,9 @@ async function tkFetch(m){const r=await fetch(m.f);if(!r.ok)throw new Error('HTT
 let TKWT=null;function tkWallTex(){if(TKWT)return TKWT;const L=new T3.TextureLoader(),t=f=>{const x=L.load('models/tex/'+f+'.jpg');x.wrapS=x.wrapT=T3.RepeatWrapping;x.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return x};
   return TKWT={pl:t('plaster_diff'),plN:t('plaster_nor'),co:t('concrete_diff'),coN:t('concrete_nor'),br:t('brick_diff'),brN:t('brick_nor'),rf:t('roof_diff'),rfN:t('roof_nor')}}
 function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.82,metalness:0,side:T3.FrontSide});
-  m.onBeforeCompile=sh=>{sh.uniforms.uNight=TKU.night;sh.uniforms.uUl=TKU.ul;sh.uniforms.uTx=TKU.tx;{const W=tkWallTex();for(const k in W)sh.uniforms['t_'+k]={value:W[k]}}
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 bst;varying vec2 vB;varying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=bst;vWP=transformed;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight,uUl,uTx;uniform sampler2D t_pl,t_plN,t_co,t_coN,t_br,t_brN,t_rf,t_rfN;varying vec2 vB;varying vec3 vWP;float tkWin=0.,tkGl=0.;vec3 tkEm=vec3(0.),tkN=vec3(0.,0.,1.),tkT=vec3(1.,0.,0.),tkBt=vec3(0.,1.,0.),tkWN=vec3(0.,1.,0.);vec3 tkL(vec3 c){return pow(c,vec3(2.2));}float tkH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
+  m.onBeforeCompile=sh=>{sh.uniforms.uNight=TKU.night;sh.uniforms.uUl=TKU.ul;sh.uniforms.uTx=TKU.tx;sh.uniforms.uSun=TKU.sun;{const W=tkWallTex();for(const k in W)sh.uniforms['t_'+k]={value:W[k]}}
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 bst;varying vec2 vB;varying vec3 vWP;varying vec3 vWw;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=bst;vWP=transformed;vWw=(modelMatrix*vec4(transformed,1.)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight,uUl,uTx;uniform vec3 uSun;varying vec3 vWw;float tkWS=0.,tkRev=0.;uniform sampler2D t_pl,t_plN,t_co,t_coN,t_br,t_brN,t_rf,t_rfN;varying vec2 vB;varying vec3 vWP;float tkWin=0.,tkGl=0.;vec3 tkEm=vec3(0.),tkN=vec3(0.,0.,1.),tkT=vec3(1.,0.,0.),tkBt=vec3(0.,1.,0.),tkWN=vec3(0.,1.,0.);vec3 tkL(vec3 c){return pow(c,vec3(2.2));}float tkH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
     .replace('#include <color_fragment>',`#include <color_fragment>
   vec3 wn=normalize(cross(dFdx(vWP),dFdy(vWP)));float st=floor(vB.x*255.+.5),sd=floor(vB.y*255.+.5);float win=0.,gl=0.;vec3 em=vec3(0.);
   if(abs(wn.y)<.45){vec2 ax=normalize(vec2(-wn.z,wn.x));float u=dot(vWP.xz,ax),v=vWP.y;
@@ -6598,8 +6599,8 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
     vec2 c=vec2(u/cw,v/fh),f=fract(c),id=floor(c);float rnd=tkH(id+sd*.37);
     vec3 tn=vec3(0.,0.,1.);if(uTx>.5){vec2 tu=vec2(-u,v);
       if(st==2.&&sd>150.){vec2 q=tu/1.5;diffuseColor.rgb=mix(diffuseColor.rgb,tkL(texture2D(t_br,q).rgb)*vec3(1.9,1.75,1.7),.88);tn=texture2D(t_brN,q).xyz*2.-1.;}
-      else if(st==2.||st==3.){vec2 q=tu/2.4;diffuseColor.rgb*=tkL(texture2D(t_pl,q).rgb)/vec3(.443,.399,.341)*vec3(.98,1.,1.04);tn=texture2D(t_plN,q).xyz*2.-1.;tn.xy*=.6;}
-      else{vec2 q=tu/3.;diffuseColor.rgb*=tkL(texture2D(t_co,q).rgb)/vec3(.295,.278,.246)*vec3(.97,1.,1.04);tn=texture2D(t_coN,q).xyz*2.-1.;}
+      else if(st==2.||st==3.){vec2 q=tu/2.4;diffuseColor.rgb*=pow(tkL(texture2D(t_pl,q).rgb)/vec3(.443,.399,.341),vec3(1.4))*vec3(.98,1.,1.04);tn=texture2D(t_plN,q).xyz*2.-1.;tn.xy*=1.15;}
+      else{vec2 q=tu/3.;diffuseColor.rgb*=pow(tkL(texture2D(t_co,q).rgb)/vec3(.295,.278,.246),vec3(1.35))*vec3(.97,1.,1.04);tn=texture2D(t_coN,q).xyz*2.-1.;tn.xy*=1.4;}
       tkT=-vec3(ax.x,0.,ax.y);tkBt=vec3(0.,1.,0.);}
     if(v>.35){
       if(st==0.){win=step(.05,f.x)*step(f.x,.95)*step(.06,f.y)*step(f.y,.97);gl=1.;}
@@ -6611,9 +6612,17 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
     }
     // far away the window grid is smaller than a pixel: use its average instead of flickering
     vec2 fw=fwidth(c);float aa=smoothstep(.18,.5,max(fw.x,fw.y));float avg=st==0.?.82:st==1.?.5:st==2.?.42:st==3.?.12:.05;win=mix(win,avg,aa);
+    if(uTx>.5&&win>.5&&aa<.6){vec4 Rc=st==0.?vec4(.05,.95,.06,.97):st==1.?vec4(.03,.97,.36,.9):st==2.?vec4(.14,.86,.3,.88):st==3.?vec4(.28,.72,.4,.82):vec4(.15,.85,.74,.88);
+      if(id.y<.5&&st<2.5)Rc=vec4(.02,.98,.04,.78);float dep=st==0.?.07:st==3.?.16:id.y<.5?.14:.32;
+      vec3 Tc=vec3(ax.x,0.,ax.y);vec3 V=normalize(cameraPosition-vWw);vec3 tv=vec3(dot(V,Tc),V.y,dot(V,wn));
+      vec2 g=f-vec2(tv.x/cw,tv.y/fh)*dep/max(tv.z,.12);
+      if(g.x<Rc.x||g.x>Rc.y||g.y<Rc.z||g.y>Rc.w){tkRev=1.;float sd2=g.y<Rc.z?1.08:g.y>Rc.w?.42:(g.x<Rc.x?.55+.45*max(0.,dot(uSun,Tc)):.55+.45*max(0.,-dot(uSun,Tc)));win=0.;diffuseColor.rgb*=sd2*.9;}
+      else{vec3 ts=vec3(dot(uSun,Tc),uSun.y,dot(uSun,wn));if(ts.z>.02){vec2 sg=g+vec2(ts.x/cw,ts.y/fh)*dep/max(ts.z,.06);if(sg.x<Rc.x||sg.x>Rc.y||sg.y<Rc.z||sg.y>Rc.w)tkWS=1.;}}
+      // a thin frame round the glass
+      float fe=min(min(g.x-Rc.x,Rc.y-g.x)*cw,min(g.y-Rc.z,Rc.w-g.y)*fh);if(tkRev<.5&&fe<.05){win=0.;diffuseColor.rgb=vec3(.2,.21,.22);}}
     tkN=mix(tn,vec3(0.,0.,1.),clamp(win*1.5,0.,1.));tkWN=wn;
     vec3 glass=mix(vec3(.07,.09,.12),vec3(.2,.25,.31),rnd*.7);
-    diffuseColor.rgb=mix(diffuseColor.rgb,glass,win*(1.-aa*.35));
+    diffuseColor.rgb=mix(diffuseColor.rgb,glass*(1.-tkWS*.55),win*(1.-aa*.35));
     float lit=mix(step(.6,tkH(id*1.73+sd+3.1)),.4,aa)*win;em=mix(vec3(1.,.72,.42),vec3(.75,.86,1.),step(.62,rnd))*lit*uNight*(.12+.22*rnd);
     if(id.y<.5&&st<2.5&&v>.35)em=mix(vec3(1.,.82,.55),vec3(.75,.9,1.),step(.5,rnd))*win*mix(.08,.55,uNight);
     diffuseColor.rgb*=mix(.6,1.,smoothstep(0.,3.2,v))*(.9+.1*smoothstep(0.,18.,v));
@@ -6633,7 +6642,7 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
   tkWin=win;tkGl=gl;tkEm=em;`)
     .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.07,tkWin);metalnessFactor=mix(metalnessFactor,.12+.5*tkGl,tkWin);')
     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=tkEm;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(uTx>.5&&tkN.z<.999){vec3 pn=normalize(tkT*tkN.x*.85+tkBt*tkN.y*.85+tkWN*tkN.z);normal=normalize((viewMatrix*vec4(pn,0.)).xyz);}')};
-  m.customProgramCacheKey=()=>'tkbld2';return m}
+  m.customProgramCacheKey=()=>'tkbld3';return m}
 const TKPAL=[['#6f7882','#59626c','#838c95','#4c545d','#6d7670'],['#b9b4aa','#9fa2a4','#c4bcae','#948e85','#cfcac2','#8a9096','#a8957d','#8c7b6b'],['#d2cab9','#c2b097','#b0a698','#dcd5c9','#a18b74','#c3bdb3','#b49f8a','#8f8478'],['#ddd5c7','#cdbfa8','#b9ac98','#e4e0d8','#a99c8d','#857a6e','#c5baae'],['#a3a6a9','#8f9498','#b1ada5']];
 const tkStyle=(u,hh)=>u===7?4:u===5||hh<8?3:(hh>=40&&(u===1||u===2||u===0||u===6))?0:(u===3||u===4)?2:(u===1||u===2||u===6)?1:hh>=12?1:2;
 let TKTEX=null;function tkTex(){if(TKTEX)return TKTEX;
@@ -6951,9 +6960,11 @@ function tkStreets(D){if(D.st2||!D.G)return;D.st2=true;const G=tkGraph(D),grp=ne
     inst(sbox,new T3.MeshStandardMaterial({map:lt,emissiveMap:lt,emissive:col('#ffffff'),emissiveIntensity:.6,roughness:.5}),Sg,a=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],0,a[1]),q,sc.set(1,1,1))})}
   // street trees on the pavements of the wider roads (the town's own street-tree model)
   {const T=[];for(const ed of G.E){if(ed.w<3.6||ed.L<30)continue;for(const side of[1,-1])for(let s=14;s<ed.L-14;s+=9+rnd()*3){const p=tkAt(ed,s,1,side*(ed.w+1.6));if(!tkFree(p.x,p.z,1.4))continue;T.push([p.x,p.z,rnd()*6.28,.85+rnd()*.3])}}
-    treeGLTF('tree_street_green_lod').then(gl=>{const parts=[];gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(o.isMesh)parts.push(o)});const sp={sc:TSPEC.street.sc*1.5,y:TSPEC.street.y};
-      for(const o of parts){const m=new T3.InstancedMesh(o.geometry,o.material,T.length);T.forEach((a,i)=>{e.set(0,a[2],0);q.setFromEuler(e);const s=sp.sc*a[3];const M=new T3.Matrix4().compose(v.set(a[0],sp.y,a[1]),q,sc.set(s,s,s));m.setMatrixAt(i,M.multiply(o.matrixWorld))});m.castShadow=true;m.receiveShadow=true;grp.add(m)}
-      for(const a of T)addOb({t:1,x:a[0],z:a[1],r:.3,tk:D.id})}).catch(()=>{})}
+    {// the town's own branching street trees (trunk that forks into limbs, sprays of dark-green leaves): 8 different trees
+      const by=[...Array(8)].map(()=>[]);T.forEach((a,i)=>by[i%8].push(a));
+      by.forEach((L,vv)=>{if(!L.length)return;const src=genStreetTree(vv,GFXQ==='lo'?2:GFXQ==='ultra'?0:1,'st','st'+(vv%3)).scene.children[0];const m=new T3.InstancedMesh(src.geometry,src.material,L.length);
+        L.forEach((a,k)=>{e.set(0,a[2],0);q.setFromEuler(e);const s_=1.15*a[3];m.setMatrixAt(k,new T3.Matrix4().compose(v.set(a[0],0,a[1]),q,sc.set(s_,s_*(.95+.1*((k*37)%10)/10),s_)))});const tc=new T3.Color();L.forEach((a,k)=>{const g=.85+.3*((k*53)%11)/11;m.setColorAt(k,tc.setRGB(g,g*(.97+.06*((k*29)%7)/7),g*.95))});m.castShadow=true;m.receiveShadow=true;grp.add(m)});
+      for(const a of T)addOb({t:1,x:a[0],z:a[1],r:.3,tk:D.id});const pit=new T3.InstancedMesh(new T3.PlaneGeometry(1.3,1.3).rotateX(-Math.PI/2),new T3.MeshStandardMaterial({color:col('#3b3430'),roughness:1,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-9}),T.length);T.forEach((a,i)=>{e.set(0,a[2],0);q.setFromEuler(e);pit.setMatrixAt(i,new T3.Matrix4().compose(v.set(a[0],.06,a[1]),q,sc.set(1,1,1)))});pit.receiveShadow=true;grp.add(pit)}}
   // rooftop billboards and big screens around the station (made-up adverts)
   {const ADS=[['のど、ちょくせつ','うるおう','#1e88e5'],['カラオケ','24時間','#e53935'],['英会話','いまから','#3949ab'],['新発売','ソーダ','#00acc1'],['夏の','セール','#fb8c00'],['ゲーム','新作','#8e24aa'],['くすり','ドラッグ','#43a047'],['シネマ','上映中','#212121'],['不動産','渋谷','#f4511e'],['カフェ','新メニュー','#6d4c41']];
     const mats=ADS.map(([a,b,c2])=>{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.fillStyle=c2;g.fillRect(0,0,512,256);g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.arc(430,40,160,0,7);g.fill();g.fillStyle='#fff';g.font='900 72px "Noto Sans JP",sans-serif';g.textAlign='center';g.fillText(a,256,110,480);g.font='900 92px "Noto Sans JP",sans-serif';g.fillText(b,256,215,480);const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;return new T3.MeshStandardMaterial({map:t,emissiveMap:t,emissive:col('#ffffff'),emissiveIntensity:.35,roughness:.5})});D.adM=mats;
@@ -7001,6 +7012,14 @@ function tkWallSigns(D){if(D.ws||!D.G)return;D.ws=true;let seed=23;const rnd=()=
   const nt=TKU.night.value;if(TK.pools)TK.pools.opacity=nt*.85;if(TK.wsM)for(const m of TK.wsM)m.emissiveIntensity=.15+nt*1.4;if(UP.mat&&UP.mat.uniforms.bloomS)UP.mat.uniforms.bloomS.value=.3+nt*.7;
   if(UP.mat&&UP.mat.uniforms.aoS)UP.mat.uniforms.aoS.value=1.1}}
 {const sa=setArea;setArea=function(a){sa(a);if(a!=='tokyo'){if(UP.mat&&UP.mat.uniforms.bloomS)UP.mat.uniforms.bloomS.value=0;if(UP.mat&&UP.mat.uniforms.aoS)UP.mat.uniforms.aoS.value=.85}}}
+
+let TKCUBE=null,TKCT2=0,TKENV=null;
+function tkReflect(on){if(!on){if(TKENV){TKENV.dispose();TKENV=null;if(typeof envRT!=='undefined'&&envRT)scene.environment=envRT.texture}return}
+  const t=performance.now(),P0=mode==='walk'?ME.p:pos;if(t-TKCT2<2500)return;if(TKCUBE&&TKCUBE.at&&Math.hypot(P0.x-TKCUBE.at[0],P0.z-TKCUBE.at[1])<18&&t-TKCT2<20000)return;TKCT2=t;if(!TKCUBE){const rt=new T3.WebGLCubeRenderTarget(GFXQ==='ultra'?256:128,{type:T3.HalfFloatType,generateMipmaps:true,minFilter:T3.LinearMipmapLinearFilter});TKCUBE={rt,cam:new T3.CubeCamera(1,2500,rt)}}
+  const P=mode==='walk'?ME.p:pos,hid=[];if(CAR&&CAR.root&&CAR.root.visible){CAR.root.visible=false;hid.push(CAR.root)}if(typeof HUM!=='undefined'&&HUM.m&&HUM.m.visible){HUM.m.visible=false;hid.push(HUM.m)}
+  TKCUBE.cam.position.set(P.x,2.2,P.z);TKCUBE.at=[P.x,P.z];const rtPrev=R.getRenderTarget();try{TKCUBE.cam.update(R,scene)}catch(e){}R.setRenderTarget(rtPrev);for(const o of hid)o.visible=true;
+  try{const n=pmg.fromCubemap(TKCUBE.rt.texture);if(TKENV)TKENV.dispose();TKENV=n;scene.environment=n.texture}catch(e){}}
+{const ms=mapStep;mapStep=function(){ms.apply(this,arguments);const on=AREA==='tokyo'&&!!TK&&GFXQ!=='lo';TKU.sun.value.copy(SUNDIR);try{tkReflect(on)}catch(e){}}}
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;

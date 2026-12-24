@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-25f',d:'12月25日（6）',t:['車の部品ごとに質感を分けました：塗装はクリアのつやと柔らかい映り込み、テールランプは赤いガラス、ライトのレンズとガラスは透明なつや、メッキは鏡のように、ホイールは金属、樹脂パーツは半つや、タイヤはゴム']},
  {v:'2026-12-25e',d:'12月25日（5）',t:['車：白い車体の白飛びを抑え、映り込みを控えめに（曲面が影と反射で分かる）。タイヤを少し明るく、車の下の影を濃く','運転する人の座る高さを下げました','建物：窓の中身（空の映り込み・カーテン・暗い部屋・開いた窓）、窓台、雨だれ、柱、梁、屋上の縁、配管、換気口','1階：お店のガラスの中、入口のドア、日よけ（庇）','建物ごとに窓や模様の位置を少しずつずらしました']},
  {v:'2026-12-25d',d:'12月25日（4）',t:['窓が壁より奥に引っ込んで見えるように（斜めから見ると窓の横や窓台が見え、日の当たり方で影ができます）','外壁の質感と凹凸を強く（近くで見るとしっくい・コンクリート・タイルだと分かる）','車やガラスに、まわりの渋谷のビルが映り込むように','街路樹を、枝分かれして葉の房が付いた木に変え、根元に植え込みを']},
  {v:'2026-12-25c',d:'12月25日（3）',t:['渋谷の光と影：高いビルの長くくっきりした影、建物のすき間の陰、明るい看板や街灯のにじむ光（画質「中」以上）','ビルの壁に、たくさんのお店の看板（夜は光る）','夜は街灯の下が明るく照らされます','道路を少し濃く、光が映り込むように']},
@@ -6226,8 +6227,22 @@ window.ico=ico;
       mB.color.copy(envH.material.color).multiplyScalar(.55+.25*day);mW.color.setRGB(1,.82,.55).multiplyScalar(.15+1.4*(1-day));mS.color.copy(fc).lerp(new T3.Color(1,1,1),.6).multiplyScalar(.4+1.9*day);for(const s of soft)s.visible=day>.15}
     return f0(sc,...a)}}
 // ---- paint: deeper base, sharper clear coat, stronger reflections (player car, traffic, parked cars) ----
-{const up=m=>{if(!m||!m.isMeshPhysicalMaterial||!m.userData||m.userData.__gl2||m.transparent)return;if(m.clearcoat>=.9&&m.metalness<.9){const hsl={};m.color.getHSL(hsl);if(hsl.l>.8)m.color.setHSL(hsl.h,hsl.s,.74);m.roughness=Math.min(Math.max(m.roughness,.26),.34);m.clearcoat=1;m.clearcoatRoughness=.07;m.envMapIntensity=1.05;m.metalness=Math.min(Math.max(m.metalness,.12),.4);if(m.normalMap&&m.normalScale)m.normalScale.multiplyScalar(.3);if(m.reflectivity!==undefined)m.reflectivity=.5;m.userData.__gl2=1;m.needsUpdate=true}};
-  setInterval(()=>{scene.traverse(o=>{if(o.isMesh&&o.material&&!(o.material.userData&&o.material.userData.__gl2)){const M=Array.isArray(o.material)?o.material:[o.material];for(const m of M)up(m)}})},3000)}
+{// every part of a car gets its own surface: glossy clear-coated paint, glassy lamp covers, mirror chrome, brushed wheels, satin trim, rubber
+  const isEm=m=>m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>.05,hsl={};
+  const up=m=>{if(!m||!m.userData||m.userData.__gl3||!(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial))return;m.userData.__gl3=1;m.color&&m.color.getHSL(hsl);
+    if(m.isMeshPhysicalMaterial&&m.clearcoat>=.9&&!m.transparent&&!isEm(m)&&m.metalness<.9){
+      // paint: a coloured base under a hard, smooth clear coat — sharp highlights and soft reflections that follow the curves, not a mirror
+      if(hsl.l>.8)m.color.setHSL(hsl.h,hsl.s,.74);m.roughness=.34;m.metalness=Math.min(Math.max(m.metalness,.15),.45);m.clearcoat=1;m.clearcoatRoughness=.02;m.envMapIntensity=1.35;if(m.normalMap&&m.normalScale)m.normalScale.multiplyScalar(.3);if(m.reflectivity!==undefined)m.reflectivity=.5}
+    else if(isEm(m)&&m.emissive.r>.5&&m.emissive.g<.4){m.roughness=.04;if(m.isMeshPhysicalMaterial){m.clearcoat=1;m.clearcoatRoughness=0}m.envMapIntensity=1.6}          // tail lamps: glossy red
+    else if(m.transparent&&m.opacity<.6){m.roughness=0;m.envMapIntensity=Math.max(m.envMapIntensity||1,2.2)}                                                     // glass, lamp lenses
+    else if(m.metalness>=.95&&m.roughness<=.2){m.roughness=.06;m.envMapIntensity=1.7}                                                                          // chrome
+    else if(m.metalness>=.8&&hsl.l>.45){m.roughness=.2;m.envMapIntensity=1.35}                                                                                // wheels, bright metal
+    else if(m.metalness>=.75){m.roughness=Math.min(m.roughness,.3);m.envMapIntensity=.9}                                                                        // dark metal, housings
+    else if(hsl.l<.07&&m.roughness>=.85){m.color.offsetHSL(0,0,.035);m.roughness=.86;m.envMapIntensity=.5}                                                       // rubber
+    else if(hsl.l<.07&&m.roughness<.7){m.roughness=.42;m.envMapIntensity=.8}                                                                                  // black plastic trim, satin
+    m.needsUpdate=true};
+  const walk=root=>root.traverse(o=>{if(o.isMesh&&o.material){const M=Array.isArray(o.material)?o.material:[o.material];for(const m of M)up(m)}});
+  setInterval(()=>{if(typeof CAR!=='undefined'&&CAR&&CAR.root)walk(CAR.root);for(const A of(typeof AI!=='undefined'?AI:[]))if(A.m)walk(A.m);for(const c of TKCARS)walk(c.m);if(typeof VEH!=='undefined')for(const V of VEH)if(V.g)walk(V.g)},2500)}
 
 // ================= admin: money at the counter limit, and a 「見守り」 tab in the Messages app (only the admin sees it) =================
 const MONEYMAX=9999999999;

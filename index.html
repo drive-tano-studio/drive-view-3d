@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-25c',d:'12月25日（3）',t:['渋谷の光と影：高いビルの長くくっきりした影、建物のすき間の陰、明るい看板や街灯のにじむ光（画質「中」以上）','ビルの壁に、たくさんのお店の看板（夜は光る）','夜は街灯の下が明るく照らされます','道路を少し濃く、光が映り込むように']},
  {v:'2026-12-25b',d:'12月25日（2）',t:['渋谷の通りを本物の東京に近く：横断歩道（しま模様）、街路樹、街灯、信号、白いガードレール、屋上の大きな広告看板と大型ビジョン、遠くがかすむ空気感']},
  {v:'2026-12-25a',d:'12月25日',t:['いただいた素材を使いました：外壁（しっくい・コンクリート・タイル）、住宅の瓦屋根、歩道の敷石に写真の質感と凹凸','主人公9人のモデルを改良版に（パンチの振りかぶりと突き出し、ジャンプの動き、服が腕に引っぱられて伸びる問題を修正）']},
  {v:'2026-12-24o',d:'12月24日（15）',t:['渋谷の歩行者が地面に埋まっていたのを直しました','東京らしく：屋上の室外機・貯水槽、ビルから突き出た縦看板（夜は光る）、細い道の電柱と電線','建物の陰影を強めに（地面近くの陰、階ごとの色の差、屋上を暗めに）']},
@@ -6613,8 +6614,8 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
     tkN=mix(tn,vec3(0.,0.,1.),clamp(win*1.5,0.,1.));tkWN=wn;
     vec3 glass=mix(vec3(.07,.09,.12),vec3(.2,.25,.31),rnd*.7);
     diffuseColor.rgb=mix(diffuseColor.rgb,glass,win*(1.-aa*.35));
-    float lit=mix(step(.42,tkH(id*1.73+sd+3.1)),.55,aa)*win;em=mix(vec3(1.,.8,.52),vec3(.82,.9,1.),step(.62,rnd))*lit*uNight*(.5+.5*rnd);
-    if(id.y<.5&&st<2.5&&v>.35)em=mix(vec3(1.,.86,.62),vec3(.75,.9,1.),step(.5,rnd))*win*mix(.12,1.15,uNight);
+    float lit=mix(step(.6,tkH(id*1.73+sd+3.1)),.4,aa)*win;em=mix(vec3(1.,.72,.42),vec3(.75,.86,1.),step(.62,rnd))*lit*uNight*(.12+.22*rnd);
+    if(id.y<.5&&st<2.5&&v>.35)em=mix(vec3(1.,.82,.55),vec3(.75,.9,1.),step(.5,rnd))*win*mix(.08,.55,uNight);
     diffuseColor.rgb*=mix(.6,1.,smoothstep(0.,3.2,v))*(.9+.1*smoothstep(0.,18.,v));
     diffuseColor.rgb*=.93+.07*tkH(vec2(floor(v/fh),sd));
     if(uUl>.5){
@@ -6664,7 +6665,7 @@ function tkBuild(id,D){const{M,A}=D,grp=new T3.Group();grp.visible=false;scene.a
     for(let k=0;k<ni;k+=3){const a=II[k],b=II[k+1],c=II[k+2],cr=(P[b*3]-P[a*3])*(P[c*3+2]-P[a*3+2])-(P[b*3+2]-P[a*3+2])*(P[c*3]-P[a*3]);if(cr>0){II[k+1]=c;II[k+2]=b}}
     const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(P,3));g.setAttribute('uv',new T3.BufferAttribute(U,2));g.setAttribute('normal',new T3.BufferAttribute(N,3));g.setIndex(new T3.BufferAttribute(II,1));g.computeBoundingSphere();
     const m=new T3.Mesh(g,mat);m.receiveShadow=true;m.renderOrder=ro;grp.add(m);return m};
-  const MS={};MS.road=lay('asph',roadM,.03,1,0);MS.over=lay('asph',roadOM,.036,37,1);
+  const MS={};MS.road=lay('asph',(()=>{const m=roadM.clone();m.color=col('#9c9c9c');m.roughness=Math.min(m.roughness,.78);m.envMapIntensity=1.3;return m})(),.03,1,0);MS.over=lay('asph',roadOM,.036,37,1);
   MS.walk=lay('walk',std({map:T.walk,color:col('#9a978f'),roughness:.9,side:T3.FrontSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),.05,2.4,2);
   // walls you bump into: every building's real outline
   for(const f of foots){const P=new Float32Array(f.n*2);let r=0;for(let k=0;k<f.n;k++){P[k*2]=F[(f.o+k)*2]*q+X0;P[k*2+1]=F[(f.o+k)*2+1]*q+Z0;r=Math.max(r,Math.hypot(P[k*2]-f.cx-X0,P[k*2+1]-f.cz-Z0))}
@@ -6965,6 +6966,41 @@ function tkStreets(D){if(D.st2||!D.G)return;D.st2=true;const G=tkGraph(D),grp=ne
   try{tkStreets(TK)}catch(e){if(!window.__tkE3){window.__tkE3=1;console.warn('tks',e)}}const nt=TKU.night.value;if(TK.lampM)TK.lampM.emissiveIntensity=nt*2.2;if(TK.adM)for(const m of TK.adM)m.emissiveIntensity=.35+nt*.9;
   if(scene.fog){scene.fog.near=90;scene.fog.far=1700;scene.fog.__tk=1}mtn.visible=false}}
 {const sa=setArea;setArea=function(a){sa(a);if(a!=='tokyo')mtn.visible=true}}
+// ---- Tokyo lighting: long sharp shadows from the tall buildings, contact shading, glow from bright signs, light pools under lamps ----
+// the post pass (contact shading, filmic colour, glow) is always on in Tokyo except on 低
+{const mr=mainRender;mainRender=function(){if(AREA==='tokyo'&&GFXQ!=='lo'&&!window.ULTRA_){window.ULTRA_=true;try{return mr.apply(this,arguments)}finally{window.ULTRA_=false}}return mr.apply(this,arguments)}}
+// a wide, sharp shadow area so towers throw their shadows across the streets
+let TKSH=null;
+{const ps=placeSun;placeSun=function(p){ps.apply(this,arguments);if(AREA!=='tokyo')return;sun.position.copy(sun.target.position).addScaledVector(SUNDIR,700)}}
+function tkShadow(on){const c=sun.shadow.camera;if(on){if(TKSH)return;TKSH={l:c.left,r:c.right,t:c.top,b:c.bottom,n:c.near,f:c.far,m:sun.shadow.mapSize.x,bias:sun.shadow.bias,nb:sun.shadow.normalBias};const ext=GFXQ==='lo'?90:150,m=GFXQ==='lo'?1024:GFXQ==='mid'?2048:4096;
+    Object.assign(c,{left:-ext,right:ext,top:ext,bottom:-ext,near:100,far:1500});sun.shadow.mapSize.set(m,m);sun.shadow.bias=-.0006;sun.shadow.normalBias=.05}
+  else{if(!TKSH)return;Object.assign(c,{left:TKSH.l,right:TKSH.r,top:TKSH.t,bottom:TKSH.b,near:TKSH.n,far:TKSH.f});sun.shadow.mapSize.set(TKSH.m,TKSH.m);sun.shadow.bias=TKSH.bias;sun.shadow.normalBias=TKSH.nb;TKSH=null}
+  c.updateProjectionMatrix();if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}R.shadowMap.needsUpdate=true}
+// glow around bright things (signs, lamps, lit windows, low sun on glass) inside the post pass
+{const ui=upInit;upInit=function(){const r=ui.apply(this,arguments);if(r&&UP.mat&&!UP.mat.__bl){UP.mat.__bl=1;UP.mat.uniforms.bloomS={value:0};
+    UP.mat.fragmentShader=UP.mat.fragmentShader.replace('uniform float near,far,p11,exposure,aoS;','uniform float near,far,p11,exposure,aoS,bloomS;').replace('c*=ao;','c*=ao;\n          if(bloomS>0.){vec3 bl=vec3(0.);for(int i=0;i<20;i++){float fi=float(i);float a=fi*2.39996;float r=3.+fi*1.9;vec2 o=vec2(cos(a),sin(a))*r*px;vec3 s=texture2D(tC,vU+o).rgb;bl+=max(s-vec3(.85),vec3(0.))*(1.-fi/22.);}c+=bl*bloomS*.09;}');UP.mat.needsUpdate=true}return r}}
+// light pools on the ground under the street lamps at night
+function tkLightPools(D){if(D.pools||!D.st2)return;const L=[];D.grp.traverse(o=>{if(o.isInstancedMesh&&o.material===D.lampM){const M=new T3.Matrix4(),p=new T3.Vector3(),q=new T3.Quaternion(),s=new T3.Vector3();for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);M.decompose(p,q,s);const f=new T3.Vector3(0,0,1.5).applyQuaternion(q);L.push([p.x+f.x,p.z+f.z])}}});
+  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,2,64,64,64);gr.addColorStop(0,'rgba(255,214,150,1)');gr.addColorStop(.45,'rgba(255,190,120,.45)');gr.addColorStop(1,'rgba(255,170,100,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);const t=new T3.CanvasTexture(c);
+  const mat=new T3.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,blending:T3.AdditiveBlending,opacity:0,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-10});const geo=new T3.PlaneGeometry(13,13).rotateX(-Math.PI/2);
+  const m=new T3.InstancedMesh(geo,mat,Math.max(1,L.length));const M=new T3.Matrix4();L.forEach((a,i)=>{M.makeTranslation(a[0],.07,a[1]);m.setMatrixAt(i,M)});m.renderOrder=6;m.frustumCulled=false;D.grp.add(m);D.pools=mat}
+// many shop signs on the faces of the buildings around the crossing, like the real streets
+function tkWallSigns(D){if(D.ws||!D.G)return;D.ws=true;let seed=23;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const W=['居酒屋','焼肉','ラーメン','カラオケ','歯科','眼科','美容室','英会話','ネイル','整体','中華料理','寿司','牛丼','ゲームセンター','漫画','古着','薬局','質屋','不動産','カフェ','バー','麻雀','ホテル','クリニック','学習塾','ダンス','ジム','携帯ショップ','靴','時計'];
+  const C=[['#e53935','#fff'],['#fdd835','#111'],['#1e88e5','#fff'],['#ffffff','#c62828'],['#43a047','#fff'],['#212121','#ffeb3b'],['#fb8c00','#fff'],['#8e24aa','#fff'],['#00897b','#fff'],['#f5f5f5','#1a237e']];
+  const tex=[];for(let i=0;i<24;i++){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');const[bg,fg]=C[i%C.length];g.fillStyle=bg;g.fillRect(0,0,512,128);g.fillStyle=fg;g.font='900 76px "Noto Sans JP",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(W[(i*7)%W.length],256,68,470);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=6;g.strokeRect(3,3,506,122);
+    const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;t.anisotropy=4;tex.push(new T3.MeshStandardMaterial({map:t,emissiveMap:t,emissive:col('#ffffff'),emissiveIntensity:.15,roughness:.4}))}D.wsM=tex;
+  const geo=new T3.BoxGeometry(1,1,.18);const per=tex.map(()=>[]);const m4=new T3.Matrix4(),q=new T3.Quaternion(),e=new T3.Euler(),v=new T3.Vector3(),sc=new T3.Vector3();
+  const obs=OB.filter(o=>o.t===2&&o.tk===D.id&&o.top>7&&Math.hypot(o.x-TKC.x+94,o.z-TKC.z+164)<520);
+  for(const o of obs){const P=o.P,n=P.length>>1;const walls=[];for(let i=0,j=n-1;i<n;j=i++){const ax=P[2*j],az=P[2*j+1],bx=P[2*i],bz=P[2*i+1],L=Math.hypot(bx-ax,bz-az);if(L<4.5)continue;let nx=(bz-az)/L,nz=-(bx-ax)/L;const mx=(ax+bx)/2,mz=(az+bz)/2;if(tkIn(P,mx+nx*.5,mz+nz*.5)){nx=-nx;nz=-nz}if(obstPen(mx+nx*4,mz+nz*4))continue;walls.push({ax,az,bx,bz,L,nx,nz})}
+    walls.sort((a,b)=>b.L-a.L);for(const w of walls.slice(0,2)){const floors=Math.min(7,Math.floor((o.top-3.5)/3.3));for(let f=1;f<=floors;f++){if(rnd()<.35)continue;const sw=Math.min(w.L*.85,3+rnd()*6),sh=1+rnd()*1.3,t=.1+rnd()*.8;
+        const x=w.ax+(w.bx-w.ax)*t,z=w.az+(w.bz-w.az)*t,cx=Math.max(sw/2,Math.min(w.L-sw/2,t*w.L))/w.L,px=w.ax+(w.bx-w.ax)*cx+w.nx*.12,pz=w.az+(w.bz-w.az)*cx+w.nz*.12;
+        per[(rnd()*tex.length)|0].push([px,3.6+f*3.3-1.6,pz,sw,sh,Math.atan2(w.nx,w.nz)])}}}
+  per.forEach((L,i)=>{if(!L.length)return;const m=new T3.InstancedMesh(geo,tex[i],L.length);L.forEach((a,k)=>{e.set(0,a[5],0);q.setFromEuler(e);m4.compose(v.set(a[0],a[1],a[2]),q,sc.set(a[3],a[4],1));m.setMatrixAt(k,m4)});m.castShadow=true;m.receiveShadow=true;D.grp.add(m)})}
+{const ms=mapStep;mapStep=function(){ms.apply(this,arguments);const on=AREA==='tokyo'&&!!TK;tkShadow(on);if(!on)return;try{tkWallSigns(TK);tkLightPools(TK)}catch(e){if(!window.__tkE4){window.__tkE4=1;console.warn('tkl',e)}}
+  const nt=TKU.night.value;if(TK.pools)TK.pools.opacity=nt*.85;if(TK.wsM)for(const m of TK.wsM)m.emissiveIntensity=.15+nt*1.4;if(UP.mat&&UP.mat.uniforms.bloomS)UP.mat.uniforms.bloomS.value=.3+nt*.7;
+  if(UP.mat&&UP.mat.uniforms.aoS)UP.mat.uniforms.aoS.value=1.1}}
+{const sa=setArea;setArea=function(a){sa(a);if(a!=='tokyo'){if(UP.mat&&UP.mat.uniforms.bloomS)UP.mat.uniforms.bloomS.value=0;if(UP.mat&&UP.mat.uniforms.aoS)UP.mat.uniforms.aoS.value=.85}}}
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;

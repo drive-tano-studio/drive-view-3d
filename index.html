@@ -830,8 +830,8 @@ const _CT={};
 function flakeN(){if(_CT.f)return _CT.f;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),im=g.createImageData(256,256);for(let i=0;i<256*256;i++){const a=Math.random()*6.283,r=Math.random()*.55;im.data[i*4]=128+Math.cos(a)*r*127;im.data[i*4+1]=128+Math.sin(a)*r*127;im.data[i*4+2]=255;im.data[i*4+3]=255}g.putImageData(im,0,0);
   const t=new T3.CanvasTexture(c);t.wrapS=t.wrapT=T3.RepeatWrapping;t.repeat.set(14,14);return _CT.f=t}
 // lathe uv: u = round the tyre, v = across the profile (tread in the middle); bump: grooves round + sipes across; colour: rubber, sidewall lettering band
-function treadT(){if(_CT.t)return _CT.t;const mk=(bump)=>{const c=document.createElement('canvas');c.width=1024;c.height=128;const g=c.getContext('2d');g.fillStyle=bump?'#fff':'#1f2022';g.fillRect(0,0,1024,128);
-    const t0=50,t1=78;if(!bump){g.fillStyle='#252628';g.fillRect(0,t0,1024,t1-t0);g.fillStyle='rgba(255,255,255,.05)';for(const y of[22,106])for(let x=0;x<1024;x+=128)g.fillRect(x+10,y-3,70,6)}
+function treadT(){if(_CT.t)return _CT.t;const mk=(bump)=>{const c=document.createElement('canvas');c.width=1024;c.height=128;const g=c.getContext('2d');g.fillStyle=bump?'#fff':'#2d2e31';g.fillRect(0,0,1024,128);
+    const t0=50,t1=78;if(!bump){g.fillStyle='#343538';g.fillRect(0,t0,1024,t1-t0);g.fillStyle='rgba(255,255,255,.12)';for(const y of[22,106])for(let x=0;x<1024;x+=128)g.fillRect(x+10,y-3,70,6)}
     g.fillStyle=bump?'#222':'#121314';for(const y of[t0+7,t0+14,t1-14,t1-7])g.fillRect(0,y-1,1024,2.4);
     for(let x=0;x<1024;x+=16){g.save();g.translate(x,0);g.fillRect(0,t0,2,9);g.fillRect(6,t1-9,2,9);g.fillRect(3,t0+16,2,t1-t0-32);g.restore()}
     const t=new T3.CanvasTexture(c);t.wrapS=T3.RepeatWrapping;t.anisotropy=4;if(!bump)t.encoding=T3.sRGBEncoding;return t};return _CT.t=[mk(false),mk(true)]}
@@ -1048,8 +1048,8 @@ function buildCar(S,paintHex){
     const cal=mesh(calG,calM,tw/2-.15,rr*.55,-rr*.3);cal.rotation.x=-.5;const bm=stdm({color:rimM.color,metalness:.85,roughness:.5,transparent:true,opacity:0,depthWrite:false});spin.add(new T3.Mesh(new T3.CircleGeometry(rr*.96,40).rotateY(Math.PI/2).translate(tw/2-.03,0,0),bm));
     piv.add(spin,mesh(discG,discM),cal);root.add(piv);wheels.push({piv,spin,f,blur:bm,n:S.spokes,rim:spin.children[1]})}
   // ---- contact shadow: dark core under the car, soft falloff ----
-  const blob=new T3.Mesh(new T3.PlaneGeometry(S.W*1.2,S.L*1.06).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({transparent:true,depthWrite:false,map:blobT,polygonOffset:true,polygonOffsetFactor:-2}));blob.position.y=.045;blob.renderOrder=2;
-  { const tm=new T3.MeshBasicMaterial({transparent:true,depthWrite:false,map:blobT,opacity:.95,polygonOffset:true,polygonOffsetFactor:-3});for(const z of wz)for(const s2 of[-1,1]){const t=new T3.Mesh(new T3.PlaneGeometry(S.tw*1.7,R*1.1).rotateX(-Math.PI/2),tm);t.position.set(s2*(S.trk/2+S.tw*.1),.05,z);t.renderOrder=3;root.add(t)}}// a dark spot under each tyre
+  const blob=new T3.Mesh(new T3.PlaneGeometry(S.W*1.2,S.L*1.06).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({transparent:true,depthWrite:false,map:blobT,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-10}));blob.position.y=.075;blob.renderOrder=2;
+  { const tm=new T3.MeshBasicMaterial({transparent:true,depthWrite:false,map:blobT,opacity:.95,polygonOffset:true,polygonOffsetFactor:-3});for(const z of wz)for(const s2 of[-1,1]){const t=new T3.Mesh(new T3.PlaneGeometry(S.tw*1.7,R*1.1).rotateX(-Math.PI/2),tm);t.position.set(s2*(S.trk/2+S.tw*.1),.08,z);t.renderOrder=3;root.add(t)}}// a dark spot under each tyre
   const eye=C.open?top(za-1)+DROP+.42:C.h-.2;
   // light actually thrown on the road: a soft head beam and a red glow behind
   const beam=new T3.SpotLight(col('#fff2dc'),2.4,42,.45,.55,1.4),bt=new T3.Object3D();beam.position.set(0,HLp.cy,HL-.15);bt.position.set(0,0,HL+14);beam.target=bt;body.add(beam,bt);
@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-25e',d:'12月25日（5）',t:['車：白い車体の白飛びを抑え、映り込みを控えめに（曲面が影と反射で分かる）。タイヤを少し明るく、車の下の影を濃く','運転する人の座る高さを下げました','建物：窓の中身（空の映り込み・カーテン・暗い部屋・開いた窓）、窓台、雨だれ、柱、梁、屋上の縁、配管、換気口','1階：お店のガラスの中、入口のドア、日よけ（庇）','建物ごとに窓や模様の位置を少しずつずらしました']},
  {v:'2026-12-25d',d:'12月25日（4）',t:['窓が壁より奥に引っ込んで見えるように（斜めから見ると窓の横や窓台が見え、日の当たり方で影ができます）','外壁の質感と凹凸を強く（近くで見るとしっくい・コンクリート・タイルだと分かる）','車やガラスに、まわりの渋谷のビルが映り込むように','街路樹を、枝分かれして葉の房が付いた木に変え、根元に植え込みを']},
  {v:'2026-12-25c',d:'12月25日（3）',t:['渋谷の光と影：高いビルの長くくっきりした影、建物のすき間の陰、明るい看板や街灯のにじむ光（画質「中」以上）','ビルの壁に、たくさんのお店の看板（夜は光る）','夜は街灯の下が明るく照らされます','道路を少し濃く、光が映り込むように']},
  {v:'2026-12-25b',d:'12月25日（2）',t:['渋谷の通りを本物の東京に近く：横断歩道（しま模様）、街路樹、街灯、信号、白いガードレール、屋上の大きな広告看板と大型ビジョン、遠くがかすむ空気感']},
@@ -6225,7 +6226,7 @@ window.ico=ico;
       mB.color.copy(envH.material.color).multiplyScalar(.55+.25*day);mW.color.setRGB(1,.82,.55).multiplyScalar(.15+1.4*(1-day));mS.color.copy(fc).lerp(new T3.Color(1,1,1),.6).multiplyScalar(.4+1.9*day);for(const s of soft)s.visible=day>.15}
     return f0(sc,...a)}}
 // ---- paint: deeper base, sharper clear coat, stronger reflections (player car, traffic, parked cars) ----
-{const up=m=>{if(!m||!m.isMeshPhysicalMaterial||!m.userData||m.userData.__gl2||m.transparent)return;if(m.clearcoat>=.9&&m.metalness<.9){m.roughness=Math.min(m.roughness,.1);m.clearcoat=1;m.clearcoatRoughness=0;m.envMapIntensity=Math.max(m.envMapIntensity||1,3.2);m.metalness=Math.max(m.metalness,.72);if(m.reflectivity!==undefined)m.reflectivity=1;m.userData.__gl2=1;m.needsUpdate=true}};
+{const up=m=>{if(!m||!m.isMeshPhysicalMaterial||!m.userData||m.userData.__gl2||m.transparent)return;if(m.clearcoat>=.9&&m.metalness<.9){const hsl={};m.color.getHSL(hsl);if(hsl.l>.8)m.color.setHSL(hsl.h,hsl.s,.74);m.roughness=Math.min(Math.max(m.roughness,.26),.34);m.clearcoat=1;m.clearcoatRoughness=.07;m.envMapIntensity=1.05;m.metalness=Math.min(Math.max(m.metalness,.12),.4);if(m.normalMap&&m.normalScale)m.normalScale.multiplyScalar(.3);if(m.reflectivity!==undefined)m.reflectivity=.5;m.userData.__gl2=1;m.needsUpdate=true}};
   setInterval(()=>{scene.traverse(o=>{if(o.isMesh&&o.material&&!(o.material.userData&&o.material.userData.__gl2)){const M=Array.isArray(o.material)?o.material:[o.material];for(const m of M)up(m)}})},3000)}
 
 // ================= admin: money at the counter limit, and a 「見守り」 tab in the Messages app (only the admin sees it) =================
@@ -6590,13 +6591,13 @@ let TKWT=null;function tkWallTex(){if(TKWT)return TKWT;const L=new T3.TextureLoa
   return TKWT={pl:t('plaster_diff'),plN:t('plaster_nor'),co:t('concrete_diff'),coN:t('concrete_nor'),br:t('brick_diff'),brN:t('brick_nor'),rf:t('roof_diff'),rfN:t('roof_nor')}}
 function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.82,metalness:0,side:T3.FrontSide});
   m.onBeforeCompile=sh=>{sh.uniforms.uNight=TKU.night;sh.uniforms.uUl=TKU.ul;sh.uniforms.uTx=TKU.tx;sh.uniforms.uSun=TKU.sun;{const W=tkWallTex();for(const k in W)sh.uniforms['t_'+k]={value:W[k]}}
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 bst;varying vec2 vB;varying vec3 vWP;varying vec3 vWw;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=bst;vWP=transformed;vWw=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight,uUl,uTx;uniform vec3 uSun;varying vec3 vWw;float tkWS=0.,tkRev=0.;uniform sampler2D t_pl,t_plN,t_co,t_coN,t_br,t_brN,t_rf,t_rfN;varying vec2 vB;varying vec3 vWP;float tkWin=0.,tkGl=0.;vec3 tkEm=vec3(0.),tkN=vec3(0.,0.,1.),tkT=vec3(1.,0.,0.),tkBt=vec3(0.,1.,0.),tkWN=vec3(0.,1.,0.);vec3 tkL(vec3 c){return pow(c,vec3(2.2));}float tkH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 bst;attribute float bh;varying float vBH;varying vec2 vB;varying vec3 vWP;varying vec3 vWw;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBH=bh;vB=bst;vWP=transformed;vWw=(modelMatrix*vec4(transformed,1.)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight,uUl,uTx;uniform vec3 uSun;varying vec3 vWw;varying float vBH;float tkWS=0.,tkRev=0.;uniform sampler2D t_pl,t_plN,t_co,t_coN,t_br,t_brN,t_rf,t_rfN;varying vec2 vB;varying vec3 vWP;float tkWin=0.,tkGl=0.;vec3 tkEm=vec3(0.),tkN=vec3(0.,0.,1.),tkT=vec3(1.,0.,0.),tkBt=vec3(0.,1.,0.),tkWN=vec3(0.,1.,0.);vec3 tkL(vec3 c){return pow(c,vec3(2.2));}float tkH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
     .replace('#include <color_fragment>',`#include <color_fragment>
   vec3 wn=normalize(cross(dFdx(vWP),dFdy(vWP)));float st=floor(vB.x*255.+.5),sd=floor(vB.y*255.+.5);float win=0.,gl=0.;vec3 em=vec3(0.);
   if(abs(wn.y)<.45){vec2 ax=normalize(vec2(-wn.z,wn.x));float u=dot(vWP.xz,ax),v=vWP.y;
     float fh=st==3.?2.9:st==0.?3.9:3.4,cw=st==0.?1.5:st==3.?2.7:st==2.?2.3:2.;
-    vec2 c=vec2(u/cw,v/fh),f=fract(c),id=floor(c);float rnd=tkH(id+sd*.37);
+    vec2 c=vec2((u+sd*.731)/cw,v/fh),f=fract(c),id=floor(c);float rnd=tkH(id+sd*.37);
     vec3 tn=vec3(0.,0.,1.);if(uTx>.5){vec2 tu=vec2(-u,v);
       if(st==2.&&sd>150.){vec2 q=tu/1.5;diffuseColor.rgb=mix(diffuseColor.rgb,tkL(texture2D(t_br,q).rgb)*vec3(1.9,1.75,1.7),.88);tn=texture2D(t_brN,q).xyz*2.-1.;}
       else if(st==2.||st==3.){vec2 q=tu/2.4;diffuseColor.rgb*=pow(tkL(texture2D(t_pl,q).rgb)/vec3(.443,.399,.341),vec3(1.4))*vec3(.98,1.,1.04);tn=texture2D(t_plN,q).xyz*2.-1.;tn.xy*=1.15;}
@@ -6622,6 +6623,33 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
       float fe=min(min(g.x-Rc.x,Rc.y-g.x)*cw,min(g.y-Rc.z,Rc.w-g.y)*fh);if(tkRev<.5&&fe<.05){win=0.;diffuseColor.rgb=vec3(.2,.21,.22);}}
     tkN=mix(tn,vec3(0.,0.,1.),clamp(win*1.5,0.,1.));tkWN=wn;
     vec3 glass=mix(vec3(.07,.09,.12),vec3(.2,.25,.31),rnd*.7);
+    float roofE=vBH-v;bool top=roofE<.75&&vBH>3.;
+    if(uTx>.5&&aa<.7){
+      float h4=tkH(id*2.31+sd*.17+1.7);
+      // what is behind each window: sky reflection, curtains, a dark room, an open window, or plain glass
+      if(h4<.28){float gy=fract(c.y);glass=mix(glass,vec3(.36,.47,.6),.55+.35*gy);}
+      else if(h4<.46){vec3 cu=mix(vec3(.74,.7,.62),vec3(.83,.82,.79),tkH(id+5.));float fold=.85+.15*sin(f.x*60.);glass=mix(glass,cu*fold,.85);}
+      else if(h4<.62){glass*=.35;}
+      else if(h4<.68){glass=vec3(.025,.025,.03);}
+      // sill under the window, rain streaks below it
+      vec4 Rw=st==1.?vec4(.03,.97,.36,.9):st==2.?vec4(.14,.86,.3,.88):st==3.?vec4(.28,.72,.4,.82):vec4(.05,.95,.06,.97);
+      if(win<.5&&st>.5&&st<3.5&&f.x>Rw.x-.03&&f.x<Rw.y+.03){if(f.y<Rw.z&&f.y>Rw.z-.06)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.62,.6),.8);
+        else if(f.y<Rw.z-.06){float stk=tkH(vec2(floor(f.x*22.)+id.x*31.,id.y+sd));diffuseColor.rgb*=1.-.22*stk*smoothstep(Rw.z-.6,Rw.z-.06,f.y);}}
+      // pillars and floor beams
+      float pk=3.+mod(sd,3.);if(st>.5&&st<2.5&&mod(id.x,pk)<.5&&f.x<.16){win=0.;diffuseColor.rgb*=1.07;}
+      if(st>.5&&st<3.5&&f.y<.07&&v>.4){diffuseColor.rgb*=.8;}
+      // drain pipe and small vents
+      float pu=fract((u+sd*3.1)/19.);if(pu<.009&&!top){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.34,.35),.85);win=0.;}
+      if(win<.5&&tkH(id+sd*.91+9.)>.9&&f.x>.78&&f.x<.92&&f.y>.6&&f.y<.75)diffuseColor.rgb=vec3(.18,.19,.2);
+      // shop fronts on the ground floor: big glass with the shop inside, a door, a shade above
+      if(id.y<.5&&st<2.5&&v>.35){float dh=tkH(vec2(id.x,sd)+3.3);
+        if(win>.5){glass=mix(vec3(.55,.45,.32),vec3(.3,.36,.42),tkH(vec2(id.x,sd)))*(.55+.45*f.y);if(fract(f.y*4.)<.06)glass*=.6;
+          if(dh<.25&&f.x>.3&&f.x<.7){glass=vec3(.12,.13,.14)*(f.y>.72?.6:1.);if(abs(f.x-.5)<.012)glass=vec3(.5);if(f.x>.62&&f.x<.65&&abs(f.y-.4)<.08)glass=vec3(.7);}}
+        else if(f.y>.78){vec3 aw=mix(vec3(.55,.12,.1),vec3(.12,.25,.45),step(.5,tkH(vec2(sd,3.))));diffuseColor.rgb=mix(diffuseColor.rgb,aw,.85*step(.82,f.y)*step(f.y,.97));}}
+    }
+    // the roof edge: a coping band with a shadow line under it
+    if(top&&abs(wn.y)<.45){win=0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.66,.64),.75);}else if(roofE<1.05&&vBH>3.)diffuseColor.rgb*=.7;
+    diffuseColor.rgb*=1.-.18*(1.-smoothstep(0.,1.4,v))*(.6+.4*tkH(vec2(floor(u*3.),sd)));
     diffuseColor.rgb=mix(diffuseColor.rgb,glass*(1.-tkWS*.55),win*(1.-aa*.35));
     float lit=mix(step(.6,tkH(id*1.73+sd+3.1)),.4,aa)*win;em=mix(vec3(1.,.72,.42),vec3(.75,.86,1.),step(.62,rnd))*lit*uNight*(.12+.22*rnd);
     if(id.y<.5&&st<2.5&&v>.35)em=mix(vec3(1.,.82,.55),vec3(.75,.9,1.),step(.5,rnd))*win*mix(.08,.55,uNight);
@@ -6642,7 +6670,7 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
   tkWin=win;tkGl=gl;tkEm=em;`)
     .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.07,tkWin);metalnessFactor=mix(metalnessFactor,.12+.5*tkGl,tkWin);')
     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=tkEm;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(uTx>.5&&tkN.z<.999){vec3 pn=normalize(tkT*tkN.x*.85+tkBt*tkN.y*.85+tkWN*tkN.z);normal=normalize((viewMatrix*vec4(pn,0.)).xyz);}')};
-  m.customProgramCacheKey=()=>'tkbld3';return m}
+  m.customProgramCacheKey=()=>'tkbld4';return m}
 const TKPAL=[['#6f7882','#59626c','#838c95','#4c545d','#6d7670'],['#b9b4aa','#9fa2a4','#c4bcae','#948e85','#cfcac2','#8a9096','#a8957d','#8c7b6b'],['#d2cab9','#c2b097','#b0a698','#dcd5c9','#a18b74','#c3bdb3','#b49f8a','#8f8478'],['#ddd5c7','#cdbfa8','#b9ac98','#e4e0d8','#a99c8d','#857a6e','#c5baae'],['#a3a6a9','#8f9498','#b1ada5']];
 const tkStyle=(u,hh)=>u===7?4:u===5||hh<8?3:(hh>=40&&(u===1||u===2||u===0||u===6))?0:(u===3||u===4)?2:(u===1||u===2||u===6)?1:hh>=12?1:2;
 let TKTEX=null;function tkTex(){if(TKTEX)return TKTEX;
@@ -6652,17 +6680,17 @@ let TKTEX=null;function tkTex(){if(TKTEX)return TKTEX;
 function tkBuild(id,D){const{M,A}=D,grp=new T3.Group();grp.visible=false;scene.add(grp);const q=M.q,X0=TKC.x,Z0=TKC.z;
   const V=A(M.bv,Int16Array),I=A(M.bi,Uint16Array),F=A(M.bf,Int16Array);
   // buildings, grouped in 200 m squares so that only what is on screen is drawn
-  const CH=new Map();let vo=0,io=0,fo=0;const foots=[];
+  const CH=new Map();let vo=0,io=0,fo=0;const foots=[],BH=new Uint8Array(M.b.length);
   for(let i=0;i<M.b.length;i++){const[nv,ni,hh,u,stc,nf,name]=M.b[i];let cx=0,cz=0;for(let k=0;k<nf;k++){cx+=F[(fo+k)*2];cz+=F[(fo+k)*2+1]}cx=cx/nf*q;cz=cz/nf*q;
     const key=Math.floor(cx/200)+','+Math.floor(cz/200);let c=CH.get(key);if(!c)CH.set(key,c={b:[],nv:0,ni:0});c.b.push([vo,nv,io,ni,u,hh,i]);c.nv+=nv;c.ni+=ni;
-    let my=0;for(let k=0;k<nv;k++){const y=V[(vo+k)*3+1];if(y>my)my=y}foots.push({o:fo,n:nf,cx,cz,h:my*q,name});vo+=nv;io+=ni;fo+=nf}
+    let my=0;for(let k=0;k<nv;k++){const y=V[(vo+k)*3+1];if(y>my)my=y}BH[i]=Math.min(255,Math.round(my*q));foots.push({o:fo,n:nf,cx,cz,h:my*q,name});vo+=nv;io+=ni;fo+=nf}
   const mat=tkBldMat();
-  for(const c of CH.values()){let mx=0,mz=0,nn=0;for(const[v0,nv]of c.b)for(let k=0;k<nv;k+=7){mx+=V[(v0+k)*3]*q;mz+=V[(v0+k)*3+2]*q;nn++}mx=Math.round(mx/nn);mz=Math.round(mz/nn);const P=new Float32Array(c.nv*3),C=new Uint8Array(c.nv*3),S=new Uint8Array(c.nv*2),Ix=new Uint32Array(c.ni);let pv=0,pi=0;
+  for(const c of CH.values()){let mx=0,mz=0,nn=0;for(const[v0,nv]of c.b)for(let k=0;k<nv;k+=7){mx+=V[(v0+k)*3]*q;mz+=V[(v0+k)*3+2]*q;nn++}mx=Math.round(mx/nn);mz=Math.round(mz/nn);const P=new Float32Array(c.nv*3),C=new Uint8Array(c.nv*3),S=new Uint8Array(c.nv*2),HB=new Uint8Array(c.nv),Ix=new Uint32Array(c.ni);let pv=0,pi=0;
     for(const[v0,nv,i0,ni,u,hh,bi]of c.b){const st=tkStyle(u,hh),pal=TKPAL[st],sd=(bi*2654435761>>>0)%997,cc=col(pal[sd%pal.length]).offsetHSL(0,0,((sd%13)-6)*.008);
       const r=Math.round(cc.r*255),g=Math.round(cc.g*255),b=Math.round(cc.b*255);
-      for(let k=0;k<nv;k++){const s3=(v0+k)*3,d=(pv+k)*3;P[d]=V[s3]*q-mx;P[d+1]=V[s3+1]*q;P[d+2]=V[s3+2]*q-mz;C[d]=r;C[d+1]=g;C[d+2]=b;S[(pv+k)*2]=st;S[(pv+k)*2+1]=sd&255}
+      for(let k=0;k<nv;k++){const s3=(v0+k)*3,d=(pv+k)*3;P[d]=V[s3]*q-mx;P[d+1]=V[s3+1]*q;P[d+2]=V[s3+2]*q-mz;C[d]=r;C[d+1]=g;C[d+2]=b;S[(pv+k)*2]=st;S[(pv+k)*2+1]=sd&255;HB[pv+k]=BH[bi]}
       for(let k=0;k<ni;k++)Ix[pi+k]=I[i0+k]+pv;pv+=nv;pi+=ni}
-    const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(P,3));g.setAttribute('color',new T3.BufferAttribute(C,3,true));g.setAttribute('bst',new T3.BufferAttribute(S,2,true));g.setIndex(new T3.BufferAttribute(Ix,1));g.computeBoundingSphere();
+    const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(P,3));g.setAttribute('color',new T3.BufferAttribute(C,3,true));g.setAttribute('bst',new T3.BufferAttribute(S,2,true));g.setAttribute('bh',new T3.BufferAttribute(HB,1,false));g.setIndex(new T3.BufferAttribute(Ix,1));g.computeBoundingSphere();
     const m=new T3.Mesh(g,mat);m.position.set(X0+mx,0,Z0+mz);m.castShadow=true;m.receiveShadow=true;grp.add(m)}
   // ground, roads and pavements
   const T=tkTex(),R0=M.rad+260;
@@ -6983,8 +7011,8 @@ function tkStreets(D){if(D.st2||!D.G)return;D.st2=true;const G=tkGraph(D),grp=ne
 // a wide, sharp shadow area so towers throw their shadows across the streets
 let TKSH=null;
 {const ps=placeSun;placeSun=function(p){ps.apply(this,arguments);if(AREA!=='tokyo')return;sun.position.copy(sun.target.position).addScaledVector(SUNDIR,700)}}
-function tkShadow(on){const c=sun.shadow.camera;if(on){if(TKSH)return;TKSH={l:c.left,r:c.right,t:c.top,b:c.bottom,n:c.near,f:c.far,m:sun.shadow.mapSize.x,bias:sun.shadow.bias,nb:sun.shadow.normalBias};const ext=GFXQ==='lo'?90:150,m=GFXQ==='lo'?1024:GFXQ==='mid'?2048:4096;
-    Object.assign(c,{left:-ext,right:ext,top:ext,bottom:-ext,near:100,far:1500});sun.shadow.mapSize.set(m,m);sun.shadow.bias=-.0006;sun.shadow.normalBias=.05}
+function tkShadow(on){const c=sun.shadow.camera;if(on){if(TKSH)return;TKSH={l:c.left,r:c.right,t:c.top,b:c.bottom,n:c.near,f:c.far,m:sun.shadow.mapSize.x,bias:sun.shadow.bias,nb:sun.shadow.normalBias};const ext=GFXQ==='lo'?80:115,m=GFXQ==='lo'?1024:GFXQ==='mid'?2048:4096;
+    Object.assign(c,{left:-ext,right:ext,top:ext,bottom:-ext,near:100,far:1500});sun.shadow.mapSize.set(m,m);sun.shadow.bias=-.0005;sun.shadow.normalBias=.035}
   else{if(!TKSH)return;Object.assign(c,{left:TKSH.l,right:TKSH.r,top:TKSH.t,bottom:TKSH.b,near:TKSH.n,far:TKSH.f});sun.shadow.mapSize.set(TKSH.m,TKSH.m);sun.shadow.bias=TKSH.bias;sun.shadow.normalBias=TKSH.nb;TKSH=null}
   c.updateProjectionMatrix();if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}R.shadowMap.needsUpdate=true}
 // glow around bright things (signs, lamps, lit windows, low sun on glass) inside the post pass
@@ -7001,12 +7029,15 @@ function tkWallSigns(D){if(D.ws||!D.G)return;D.ws=true;let seed=23;const rnd=()=
   const C=[['#e53935','#fff'],['#fdd835','#111'],['#1e88e5','#fff'],['#ffffff','#c62828'],['#43a047','#fff'],['#212121','#ffeb3b'],['#fb8c00','#fff'],['#8e24aa','#fff'],['#00897b','#fff'],['#f5f5f5','#1a237e']];
   const tex=[];for(let i=0;i<24;i++){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');const[bg,fg]=C[i%C.length];g.fillStyle=bg;g.fillRect(0,0,512,128);g.fillStyle=fg;g.font='900 76px "Noto Sans JP",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(W[(i*7)%W.length],256,68,470);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=6;g.strokeRect(3,3,506,122);
     const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;t.anisotropy=4;tex.push(new T3.MeshStandardMaterial({map:t,emissiveMap:t,emissive:col('#ffffff'),emissiveIntensity:.15,roughness:.4}))}D.wsM=tex;
-  const geo=new T3.BoxGeometry(1,1,.18);const per=tex.map(()=>[]);const m4=new T3.Matrix4(),q=new T3.Quaternion(),e=new T3.Euler(),v=new T3.Vector3(),sc=new T3.Vector3();
+  const geo=new T3.BoxGeometry(1,1,.18);const per=tex.map(()=>[]),CAN=[];const m4=new T3.Matrix4(),q=new T3.Quaternion(),e=new T3.Euler(),v=new T3.Vector3(),sc=new T3.Vector3();
   const obs=OB.filter(o=>o.t===2&&o.tk===D.id&&o.top>7&&Math.hypot(o.x-TKC.x+94,o.z-TKC.z+164)<520);
   for(const o of obs){const P=o.P,n=P.length>>1;const walls=[];for(let i=0,j=n-1;i<n;j=i++){const ax=P[2*j],az=P[2*j+1],bx=P[2*i],bz=P[2*i+1],L=Math.hypot(bx-ax,bz-az);if(L<4.5)continue;let nx=(bz-az)/L,nz=-(bx-ax)/L;const mx=(ax+bx)/2,mz=(az+bz)/2;if(tkIn(P,mx+nx*.5,mz+nz*.5)){nx=-nx;nz=-nz}if(obstPen(mx+nx*4,mz+nz*4))continue;walls.push({ax,az,bx,bz,L,nx,nz})}
-    walls.sort((a,b)=>b.L-a.L);for(const w of walls.slice(0,2)){const floors=Math.min(7,Math.floor((o.top-3.5)/3.3));for(let f=1;f<=floors;f++){if(rnd()<.35)continue;const sw=Math.min(w.L*.85,3+rnd()*6),sh=1+rnd()*1.3,t=.1+rnd()*.8;
+    walls.sort((a,b)=>b.L-a.L);for(const w of walls.slice(0,2)){if(rnd()<.7){const cw2=Math.min(w.L*.7,3+rnd()*5),t2=.2+rnd()*.6,cx2=Math.max(cw2/2,Math.min(w.L-cw2/2,t2*w.L))/w.L;CAN.push([w.ax+(w.bx-w.ax)*cx2+w.nx*.55,w.az+(w.bz-w.az)*cx2+w.nz*.55,Math.atan2(w.nx,w.nz),cw2,(rnd()*6)|0])}const floors=Math.min(7,Math.floor((o.top-3.5)/3.3));for(let f=1;f<=floors;f++){if(rnd()<.35)continue;const sw=Math.min(w.L*.85,3+rnd()*6),sh=1+rnd()*1.3,t=.1+rnd()*.8;
         const x=w.ax+(w.bx-w.ax)*t,z=w.az+(w.bz-w.az)*t,cx=Math.max(sw/2,Math.min(w.L-sw/2,t*w.L))/w.L,px=w.ax+(w.bx-w.ax)*cx+w.nx*.12,pz=w.az+(w.bz-w.az)*cx+w.nz*.12;
         per[(rnd()*tex.length)|0].push([px,3.6+f*3.3-1.6,pz,sw,sh,Math.atan2(w.nx,w.nz)])}}}
+  // shade canopies over the shop entrances
+  if(CAN.length){const cg=new T3.BoxGeometry(1,.12,1.1);cg.rotateX(.12);const cm=new T3.InstancedMesh(cg,new T3.MeshStandardMaterial({roughness:.7}),CAN.length);const CC=['#8f1d1d','#1f4e79','#2f5d34','#6b5b3e','#3a3a3a','#a0522d'].map(c=>col(c));
+    CAN.forEach((a,k)=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],3.05,a[1]),q,sc.set(a[3],1,1));cm.setMatrixAt(k,m4);cm.setColorAt(k,CC[a[4]])});cm.castShadow=true;cm.receiveShadow=true;D.grp.add(cm)}
   per.forEach((L,i)=>{if(!L.length)return;const m=new T3.InstancedMesh(geo,tex[i],L.length);L.forEach((a,k)=>{e.set(0,a[5],0);q.setFromEuler(e);m4.compose(v.set(a[0],a[1],a[2]),q,sc.set(a[3],a[4],1));m.setMatrixAt(k,m4)});m.castShadow=true;m.receiveShadow=true;D.grp.add(m)})}
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);const on=AREA==='tokyo'&&!!TK;tkShadow(on);if(!on)return;try{tkWallSigns(TK);tkLightPools(TK)}catch(e){if(!window.__tkE4){window.__tkE4=1;console.warn('tkl',e)}}
   const nt=TKU.night.value;if(TK.pools)TK.pools.opacity=nt*.85;if(TK.wsM)for(const m of TK.wsM)m.emissiveIntensity=.15+nt*1.4;if(UP.mat&&UP.mat.uniforms.bloomS)UP.mat.uniforms.bloomS.value=.3+nt*.7;
@@ -7020,6 +7051,10 @@ function tkReflect(on){if(!on){if(TKENV){TKENV.dispose();TKENV=null;if(typeof en
   TKCUBE.cam.position.set(P.x,2.2,P.z);TKCUBE.at=[P.x,P.z];const rtPrev=R.getRenderTarget();try{TKCUBE.cam.update(R,scene)}catch(e){}R.setRenderTarget(rtPrev);for(const o of hid)o.visible=true;
   try{const n=pmg.fromCubemap(TKCUBE.rt.texture);if(TKENV)TKENV.dispose();TKENV=n;scene.environment=n.texture}catch(e){}}
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);const on=AREA==='tokyo'&&!!TK&&GFXQ!=='lo';TKU.sun.value.copy(SUNDIR);try{tkReflect(on)}catch(e){}}}
+
+{const sp=seatPerson;seatPerson=function(){sp.apply(this,arguments);if(mode==='drive'&&HUM&&CAR&&CAR.drv&&PERS&&PERS.g){const up=new T3.Vector3(0,1,0).applyQuaternion(CAR.body.getWorldQuaternion(new T3.Quaternion()));PERS.g.position.addScaledVector(up,-.17);PERS.g.updateMatrixWorld(true)}}}
+// less grain in the contact shading; tighter shadow area for crisp, steady car shadows
+{const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA==='tokyo'&&UP.mat&&UP.mat.uniforms.aoS)UP.mat.uniforms.aoS.value=.8}}
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;

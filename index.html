@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-24h',d:'12月24日（8）',t:['歩道や広場の地面を少し暗くして、白っぽさを抑えました','車の塗装のつやをさらに強く：映り込みをもっと明るく、くっきり']},
  {v:'2026-12-24g',d:'12月24日（7）',t:['カメラは「自由」が基本に（ドラッグで好きな向きに。勝手に戻りません）','画面上のボタンが、時刻や管理者マークと重ならないように']},
  {v:'2026-12-24f',d:'12月24日（6）',t:['最初のキャラクター作りの時だけ、すべての服と色を無料で選べます（選んだ服と色はそのまま自分の物に）','そのあとは、持っている服と色だけで着替え。新しい服や色は街の洋服屋で買えます']},
  {v:'2026-12-24e',d:'12月24日（5）',t:['ほかのプレイヤーのリアクション・しゃがみ・ジャンプ・パンチ・転ぶ動きも見えるように。位置の送る間隔も短くしました','ほかのプレイヤーにパンチを当てると、相手は少しの間転びます（ダメージはなし）','カメラは「追従」が基本に。ドラッグで回しても、歩き出すと後ろに戻ります','画面の上に、カメラ・画質・音・マップのボタン']},
@@ -6213,7 +6214,7 @@ window.ico=ico;
       mB.color.copy(envH.material.color).multiplyScalar(.55+.25*day);mW.color.setRGB(1,.82,.55).multiplyScalar(.15+1.4*(1-day));mS.color.copy(fc).lerp(new T3.Color(1,1,1),.6).multiplyScalar(.4+1.9*day);for(const s of soft)s.visible=day>.15}
     return f0(sc,...a)}}
 // ---- paint: deeper base, sharper clear coat, stronger reflections (player car, traffic, parked cars) ----
-{const up=m=>{if(!m||!m.isMeshPhysicalMaterial||!m.userData||m.userData.__gl2||m.transparent)return;if(m.clearcoat>=.9&&m.metalness<.9){m.roughness=Math.min(m.roughness,.17);m.clearcoatRoughness=Math.min(m.clearcoatRoughness||.02,.006);m.envMapIntensity=Math.max(m.envMapIntensity||1,2.1);m.metalness=Math.max(m.metalness,.62);m.userData.__gl2=1;m.needsUpdate=true}};
+{const up=m=>{if(!m||!m.isMeshPhysicalMaterial||!m.userData||m.userData.__gl2||m.transparent)return;if(m.clearcoat>=.9&&m.metalness<.9){m.roughness=Math.min(m.roughness,.1);m.clearcoat=1;m.clearcoatRoughness=0;m.envMapIntensity=Math.max(m.envMapIntensity||1,3.2);m.metalness=Math.max(m.metalness,.72);if(m.reflectivity!==undefined)m.reflectivity=1;m.userData.__gl2=1;m.needsUpdate=true}};
   setInterval(()=>{scene.traverse(o=>{if(o.isMesh&&o.material&&!(o.material.userData&&o.material.userData.__gl2)){const M=Array.isArray(o.material)?o.material:[o.material];for(const m of M)up(m)}})},3000)}
 
 // ================= admin: money at the counter limit, and a 「見守り」 tab in the Messages app (only the admin sees it) =================
@@ -6556,6 +6557,8 @@ ICON.cam='<rect x="3.5" y="7" width="17" height="12" rx="2.5"/><circle cx="12" c
 {const c0=ccClose;ccClose=function(sv){const first=window.__CCFREE;window.__CCFREE=false;if(sv&&first&&CCR.L){const L=CCR.L;(INV.outf=INV.outf||[]);if(!INV.outf.includes(L.model))INV.outf.push(L.model);(INV.clo=INV.clo||[]);
     for(const[k,pal]of[['top',HPAL.top],['pants',HPAL.pants],['hair',HPAL.hair]]){const it=pal.find(x=>x[1]===L[k]),set=it&&it[2];if(set&&CLOSETS[set]&&!INV.clo.includes(set))INV.clo.push(set)}saveInv()}
   return c0(sv)}}
+// pavements and plazas a little darker (they read too white in the sun)
+{const tone=()=>{const L=[...Object.values(window.__SLABM||{}),window.__PPLAZA,window.__PPATH].filter(Boolean);for(const m of L)if(!m.userData.__tn){m.userData.__tn=1;m.color.multiplyScalar(.7);m.needsUpdate=true}};tone();setTimeout(tone,4000);setTimeout(tone,15000)}
 const Q='hi';function setQ(q){R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));R.setSize(innerWidth,innerHeight);const m=coarse?1024:2048;sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 setQ(Q);if(GFXQ!=='hi')applyGfx(GFXQ);LD_done('ready');
 applyEnv();placeStart();

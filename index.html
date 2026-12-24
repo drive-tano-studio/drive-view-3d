@@ -3176,7 +3176,7 @@ const saveInv=()=>store.set('inv1',INV),yen=n=>'¥'+n.toLocaleString();
 const OUTF_FREE=['male_white_tshirt','female_casual_long'],OUTF_PR={male_green_tshirt:2500,male_cardigan:5800,male_hoodie:4800,male_dress_shirt:6800,male_suit:19800,male_tracksuit:3900,male_ponytail_casual:6200,female_jacket_long:8800,female_blouse_long:6200,female_bob_blouse:6400,female_short_hair_tee:2800,female_ponytail_sweatshirt:4200,female_hoodie_bun:4800,female_sportswear_bun:4600,female_suit_bun:19800};
 if(INV.outf)INV.outf=[...new Set(INV.outf.map(id=>OLD_F[id]||id))];
 {const OLDM=['hero_male_casual','hero_male_hoodie','hero_male_business'];if(INV.outf&&INV.outf.some(x=>OLDM.includes(x))){let r=0;INV.outf=INV.outf.filter(x=>{if(OLDM.includes(x)){r+={hero_male_casual:6800,hero_male_hoodie:5800,hero_male_business:12000}[x]||0;return false}return true});INV.money+=r;saveInv();if(r)setTimeout(()=>flashToast('男性の旧モデルの服を返金しました（'+yen(r)+'）',3200),4000)}}
-const outfOwned=id=>OUTF_FREE.includes(id)||(INV.outf||[]).includes(id);if(!LOOK_NEW&&!outfOwned(LOOK.model)){(INV.outf=INV.outf||[]).push(LOOK.model);saveInv()}
+const outfOwned=id=>!!window.__CCFREE||OUTF_FREE.includes(id)||(INV.outf||[]).includes(id);if(!LOOK_NEW&&!outfOwned(LOOK.model)){(INV.outf=INV.outf||[]).push(LOOK.model);saveInv()}
 const ORGWEAR=[['org_club','チームウェア','#c4161c','#222222'],['org_post','配達の制服','#2c4f8a','#1f2a48'],['org_shops','商店会のはっぴ','#1d3359','#222222']];
 function moneyHud(){$('invM').textContent=yen(INV.money);$('invMoney').textContent=yen(INV.money)}
 function addMoney(n){INV.money+=n;saveInv();moneyHud();if(n>0)flashToast('賞金 '+yen(n)+' を受け取りました',2400)}
@@ -3595,7 +3595,7 @@ function ccInit(){if(CCR.S)return;const S=new T3.Scene();S.background=new T3.Col
   const fl=new T3.Mesh(new T3.CircleGeometry(1.2,48).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({color:0x1a1d22}));S.add(fl);
   const sd=new T3.Mesh(new T3.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({map:sh,transparent:true,depthWrite:false}));sd.position.y=.003;S.add(sd);
   R.domElement.classList.add('main3d');CCR.grp=new T3.Group();S.add(CCR.grp);CCR.S=S;CCR.cam=new T3.PerspectiveCamera(26,1,.1,60)}
-const ccOwned=set=>!set||(INV.clo||[]).includes(set);
+const ccOwned=set=>!set||(window.__CCFREE&&!!CLOSETS[set])||(INV.clo||[]).includes(set);// the very first character creation: every outfit and colour set is free
 function ccSw(id,list,key,isSkin){const w=$(id);w.innerHTML='';list.forEach((it,i)=>{const b=document.createElement('button'),v=isSkin?i:it[1],set=isSkin?null:it[2];
     if(!isSkin&&v===null){b.className='orig';b.textContent='元'}else b.style.background=isSkin?it[2]:v;if(!ccOwned(set))b.classList.add('lock');if(CCR.L[key]===v)b.classList.add('sel');b.title=it[0];
     b.addEventListener('click',()=>{audio();if(!ccOwned(set)&&!(CCR.mode==='shop'&&CLOSETS[set])){ccMsg('「'+it[0]+'」は'+setName(set)+'と使えます');return}ccMsg('');CCR.L[key]=v;ccDraw();ccModel()});w.appendChild(b)})}
@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-24f',d:'12月24日（6）',t:['最初のキャラクター作りの時だけ、すべての服と色を無料で選べます（選んだ服と色はそのまま自分の物に）','そのあとは、持っている服と色だけで着替え。新しい服や色は街の洋服屋で買えます']},
  {v:'2026-12-24e',d:'12月24日（5）',t:['ほかのプレイヤーのリアクション・しゃがみ・ジャンプ・パンチ・転ぶ動きも見えるように。位置の送る間隔も短くしました','ほかのプレイヤーにパンチを当てると、相手は少しの間転びます（ダメージはなし）','カメラは「追従」が基本に。ドラッグで回しても、歩き出すと後ろに戻ります','画面の上に、カメラ・画質・音・マップのボタン']},
  {v:'2026-12-24d',d:'12月24日（4）',t:['設定から「名前を表示」をなくしました（名前はいつも表示）','設定から「時間」と「時間の流れ」をなくしました（時間は自動で進みます：1時間で1日）','GitHub版で管理者として認識されない問題を直しました','トークアプリで「トーク」タブを押しても、フレンドの画面のままだった問題を直しました']},
  {v:'2026-12-24c',d:'12月24日（3）',t:['プレイヤー名はアカウント名で固定（変更できなくなりました）','管理者でログインしている間は、右上に金色の「管理者」マーク']},
@@ -6549,6 +6550,11 @@ ICON.cam='<rect x="3.5" y="7" width="17" height="12" rx="2.5"/><circle cx="12" c
   mk('qMap','mapi',()=>{try{openBig()}catch(e){}});
   const draw=()=>{const s=(id,t)=>{const e=$(id);if(e)e.querySelector('small').textContent=t};s('qCam',(VW.find(v=>v[0]===VIEW)||['','視点'])[1]);s('qGQ','画質 '+((GQ.find(v=>v[0]===(window.ULTRA_?'ultra':GFXQ))||['',''])[1]));s('qSnd',muted?'音 オフ':'音 オン');s('qMap','マップ');
     const sb=$('qSnd');if(sb)sb.querySelector('svg').innerHTML=ICON[muted?'mute':'snd']};draw();setInterval(draw,1500)}
+// clothes: free for everything only during the first character creation; after that, only what you own (buy more at the clothes shop)
+{const o0=ccOpen;ccOpen=function(first,mode){if(!first&&(!mode||mode==='cc'))mode='closet';window.__CCFREE=!!first;return o0(first,mode)}}
+{const c0=ccClose;ccClose=function(sv){const first=window.__CCFREE;window.__CCFREE=false;if(sv&&first&&CCR.L){const L=CCR.L;(INV.outf=INV.outf||[]);if(!INV.outf.includes(L.model))INV.outf.push(L.model);(INV.clo=INV.clo||[]);
+    for(const[k,pal]of[['top',HPAL.top],['pants',HPAL.pants],['hair',HPAL.hair]]){const it=pal.find(x=>x[1]===L[k]),set=it&&it[2];if(set&&CLOSETS[set]&&!INV.clo.includes(set))INV.clo.push(set)}saveInv()}
+  return c0(sv)}}
 const Q='hi';function setQ(q){R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));R.setSize(innerWidth,innerHeight);const m=coarse?1024:2048;sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 setQ(Q);if(GFXQ!=='hi')applyGfx(GFXQ);LD_done('ready');
 applyEnv();placeStart();

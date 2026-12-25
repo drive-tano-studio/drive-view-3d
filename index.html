@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-25i',d:'12月25日（9）',t:['渋谷の看板を作り直し：金属のケースに入った光る看板、暗い板にネオン、フロア案内、電話番号や営業時間入り（店名はすべて架空）','見る角度でつやが変わる壁：タイルは斜めから見ると光り、コンクリートやしっくいはつや消し、ガラス張りのビルの枠は金属','時間帯で光の色が変わります：朝は青白く、昼は自然な色、夕方は暖かく、夜は青い陰']},
  {v:'2026-12-25h',d:'12月25日（8）',t:['昔の街の外の森を作り直し：まっすぐ伸びる針葉樹と白い幹の白樺、砂利の林道、落ち葉の地面','森の中は金色の光：木の間から差す光の筋、レンズのきらめき、暖かい色合い（画質「中」以上）','林道を車で走ると砂ぼこりが舞います']},
  {v:'2026-12-25g',d:'12月25日（7）',t:['ビルの窓ガラスに、まわりの街・ビル・空が映り込むように（見る角度で映り込みの強さが変わります）','車のガラスの映り込みを強めに','テールランプにピンクのまだらが出ていたのを直しました','白い塗装のつやを少し強く']},
  {v:'2026-12-25f',d:'12月25日（6）',t:['車の部品ごとに質感を分けました：塗装はクリアのつやと柔らかい映り込み、テールランプは赤いガラス、ライトのレンズとガラスは透明なつや、メッキは鏡のように、ホイールは金属、樹脂パーツは半つや、タイヤはゴム']},
@@ -6609,16 +6610,16 @@ let TKWT=null;function tkWallTex(){if(TKWT)return TKWT;const L=new T3.TextureLoa
 function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.82,metalness:0,side:T3.FrontSide});
   m.onBeforeCompile=sh=>{sh.uniforms.uNight=TKU.night;sh.uniforms.uUl=TKU.ul;sh.uniforms.uTx=TKU.tx;sh.uniforms.uSun=TKU.sun;sh.uniforms.tkEnv=TKU.env;sh.uniforms.uEnvOn=TKU.envOn;{const W=tkWallTex();for(const k in W)sh.uniforms['t_'+k]={value:W[k]}}
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 bst;attribute float bh;varying float vBH;varying vec2 vB;varying vec3 vWP;varying vec3 vWw;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBH=bh;vB=bst;vWP=transformed;vWw=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight,uUl,uTx;uniform vec3 uSun;uniform samplerCube tkEnv;uniform float uEnvOn;varying vec3 vWw;varying float vBH;float tkWS=0.,tkRev=0.;uniform sampler2D t_pl,t_plN,t_co,t_coN,t_br,t_brN,t_rf,t_rfN;varying vec2 vB;varying vec3 vWP;float tkWin=0.,tkGl=0.;vec3 tkEm=vec3(0.),tkN=vec3(0.,0.,1.),tkT=vec3(1.,0.,0.),tkBt=vec3(0.,1.,0.),tkWN=vec3(0.,1.,0.);vec3 tkL(vec3 c){return pow(c,vec3(2.2));}float tkH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight,uUl,uTx;uniform vec3 uSun;float tkRf=.85,tkMf=0.;uniform samplerCube tkEnv;uniform float uEnvOn;varying vec3 vWw;varying float vBH;float tkWS=0.,tkRev=0.;uniform sampler2D t_pl,t_plN,t_co,t_coN,t_br,t_brN,t_rf,t_rfN;varying vec2 vB;varying vec3 vWP;float tkWin=0.,tkGl=0.;vec3 tkEm=vec3(0.),tkN=vec3(0.,0.,1.),tkT=vec3(1.,0.,0.),tkBt=vec3(0.,1.,0.),tkWN=vec3(0.,1.,0.);vec3 tkL(vec3 c){return pow(c,vec3(2.2));}float tkH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
     .replace('#include <color_fragment>',`#include <color_fragment>
   vec3 wn=normalize(cross(dFdx(vWP),dFdy(vWP)));float st=floor(vB.x*255.+.5),sd=floor(vB.y*255.+.5);float win=0.,gl=0.;vec3 em=vec3(0.);
   if(abs(wn.y)<.45){vec2 ax=normalize(vec2(-wn.z,wn.x));float u=dot(vWP.xz,ax),v=vWP.y;
     float fh=st==3.?2.9:st==0.?3.9:3.4,cw=st==0.?1.5:st==3.?2.7:st==2.?2.3:2.;
     vec2 c=vec2((u+sd*.731)/cw,v/fh),f=fract(c),id=floor(c);float rnd=tkH(id+sd*.37);
     vec3 tn=vec3(0.,0.,1.);if(uTx>.5){vec2 tu=vec2(-u,v);
-      if(st==2.&&sd>150.){vec2 q=tu/1.5;diffuseColor.rgb=mix(diffuseColor.rgb,tkL(texture2D(t_br,q).rgb)*vec3(1.9,1.75,1.7),.88);tn=texture2D(t_brN,q).xyz*2.-1.;}
-      else if(st==2.||st==3.){vec2 q=tu/2.4;diffuseColor.rgb*=pow(tkL(texture2D(t_pl,q).rgb)/vec3(.443,.399,.341),vec3(1.4))*vec3(.98,1.,1.04);tn=texture2D(t_plN,q).xyz*2.-1.;tn.xy*=1.15;}
-      else{vec2 q=tu/3.;diffuseColor.rgb*=pow(tkL(texture2D(t_co,q).rgb)/vec3(.295,.278,.246),vec3(1.35))*vec3(.97,1.,1.04);tn=texture2D(t_coN,q).xyz*2.-1.;tn.xy*=1.4;}
+      if(st==2.&&sd>150.){vec2 q=tu/1.5;tkRf=.32;diffuseColor.rgb=mix(diffuseColor.rgb,tkL(texture2D(t_br,q).rgb)*vec3(1.9,1.75,1.7),.88);tn=texture2D(t_brN,q).xyz*2.-1.;}
+      else if(st==2.||st==3.){vec2 q=tu/2.4;tkRf=.78;diffuseColor.rgb*=pow(tkL(texture2D(t_pl,q).rgb)/vec3(.443,.399,.341),vec3(1.4))*vec3(.98,1.,1.04);tn=texture2D(t_plN,q).xyz*2.-1.;tn.xy*=1.15;}
+      else{vec2 q=tu/3.;tkRf=st==0.?.32:.88;tkMf=st==0.?.55:0.;diffuseColor.rgb*=pow(tkL(texture2D(t_co,q).rgb)/vec3(.295,.278,.246),vec3(1.35))*vec3(.97,1.,1.04);tn=texture2D(t_coN,q).xyz*2.-1.;tn.xy*=1.4;}
       tkT=-vec3(ax.x,0.,ax.y);tkBt=vec3(0.,1.,0.);}
     if(v>.35){
       if(st==0.){win=step(.05,f.x)*step(f.x,.95)*step(.06,f.y)*step(f.y,.97);gl=1.;}
@@ -6668,7 +6669,7 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
     if(top&&abs(wn.y)<.45){win=0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.66,.64),.75);}else if(roofE<1.05&&vBH>3.)diffuseColor.rgb*=.7;
     diffuseColor.rgb*=1.-.18*(1.-smoothstep(0.,1.4,v))*(.6+.4*tkH(vec2(floor(u*3.),sd)));
     if(uEnvOn>.5&&win>.01){vec3 V2=normalize(cameraPosition-vWw);vec3 rr=reflect(-V2,wn);vec3 ev=textureCube(tkEnv,rr).rgb;float fr=.06+.94*pow(1.-clamp(dot(V2,wn),0.,1.),5.);
-      float rk=(st==0.?.55:.28)+fr*.6;glass=mix(glass,ev*(st==0.?.9:.75),clamp(rk,0.,.95));}
+      float rk=((st==0.?.55:.28)+fr*.6)*(1.-.55*uNight);glass=mix(glass,ev*(st==0.?.9:.75)*(1.-.6*uNight),clamp(rk,0.,.95));}
     diffuseColor.rgb=mix(diffuseColor.rgb,glass*(1.-tkWS*.55),win*(1.-aa*.35));
     float lit=mix(step(.6,tkH(id*1.73+sd+3.1)),.4,aa)*win;em=mix(vec3(1.,.72,.42),vec3(.75,.86,1.),step(.62,rnd))*lit*uNight*(.12+.22*rnd);
     if(id.y<.5&&st<2.5&&v>.35)em=mix(vec3(1.,.82,.55),vec3(.75,.9,1.),step(.5,rnd))*win*mix(.08,.55,uNight);
@@ -6687,7 +6688,7 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
     if(uTx>.5&&st==3.){vec2 q=vec2(vWP.x,-vWP.z)/2.2;diffuseColor.rgb=mix(diffuseColor.rgb,tkL(texture2D(t_rf,q).rgb)*mix(vec3(2.1),vec3(1.6,1.75,2.2),step(.5,fract(sd*.0137))),.9);tkN=texture2D(t_rfN,q).xyz*2.-1.;tkT=vec3(1.,0.,0.);tkBt=vec3(0.,0.,-1.);tkWN=wn;}
     else{diffuseColor.rgb*=(.62+.14*n)*vec3(.95,.96,1.);if(uTx>.5){vec2 q=vWP.xz/3.;diffuseColor.rgb*=tkL(texture2D(t_co,q).rgb)/vec3(.295,.278,.246);tkN=texture2D(t_coN,q).xyz*2.-1.;tkN.xy*=.5;tkT=vec3(1.,0.,0.);tkBt=vec3(0.,0.,-1.);tkWN=wn;}}}
   tkWin=win;tkGl=gl;tkEm=em;`)
-    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.18,tkWin);metalnessFactor=mix(metalnessFactor,.05,tkWin);')
+    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(tkRf,.18,tkWin);metalnessFactor=mix(tkMf,.05,tkWin);')
     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=tkEm;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(uTx>.5&&tkN.z<.999){vec3 pn=normalize(tkT*tkN.x*.85+tkBt*tkN.y*.85+tkWN*tkN.z);normal=normalize((viewMatrix*vec4(pn,0.)).xyz);}')};
   m.customProgramCacheKey=()=>'tkbld5';return m}
 const TKPAL=[['#6f7882','#59626c','#838c95','#4c545d','#6d7670'],['#b9b4aa','#9fa2a4','#c4bcae','#948e85','#cfcac2','#8a9096','#a8957d','#8c7b6b'],['#d2cab9','#c2b097','#b0a698','#dcd5c9','#a18b74','#c3bdb3','#b49f8a','#8f8478'],['#ddd5c7','#cdbfa8','#b9ac98','#e4e0d8','#a99c8d','#857a6e','#c5baae'],['#a3a6a9','#8f9498','#b1ada5']];
@@ -7043,12 +7044,32 @@ function tkLightPools(D){if(D.pools||!D.st2)return;const L=[];D.grp.traverse(o=>
   const mat=new T3.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,blending:T3.AdditiveBlending,opacity:0,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-10});const geo=new T3.PlaneGeometry(13,13).rotateX(-Math.PI/2);
   const m=new T3.InstancedMesh(geo,mat,Math.max(1,L.length));const M=new T3.Matrix4();L.forEach((a,i)=>{M.makeTranslation(a[0],.07,a[1]);m.setMatrixAt(i,M)});m.renderOrder=6;m.frustumCulled=false;D.grp.add(m);D.pools=mat}
 // many shop signs on the faces of the buildings around the crossing, like the real streets
+// ---- signs that look made: light boxes with a metal case, neon on dark panels, floor directories, posters (all invented names) ----
+const TSGN={shops:['居酒屋 まるいち','焼肉 炭火亭','らーめん 麺坊','カラオケ うたの森','中華 珍来','寿司 魚河岸','牛丼 たけの屋','カフェ 青葉','美容室 Lumen','歯科 さくら','眼科 ひかり','整体 ほぐし庵','英会話 WORLD','学習塾 進学館','ネイル Bloom','古着 RETRO','薬 ひまわり','質 福丸','不動産 みなと','漫画喫茶 NEST','バー ROSSO','麻雀 東風','ホテル ART','ジム FIT24','携帯 ショップ','靴 ABC','時計 修理','パン工房 小麦','そば 更科','たこ焼 くくる'],
+  col:['#d62828','#f77f00','#fcbf49','#1d3557','#2a9d8f','#e76f51','#6a4c93','#118ab2','#ef476f','#06d6a0','#3a5a40','#8d0801','#003049','#c1121f']};
+function tsgnTex(i,W=512,H=160){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');let s=i*7919+13;const r=()=>(s=(s*16807)%2147483647)/2147483647;const name=TSGN.shops[i%TSGN.shops.length],[a,b]=name.split(' '),C1=TSGN.col[(i*5)%TSGN.col.length],C2=TSGN.col[(i*3+4)%TSGN.col.length];const type=i%4;
+  const jp=(sz,w=900)=>`${w} ${sz}px "Noto Sans JP",sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  if(type===0){// light box: milky panel, colour band, name, small line
+    const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#fbfaf6');gr.addColorStop(1,'#e9e6dc');g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle=C1;g.fillRect(0,0,W,H*.2);g.fillRect(0,H*.86,W,H*.14);
+    g.fillStyle=C1;g.font=jp(H*.42);g.fillText(b||a,W*.58,H*.53,W*.7);g.font=jp(H*.2,700);g.fillStyle='#333';g.fillText(a,W*.14,H*.53,W*.2);g.fillStyle='#fff';g.font=jp(H*.12,700);g.fillText('営業中 11:00 - 23:00　'+(2+(i%6))+'F',W/2,H*.93,W*.9)}
+  else if(type===1){// neon on a dark panel
+    g.fillStyle='#14161a';g.fillRect(0,0,W,H);g.shadowColor=C2;g.shadowBlur=18;g.strokeStyle=C2;g.lineWidth=5;g.strokeRect(10,10,W-20,H-20);g.fillStyle='#fff';g.font=jp(H*.5);g.fillText(b||a,W/2,H*.5,W*.86);g.shadowBlur=0}
+  else if(type===2){// two-tone panel with an icon disc
+    g.fillStyle=C1;g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,0,W,H*.45);g.fillStyle='#fff';g.beginPath();g.arc(H*.55,H/2,H*.36,0,7);g.fill();g.fillStyle=C1;g.font=jp(H*.42);g.fillText(a[0],H*.55,H*.52);
+    g.fillStyle='#fff';g.font=jp(H*.44);g.fillText(b||a,W*.6,H*.48,W*.62);g.font=jp(H*.13,700);g.fillText('TEL 03-'+(1000+(i*373)%9000)+'-'+(1000+(i*917)%9000),W*.6,H*.84,W*.6)}
+  else{// floor directory: shops stacked by floor
+    g.fillStyle='#2b2f36';g.fillRect(0,0,W,H);for(let k=0;k<3;k++){const y=k*H/3,nm=TSGN.shops[(i+k*7)%TSGN.shops.length];g.fillStyle=TSGN.col[(i+k*3)%TSGN.col.length];g.fillRect(4,y+4,W*.16,H/3-8);g.fillStyle='#fff';g.font=jp(H*.18);g.fillText((4-k)+'F',W*.08+4,y+H/6);g.fillStyle='#f4f1e8';g.fillRect(W*.17+4,y+4,W*.83-8,H/3-8);g.fillStyle='#222';g.font=jp(H*.19);g.fillText(nm,W*.58,y+H/6,W*.78)}}
+  // grime and sun fade, a light edge at the top
+  for(let k=0;k<160;k++){g.fillStyle=`rgba(60,50,40,${r()*.05})`;g.fillRect(r()*W,r()*H,2+r()*8,1+r()*3)}const fg=g.createLinearGradient(0,0,0,H);fg.addColorStop(0,'rgba(255,255,255,.08)');fg.addColorStop(1,'rgba(0,0,0,.1)');g.fillStyle=fg;g.fillRect(0,0,W,H);
+  const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;t.anisotropy=8;return{t,type}}
+// a sign is a case: brushed-metal sides and back, the printed or lit face in front
+const TSGN_CASE=new T3.MeshStandardMaterial({color:col('#9aa0a6'),metalness:.75,roughness:.38});
+function tsgnMats(n){const L=[];for(let i=0;i<n;i++){const{t,type}=tsgnTex(i);const face=new T3.MeshPhysicalMaterial({map:t,emissiveMap:t,emissive:col('#ffffff'),emissiveIntensity:.12,roughness:type===1?.25:.35,clearcoat:type===0?.6:.2,clearcoatRoughness:.15});face.userData.lit=type===0?1.4:type===1?1.8:.9;L.push({arr:[TSGN_CASE,TSGN_CASE,TSGN_CASE,TSGN_CASE,face,TSGN_CASE],face})}return L}
 function tkWallSigns(D){if(D.ws||!D.G)return;D.ws=true;let seed=23;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
   const W=['居酒屋','焼肉','ラーメン','カラオケ','歯科','眼科','美容室','英会話','ネイル','整体','中華料理','寿司','牛丼','ゲームセンター','漫画','古着','薬局','質屋','不動産','カフェ','バー','麻雀','ホテル','クリニック','学習塾','ダンス','ジム','携帯ショップ','靴','時計'];
   const C=[['#e53935','#fff'],['#fdd835','#111'],['#1e88e5','#fff'],['#ffffff','#c62828'],['#43a047','#fff'],['#212121','#ffeb3b'],['#fb8c00','#fff'],['#8e24aa','#fff'],['#00897b','#fff'],['#f5f5f5','#1a237e']];
-  const tex=[];for(let i=0;i<24;i++){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');const[bg,fg]=C[i%C.length];g.fillStyle=bg;g.fillRect(0,0,512,128);g.fillStyle=fg;g.font='900 76px "Noto Sans JP",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(W[(i*7)%W.length],256,68,470);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=6;g.strokeRect(3,3,506,122);
-    const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;t.anisotropy=4;tex.push(new T3.MeshStandardMaterial({map:t,emissiveMap:t,emissive:col('#ffffff'),emissiveIntensity:.15,roughness:.4}))}D.wsM=tex;
-  const geo=new T3.BoxGeometry(1,1,.18);const per=tex.map(()=>[]),CAN=[];const m4=new T3.Matrix4(),q=new T3.Quaternion(),e=new T3.Euler(),v=new T3.Vector3(),sc=new T3.Vector3();
+  const SM=tsgnMats(28),tex=SM.map(x=>x.arr);D.wsM=SM.map(x=>x.face);
+  const geo=new T3.BoxGeometry(1,1,.22);const per=tex.map(()=>[]),CAN=[];const m4=new T3.Matrix4(),q=new T3.Quaternion(),e=new T3.Euler(),v=new T3.Vector3(),sc=new T3.Vector3();
   const obs=OB.filter(o=>o.t===2&&o.tk===D.id&&o.top>7&&Math.hypot(o.x-TKC.x+94,o.z-TKC.z+164)<520);
   for(const o of obs){const P=o.P,n=P.length>>1;const walls=[];for(let i=0,j=n-1;i<n;j=i++){const ax=P[2*j],az=P[2*j+1],bx=P[2*i],bz=P[2*i+1],L=Math.hypot(bx-ax,bz-az);if(L<4.5)continue;let nx=(bz-az)/L,nz=-(bx-ax)/L;const mx=(ax+bx)/2,mz=(az+bz)/2;if(tkIn(P,mx+nx*.5,mz+nz*.5)){nx=-nx;nz=-nz}if(obstPen(mx+nx*4,mz+nz*4))continue;walls.push({ax,az,bx,bz,L,nx,nz})}
     walls.sort((a,b)=>b.L-a.L);for(const w of walls.slice(0,2)){if(rnd()<.7){const cw2=Math.min(w.L*.7,3+rnd()*5),t2=.2+rnd()*.6,cx2=Math.max(cw2/2,Math.min(w.L-cw2/2,t2*w.L))/w.L;CAN.push([w.ax+(w.bx-w.ax)*cx2+w.nx*.55,w.az+(w.bz-w.az)*cx2+w.nz*.55,Math.atan2(w.nx,w.nz),cw2,(rnd()*6)|0])}const floors=Math.min(7,Math.floor((o.top-3.5)/3.3));for(let f=1;f<=floors;f++){if(rnd()<.35)continue;const sw=Math.min(w.L*.85,3+rnd()*6),sh=1+rnd()*1.3,t=.1+rnd()*.8;
@@ -7059,7 +7080,7 @@ function tkWallSigns(D){if(D.ws||!D.G)return;D.ws=true;let seed=23;const rnd=()=
     CAN.forEach((a,k)=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],3.05,a[1]),q,sc.set(a[3],1,1));cm.setMatrixAt(k,m4);cm.setColorAt(k,CC[a[4]])});cm.castShadow=true;cm.receiveShadow=true;D.grp.add(cm)}
   per.forEach((L,i)=>{if(!L.length)return;const m=new T3.InstancedMesh(geo,tex[i],L.length);L.forEach((a,k)=>{e.set(0,a[5],0);q.setFromEuler(e);m4.compose(v.set(a[0],a[1],a[2]),q,sc.set(a[3],a[4],1));m.setMatrixAt(k,m4)});m.castShadow=true;m.receiveShadow=true;D.grp.add(m)})}
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);const on=AREA==='tokyo'&&!!TK;tkShadow(on);if(!on)return;try{tkWallSigns(TK);tkLightPools(TK)}catch(e){if(!window.__tkE4){window.__tkE4=1;console.warn('tkl',e)}}
-  const nt=TKU.night.value;if(TK.pools)TK.pools.opacity=nt*.85;if(TK.wsM)for(const m of TK.wsM)m.emissiveIntensity=.15+nt*1.4;if(UP.mat&&UP.mat.uniforms.bloomS)UP.mat.uniforms.bloomS.value=.3+nt*.7;
+  const nt=TKU.night.value;if(TK.pools)TK.pools.opacity=nt*.85;if(TK.wsM)for(const m of TK.wsM)m.emissiveIntensity=.1+nt*(m.userData.lit||1.2);if(UP.mat&&UP.mat.uniforms.bloomS)UP.mat.uniforms.bloomS.value=.3+nt*.7;
   if(UP.mat&&UP.mat.uniforms.aoS)UP.mat.uniforms.aoS.value=1.1}}
 {const sa=setArea;setArea=function(a){sa(a);if(a!=='tokyo'){if(UP.mat&&UP.mat.uniforms.bloomS)UP.mat.uniforms.bloomS.value=0;if(UP.mat&&UP.mat.uniforms.aoS)UP.mat.uniforms.aoS.value=.85}}}
 
@@ -7113,13 +7134,21 @@ function forestDust(dt){const D=FOREST&&FOREST.dust;if(!D)return;const sp_=mode=
   if(FZ.on&&mode==='drive'&&sp_>5&&onGravel){const n=Math.min(6,Math.ceil(sp_/6));for(let k=0;k<n;k++){const i=D.i=(D.i+1)%D.NP,fx=Math.sin(h),fz=Math.cos(h),side=(Math.random()-.5)*1.6;D.dp[i*3]=pos.x-fx*2+fz*side;D.dp[i*3+1]=.3;D.dp[i*3+2]=pos.z-fz*2-fx*side;D.vel[i*3]=-fx*sp_*.08+(Math.random()-.5)*1.5;D.vel[i*3+1]=.6+Math.random()*1.4;D.vel[i*3+2]=-fz*sp_*.08+(Math.random()-.5)*1.5;D.life[i]=1.8}}
   for(let i=0;i<D.NP;i++){if(D.life[i]<=0){D.dp[i*3+1]=-50;continue}D.life[i]-=dt;D.dp[i*3]+=D.vel[i*3]*dt;D.dp[i*3+1]+=D.vel[i*3+1]*dt;D.dp[i*3+2]+=D.vel[i*3+2]*dt;D.vel[i*3+1]*=.98}D.dg.attributes.position.needsUpdate=true}
 // golden light in the woods: warm colour, sun shafts through the trees, soft lens ghosts (post pass)
-{const ui=upInit;upInit=function(){const r=ui.apply(this,arguments);if(r&&UP.mat&&!UP.mat.__fz){UP.mat.__fz=1;Object.assign(UP.mat.uniforms,{uWarm:{value:0},uSunUV:{value:new T3.Vector2(.5,.5)},uSunOn:{value:0}});
-    UP.mat.fragmentShader=UP.mat.fragmentShader.replace('uniform float near,far,p11,exposure,aoS','uniform vec2 uSunUV;uniform float uWarm,uSunOn;uniform float near,far,p11,exposure,aoS').replace('c+=bl*bloomS*.09;}','c+=bl*bloomS*.09;}\n          if(uWarm>0.){vec2 dl=(uSunUV-vU)/28.;vec2 tc2=vU;float acc=0.,dec=1.;for(int i=0;i<28;i++){tc2+=dl;vec3 s=texture2D(tC,clamp(tc2,0.,1.)).rgb;acc+=max(dot(s,vec3(.333))-1.05,0.)*dec;dec*=.95;}c+=vec3(1.,.78,.48)*acc*.05*uSunOn*uWarm;\n            float sv=smoothstep(.9,1.8,dot(texture2D(tC,clamp(uSunUV,0.,1.)).rgb,vec3(.333)))*uSunOn;float asp=px.y/px.x;for(int k=1;k<5;k++){float fk=float(k);vec2 gp=uSunUV+(vec2(.5)-uSunUV)*(.45*fk);float rr=.035+.03*fk;float dd=length((vU-gp)*vec2(asp,1.));c+=mix(vec3(1.,.8,.5),vec3(.6,.55,1.),fk/4.)*smoothstep(rr,rr*.55,dd)*.05*sv*uWarm;}\n            c=mix(c,c*vec3(1.06,1.,.9)+vec3(.012,.006,0.),uWarm*.7);}');UP.mat.needsUpdate=true}return r}}
+{const ui=upInit;upInit=function(){const r=ui.apply(this,arguments);if(r&&UP.mat&&!UP.mat.__fz){UP.mat.__fz=1;Object.assign(UP.mat.uniforms,{uTint:{value:new T3.Vector3(1,1,1)},uWarm:{value:0},uSunUV:{value:new T3.Vector2(.5,.5)},uSunOn:{value:0}});
+    UP.mat.fragmentShader=UP.mat.fragmentShader.replace('uniform float near,far,p11,exposure,aoS','uniform vec3 uTint;uniform vec2 uSunUV;uniform float uWarm,uSunOn;uniform float near,far,p11,exposure,aoS').replace('c+=bl*bloomS*.09;}','c+=bl*bloomS*.09;}\n          if(uWarm>0.){vec2 dl=(uSunUV-vU)/28.;vec2 tc2=vU;float acc=0.,dec=1.;for(int i=0;i<28;i++){tc2+=dl;vec3 s=texture2D(tC,clamp(tc2,0.,1.)).rgb;acc+=max(dot(s,vec3(.333))-1.05,0.)*dec;dec*=.95;}c+=vec3(1.,.78,.48)*acc*.05*uSunOn*uWarm;\n            float sv=smoothstep(.9,1.8,dot(texture2D(tC,clamp(uSunUV,0.,1.)).rgb,vec3(.333)))*uSunOn;float asp=px.y/px.x;for(int k=1;k<5;k++){float fk=float(k);vec2 gp=uSunUV+(vec2(.5)-uSunUV)*(.45*fk);float rr=.035+.03*fk;float dd=length((vU-gp)*vec2(asp,1.));c+=mix(vec3(1.,.8,.5),vec3(.6,.55,1.),fk/4.)*smoothstep(rr,rr*.55,dd)*.05*sv*uWarm;}\n            c=mix(c,c*vec3(1.06,1.,.9)+vec3(.012,.006,0.),uWarm*.7);}\n          c*=uTint;');UP.mat.needsUpdate=true}return r}}
 {const mr=mainRender;mainRender=function(){if(FZ.on&&GFXQ!=='lo'&&!window.ULTRA_){window.ULTRA_=true;try{return mr.apply(this,arguments)}finally{window.ULTRA_=false}}return mr.apply(this,arguments)}}
 let FZT=performance.now();
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);const t=performance.now(),dt=Math.min(.05,(t-FZT)/1000);FZT=t;if(AREA==='city'&&!FOREST&&window.__GO)try{buildForest()}catch(e){console.warn('forest',e);FOREST={grp:new T3.Group()}}
   FZ.on=forestZone();FZ.k+=((FZ.on?1:0)-FZ.k)*Math.min(1,dt*1.5);if(FOREST&&FOREST.grp)FOREST.grp.visible=AREA==='city';try{forestDust(dt)}catch(_){}
   if(UP.mat&&UP.mat.uniforms.uWarm){UP.mat.uniforms.uWarm.value=FZ.k*(TIME==='night'?0:1);const sp=cam.position.clone().addScaledVector(SUNDIR,1000).project(cam);UP.mat.uniforms.uSunUV.value.set(sp.x*.5+.5,sp.y*.5+.5);UP.mat.uniforms.uSunOn.value=sp.z<1&&Math.abs(sp.x)<1.4&&Math.abs(sp.y)<1.4?1:0}}}
+
+function dayTint(){const hr=(window.__WXON&&typeof GCLK==='number')?GCLK:hourOf(TIME);const K=[[0,[.93,.96,1.07]],[5,[.92,.96,1.06]],[7,[.96,.99,1.05]],[10,[1,1,1]],[15,[1.02,1,.97]],[17,[.97,.97,1.03]],[18.5,[.97,.96,1.02]],[20,[.94,.97,1.06]],[24,[.93,.96,1.07]]];
+  for(let k=1;k<K.length;k++)if(hr<=K[k][0]){const[a0,A]=K[k-1],[b0,B]=K[k],t=(hr-a0)/(b0-a0);return A.map((x,i)=>x+(B[i]-x)*t)}return[1,1,1]}
+{const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(UP.mat&&UP.mat.uniforms.uTint){const T=(AREA==='tokyo'||FZ.on)?dayTint():[1,1,1];UP.mat.uniforms.uTint.value.set(T[0],T[1],T[2])}}}
+
+// light bounced off the buildings and the road: in the canyons of Tokyo the streets never go black; recapture reflections when the hour changes
+{let tkey='';const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'){if(window.__TKAMB)window.__TKAMB.intensity=0;return}const nt=TKU.night.value;if(!window.__TKAMB){window.__TKAMB=new T3.AmbientLight(0xffffff,0);scene.add(window.__TKAMB)}const A=window.__TKAMB;A.intensity=nt>.9?.32:nt>.4?.45:.06;A.color.set(nt>.9?'#8aa0c8':nt>.4?'#c9b8c4':'#ffffff');if(TK&&TK.MS){const ei=nt>.9?.26:nt>.4?.12:0;for(const k of['road','walk','ground']){const m=TK.MS[k]&&TK.MS[k].material;if(m&&m.emissive){m.emissive.set(k==='road'?'#3a3d44':'#3d3c39');m.emissiveIntensity=ei}}}
+  const k=TIME+'|'+(window.__WXON&&typeof GCLK==='number'?Math.floor(GCLK):'');if(k!==tkey){tkey=k;if(typeof TKCUBE!=='undefined'&&TKCUBE)TKCUBE.at=null;TKCT2=0}}}
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;

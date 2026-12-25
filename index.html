@@ -1473,7 +1473,7 @@ for(const[ax,sg]of[[0,1],[0,-1],[1,1],[1,-1]]){let e=0;for(let a=0;a<NB;a++){con
   flat([...ROADR,...spokeR],roadM,.03,1,0);flat(ROADR,roadOM,.036,37,1);
   const disc=new T3.Mesh(new T3.CircleGeometry(RO+1,48).rotateX(-Math.PI/2),roadM);{const uv=disc.geometry.attributes.uv,pp=disc.geometry.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pp.getX(i),-pp.getZ(i))}disc.position.y=.029;disc.receiveShadow=true;scene.add(disc);
   // ring road through the countryside, with edge lines
-  const ring=new T3.Mesh(new T3.RingGeometry(RR-5.5,RR+5.5,360,1).rotateX(-Math.PI/2),roadM);{const uv=ring.geometry.attributes.uv,pp=ring.geometry.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pp.getX(i),-pp.getZ(i))}ring.position.y=.026;ring.receiveShadow=true;scene.add(ring);
+  const ring=new T3.Mesh(new T3.RingGeometry(RR-5.5,RR+5.5,360,1).rotateX(-Math.PI/2),roadM);{const uv=ring.geometry.attributes.uv,pp=ring.geometry.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pp.getX(i),-pp.getZ(i))}ring.position.y=.026;ring.receiveShadow=true;scene.add(ring);window.__RING=ring;
   const lineM=new T3.MeshStandardMaterial({color:col('#e8e6df'),roughness:.6,polygonOffset:true,polygonOffsetFactor:-2});for(const r of[RR-5.1,RR+4.9]){const l=new T3.Mesh(new T3.RingGeometry(r,r+.2,360,1).rotateX(-Math.PI/2),lineM);l.position.y=.04;scene.add(l)}
   window.__RINGLM=lineM}
 // ---- raised blocks (sidewalks), cut round the roundabout ----
@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-25h',d:'12月25日（8）',t:['昔の街の外の森を作り直し：まっすぐ伸びる針葉樹と白い幹の白樺、砂利の林道、落ち葉の地面','森の中は金色の光：木の間から差す光の筋、レンズのきらめき、暖かい色合い（画質「中」以上）','林道を車で走ると砂ぼこりが舞います']},
  {v:'2026-12-25g',d:'12月25日（7）',t:['ビルの窓ガラスに、まわりの街・ビル・空が映り込むように（見る角度で映り込みの強さが変わります）','車のガラスの映り込みを強めに','テールランプにピンクのまだらが出ていたのを直しました','白い塗装のつやを少し強く']},
  {v:'2026-12-25f',d:'12月25日（6）',t:['車の部品ごとに質感を分けました：塗装はクリアのつやと柔らかい映り込み、テールランプは赤いガラス、ライトのレンズとガラスは透明なつや、メッキは鏡のように、ホイールは金属、樹脂パーツは半つや、タイヤはゴム']},
  {v:'2026-12-25e',d:'12月25日（5）',t:['車：白い車体の白飛びを抑え、映り込みを控えめに（曲面が影と反射で分かる）。タイヤを少し明るく、車の下の影を濃く','運転する人の座る高さを下げました','建物：窓の中身（空の映り込み・カーテン・暗い部屋・開いた窓）、窓台、雨だれ、柱、梁、屋上の縁、配管、換気口','1階：お店のガラスの中、入口のドア、日よけ（庇）','建物ごとに窓や模様の位置を少しずつずらしました']},
@@ -7073,6 +7074,52 @@ function tkReflect(on){if(!on){if(TKENV){TKENV.dispose();TKENV=null;if(typeof en
 {const sp=seatPerson;seatPerson=function(){sp.apply(this,arguments);if(mode==='drive'&&HUM&&CAR&&CAR.drv&&PERS&&PERS.g){const up=new T3.Vector3(0,1,0).applyQuaternion(CAR.body.getWorldQuaternion(new T3.Quaternion()));PERS.g.position.addScaledVector(up,-.17);PERS.g.updateMatrixWorld(true)}}}
 // less grain in the contact shading; tighter shadow area for crisp, steady car shadows
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA==='tokyo'&&UP.mat&&UP.mat.uniforms.aoS)UP.mat.uniforms.aoS.value=.8}}
+// ================= the woods outside the old town: tall conifers and birches, a gravel forest road, golden light with sun shafts, dust behind the car =================
+const FZ={on:false,k:0};let FOREST=null;
+function forestZone(){if(AREA!=='city')return false;const P=mode==='walk'?ME.p:pos,r=Math.hypot(P.x,P.z);return r>RCITY(Math.atan2(P.z,P.x))+25}
+function forestOK(x,z){const r=Math.hypot(x,z);if(r>WR-12||r<RCITY(Math.atan2(z,x))+22)return false;if(Math.abs(r-RR)<8.5)return false;for(const[ax,sg,a,b]of SPOKE){const along=ax?z*sg:x*sg,side=ax?x:z;if(Math.abs(side)<RW+4.5&&along>a-4&&along<b+4)return false}try{if(onRoad(x,z))return false}catch(_){}
+  for(const G of GARS)if(Math.hypot(G.x-x,G.z-z)<40)return false;return!obstPen(x,z)}
+function mergeGeos(L){let n=0,ni=0;for(const g of L){n+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2),I=new Uint32Array(ni);let o=0,oi=0;
+  for(const g of L){const c=g.attributes.position.count;P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);U.set(g.attributes.uv.array,o*2);const ix=g.index?g.index.array:[...Array(c).keys()];for(let k=0;k<ix.length;k++)I[oi+k]=ix[k]+o;o+=c;oi+=ix.length}
+  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(P,3));g.setAttribute('normal',new T3.BufferAttribute(N,3));g.setAttribute('uv',new T3.BufferAttribute(U,2));g.setIndex(new T3.BufferAttribute(I,1));return g}
+function buildForest(){if(FOREST)return;const grp=new T3.Group();scene.add(grp);FOREST={grp};let seed=101;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  // the gravel forest road (the countryside ring road), no painted lines
+  {const L=new T3.TextureLoader(),t=(f,srgb)=>{const x=L.load('models/tex/'+f+'.jpg');x.wrapS=x.wrapT=T3.RepeatWrapping;x.repeat.set(.3,.3);if(srgb)x.encoding=T3.sRGBEncoding;x.anisotropy=8;return x};
+    {const gr=new T3.Mesh(new T3.RingGeometry(RR-6,RR+6,720,1).rotateX(-Math.PI/2),new T3.MeshStandardMaterial({map:t('gravel_diff',1),normalMap:t('gravel_nor'),color:col('#d8c8b0'),roughness:.95,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}));{const uv=gr.geometry.attributes.uv,pp=gr.geometry.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pp.getX(i),-pp.getZ(i))}gr.position.y=.05;gr.receiveShadow=true;grp.add(gr)}
+    // forest floor along the road: fallen leaves and needles
+    const fl=new T3.Mesh(new T3.RingGeometry(RR-60,RR+60,360,4).rotateX(-Math.PI/2),new T3.MeshStandardMaterial({map:t('forest_diff',1),normalMap:t('forest_nor'),color:col('#8f8b7d'),roughness:1,polygonOffset:true,polygonOffsetFactor:-1}));
+    {const uv=fl.geometry.attributes.uv,pp=fl.geometry.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pp.getX(i)/3,-pp.getZ(i)/3)}fl.position.y=.012;fl.receiveShadow=true;grp.add(fl)}
+  // tree shapes: a tall straight conifer (layered needle sprays) and a white-barked birch
+  const cards=[];let cs=7;const cr=()=>{cs=(cs*16807)%2147483647;return cs/2147483647};for(let k=0;k<13;k++){const y=5+k*1.15,len=3.1*(1-k/14)+.5,n=7;for(let j=0;j<n;j++){const a=j/n*6.283+k*.7+cr()*.4,pl=new T3.PlaneGeometry(len,len*.75);pl.translate(len/2,0,0);pl.rotateZ(-.35-cr()*.2);pl.rotateY(-a);pl.translate(0,y,0);cards.push(pl)}
+    const top=new T3.PlaneGeometry(1.2,1.6);top.translate(0,y+.6,0);if(k===12)cards.push(top)}const crownG=mergeGeos(cards);
+  const trunkG=new T3.CylinderGeometry(.16,.34,19,7).translate(0,9.5,0);
+  const crownM=new T3.MeshStandardMaterial({map:LEAFT.st2,alphaTest:.45,side:T3.DoubleSide,roughness:.85,color:col('#c9d6a2')}),barkM=new T3.MeshStandardMaterial({color:col('#4a3324'),roughness:1});
+  const birchBark=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const g=c.getContext('2d');g.fillStyle='#ece9e1';g.fillRect(0,0,64,256);for(let i=0;i<40;i++){g.fillStyle=`rgba(30,28,26,${.5+Math.random()*.5})`;g.fillRect(Math.random()*64,Math.random()*256,6+Math.random()*20,1.5+Math.random()*3)}const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;t.wrapS=t.wrapT=T3.RepeatWrapping;return t})();
+  const bTrunkG=new T3.CylinderGeometry(.1,.17,12,7).translate(0,6,0);{const uv=bTrunkG.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2,uv.getY(i)*6)}
+  const bTrunkM=new T3.MeshStandardMaterial({map:birchBark,roughness:.8});
+  const C=[],B=[];for(let i=0;i<16000&&C.length+B.length<5200;i++){const a=rnd()*6.283,r=RCITY(a)+22+rnd()*(WR-RCITY(a)-30),x=Math.cos(a)*r,z=Math.sin(a)*r;const dr=Math.abs(r-RR);if(dr>45&&rnd()<.45)continue;if(!forestOK(x,z))continue;
+    if(C.concat(B).length&&rnd()<.0)continue;(rnd()<.72?C:B).push([x,z,rnd()*6.28,.8+rnd()*.5])}
+  const m4=new T3.Matrix4(),q=new T3.Quaternion(),e=new T3.Euler(),v=new T3.Vector3(),sc=new T3.Vector3(),tc=new T3.Color();
+  const inst=(g,m,L,sy,tint)=>{const im=new T3.InstancedMesh(g,m,L.length);L.forEach((a,k)=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],0,a[1]),q,sc.set(a[3],a[3]*sy,a[3]));im.setMatrixAt(k,m4);if(tint){const h=.85+.3*((k*37)%13)/13;im.setColorAt(k,tc.setRGB(h,h*(.95+.1*((k*17)%7)/7),h*.9))}});im.castShadow=true;im.receiveShadow=true;grp.add(im);return im};
+  inst(trunkG,barkM,C,1);inst(crownG,crownM,C,1,1);
+  {const by=[0,1,2].map(()=>[]);B.forEach((a,i)=>by[i%3].push(a));by.forEach((L,vv)=>{if(!L.length)return;const src=genStreetTree(30+vv,1,'elm','elm').scene.children[0];const im=new T3.InstancedMesh(src.geometry,[bTrunkM,LEAFM.elm],L.length);
+    L.forEach((a,k)=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],0,a[1]),q,sc.set(a[3]*1.2,a[3]*2.5,a[3]*1.2));im.setMatrixAt(k,m4);const h=.9+.25*((k*31)%9)/9;im.setColorAt(k,tc.setRGB(h*1.05,h,h*.8))});im.castShadow=true;im.receiveShadow=true;grp.add(im)})}
+  for(const a of C.concat(B))addOb({t:1,x:a[0],z:a[1],r:.38,fz:1});
+  // dust thrown up behind the car
+  const dc=document.createElement('canvas');dc.width=dc.height=64;{const g=dc.getContext('2d'),gr=g.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(200,160,110,.9)');gr.addColorStop(1,'rgba(200,160,110,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
+  const NP=260,dp=new Float32Array(NP*3),dg=new T3.BufferGeometry();dg.setAttribute('position',new T3.BufferAttribute(dp,3));const pm=new T3.PointsMaterial({map:new T3.CanvasTexture(dc),size:2.6,transparent:true,depthWrite:false,opacity:.55,color:col('#d9b98a'),sizeAttenuation:true});
+  const pts=new T3.Points(dg,pm);pts.frustumCulled=false;grp.add(pts);FOREST.dust={dp,dg,pm,life:new Float32Array(NP).fill(0),vel:new Float32Array(NP*3),i:0,NP}}
+function forestDust(dt){const D=FOREST&&FOREST.dust;if(!D)return;const sp_=mode==='drive'?(+$('spd').textContent||0)/3.6:0;const onGravel=Math.abs(Math.hypot(pos.x,pos.z)-RR)<7;
+  if(FZ.on&&mode==='drive'&&sp_>5&&onGravel){const n=Math.min(6,Math.ceil(sp_/6));for(let k=0;k<n;k++){const i=D.i=(D.i+1)%D.NP,fx=Math.sin(h),fz=Math.cos(h),side=(Math.random()-.5)*1.6;D.dp[i*3]=pos.x-fx*2+fz*side;D.dp[i*3+1]=.3;D.dp[i*3+2]=pos.z-fz*2-fx*side;D.vel[i*3]=-fx*sp_*.08+(Math.random()-.5)*1.5;D.vel[i*3+1]=.6+Math.random()*1.4;D.vel[i*3+2]=-fz*sp_*.08+(Math.random()-.5)*1.5;D.life[i]=1.8}}
+  for(let i=0;i<D.NP;i++){if(D.life[i]<=0){D.dp[i*3+1]=-50;continue}D.life[i]-=dt;D.dp[i*3]+=D.vel[i*3]*dt;D.dp[i*3+1]+=D.vel[i*3+1]*dt;D.dp[i*3+2]+=D.vel[i*3+2]*dt;D.vel[i*3+1]*=.98}D.dg.attributes.position.needsUpdate=true}
+// golden light in the woods: warm colour, sun shafts through the trees, soft lens ghosts (post pass)
+{const ui=upInit;upInit=function(){const r=ui.apply(this,arguments);if(r&&UP.mat&&!UP.mat.__fz){UP.mat.__fz=1;Object.assign(UP.mat.uniforms,{uWarm:{value:0},uSunUV:{value:new T3.Vector2(.5,.5)},uSunOn:{value:0}});
+    UP.mat.fragmentShader=UP.mat.fragmentShader.replace('uniform float near,far,p11,exposure,aoS','uniform vec2 uSunUV;uniform float uWarm,uSunOn;uniform float near,far,p11,exposure,aoS').replace('c+=bl*bloomS*.09;}','c+=bl*bloomS*.09;}\n          if(uWarm>0.){vec2 dl=(uSunUV-vU)/28.;vec2 tc2=vU;float acc=0.,dec=1.;for(int i=0;i<28;i++){tc2+=dl;vec3 s=texture2D(tC,clamp(tc2,0.,1.)).rgb;acc+=max(dot(s,vec3(.333))-1.05,0.)*dec;dec*=.95;}c+=vec3(1.,.78,.48)*acc*.05*uSunOn*uWarm;\n            float sv=smoothstep(.9,1.8,dot(texture2D(tC,clamp(uSunUV,0.,1.)).rgb,vec3(.333)))*uSunOn;float asp=px.y/px.x;for(int k=1;k<5;k++){float fk=float(k);vec2 gp=uSunUV+(vec2(.5)-uSunUV)*(.45*fk);float rr=.035+.03*fk;float dd=length((vU-gp)*vec2(asp,1.));c+=mix(vec3(1.,.8,.5),vec3(.6,.55,1.),fk/4.)*smoothstep(rr,rr*.55,dd)*.05*sv*uWarm;}\n            c=mix(c,c*vec3(1.06,1.,.9)+vec3(.012,.006,0.),uWarm*.7);}');UP.mat.needsUpdate=true}return r}}
+{const mr=mainRender;mainRender=function(){if(FZ.on&&GFXQ!=='lo'&&!window.ULTRA_){window.ULTRA_=true;try{return mr.apply(this,arguments)}finally{window.ULTRA_=false}}return mr.apply(this,arguments)}}
+let FZT=performance.now();
+{const ms=mapStep;mapStep=function(){ms.apply(this,arguments);const t=performance.now(),dt=Math.min(.05,(t-FZT)/1000);FZT=t;if(AREA==='city'&&!FOREST&&window.__GO)try{buildForest()}catch(e){console.warn('forest',e);FOREST={grp:new T3.Group()}}
+  FZ.on=forestZone();FZ.k+=((FZ.on?1:0)-FZ.k)*Math.min(1,dt*1.5);if(FOREST&&FOREST.grp)FOREST.grp.visible=AREA==='city';try{forestDust(dt)}catch(_){}
+  if(UP.mat&&UP.mat.uniforms.uWarm){UP.mat.uniforms.uWarm.value=FZ.k*(TIME==='night'?0:1);const sp=cam.position.clone().addScaledVector(SUNDIR,1000).project(cam);UP.mat.uniforms.uSunUV.value.set(sp.x*.5+.5,sp.y*.5+.5);UP.mat.uniforms.uSunOn.value=sp.z<1&&Math.abs(sp.x)<1.4&&Math.abs(sp.y)<1.4?1:0}}}
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;

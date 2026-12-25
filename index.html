@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-25j',d:'12月25日（10）',t:['ビルの窓を作り直し：窓ガラスは鏡のように、向かいのビル・道路・空を映します（ビルの面全体で1枚の景色としてつながって映り、見る位置で動きます）','窓ごとの色のばらつき（青・黒・白）をやめ、カーテンはごく一部だけ控えめに']},
  {v:'2026-12-25i',d:'12月25日（9）',t:['渋谷の看板を作り直し：金属のケースに入った光る看板、暗い板にネオン、フロア案内、電話番号や営業時間入り（店名はすべて架空）','見る角度でつやが変わる壁：タイルは斜めから見ると光り、コンクリートやしっくいはつや消し、ガラス張りのビルの枠は金属','時間帯で光の色が変わります：朝は青白く、昼は自然な色、夕方は暖かく、夜は青い陰']},
  {v:'2026-12-25h',d:'12月25日（8）',t:['昔の街の外の森を作り直し：まっすぐ伸びる針葉樹と白い幹の白樺、砂利の林道、落ち葉の地面','森の中は金色の光：木の間から差す光の筋、レンズのきらめき、暖かい色合い（画質「中」以上）','林道を車で走ると砂ぼこりが舞います']},
  {v:'2026-12-25g',d:'12月25日（7）',t:['ビルの窓ガラスに、まわりの街・ビル・空が映り込むように（見る角度で映り込みの強さが変わります）','車のガラスの映り込みを強めに','テールランプにピンクのまだらが出ていたのを直しました','白い塗装のつやを少し強く']},
@@ -6645,10 +6646,8 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
     if(uTx>.5&&aa<.7){
       float h4=tkH(id*2.31+sd*.17+1.7);
       // what is behind each window: sky reflection, curtains, a dark room, an open window, or plain glass
-      if(h4<.28){float gy=fract(c.y);glass=mix(glass,vec3(.36,.47,.6),.55+.35*gy);}
-      else if(h4<.46){vec3 cu=mix(vec3(.74,.7,.62),vec3(.83,.82,.79),tkH(id+5.));float fold=.85+.15*sin(f.x*60.);glass=mix(glass,cu*fold,.85);}
-      else if(h4<.62){glass*=.35;}
-      else if(h4<.68){glass=vec3(.025,.025,.03);}
+      glass=vec3(.05,.055,.06)*(.85+.3*rnd);
+      if(st>.5&&h4<.16){vec3 cu=mix(vec3(.5,.47,.42),vec3(.56,.55,.53),tkH(id+5.));float fold=.88+.12*sin(f.x*60.);glass=mix(glass,cu*fold,.5);}
       // sill under the window, rain streaks below it
       vec4 Rw=st==1.?vec4(.03,.97,.36,.9):st==2.?vec4(.14,.86,.3,.88):st==3.?vec4(.28,.72,.4,.82):vec4(.05,.95,.06,.97);
       if(win<.5&&st>.5&&st<3.5&&f.x>Rw.x-.03&&f.x<Rw.y+.03){if(f.y<Rw.z&&f.y>Rw.z-.06)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.62,.6),.8);
@@ -6668,11 +6667,14 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
     // the roof edge: a coping band with a shadow line under it
     if(top&&abs(wn.y)<.45){win=0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.66,.64),.75);}else if(roofE<1.05&&vBH>3.)diffuseColor.rgb*=.7;
     diffuseColor.rgb*=1.-.18*(1.-smoothstep(0.,1.4,v))*(.6+.4*tkH(vec2(floor(u*3.),sd)));
-    if(uEnvOn>.5&&win>.01){vec3 V2=normalize(cameraPosition-vWw);vec3 rr=reflect(-V2,wn);vec3 ev=textureCube(tkEnv,rr).rgb;float fr=.06+.94*pow(1.-clamp(dot(V2,wn),0.,1.),5.);
-      float rk=((st==0.?.55:.28)+fr*.6)*(1.-.55*uNight);glass=mix(glass,ev*(st==0.?.9:.75)*(1.-.6*uNight),clamp(rk,0.,.95));}
+    vec3 tkRefl=vec3(0.);if(win>.01){vec3 V2=normalize(cameraPosition-vWw);vec3 nn=normalize(wn+(vec3(tkH(id+3.1),tkH(id+8.7),tkH(id+1.9))-.5)*.035);vec3 rr=reflect(-V2,nn);vec3 ev;
+      if(uEnvOn>.5)ev=textureCube(tkEnv,rr).rgb;else{float y=rr.y;ev=y>0.?mix(vec3(.55,.62,.72),vec3(.16,.32,.6),pow(y,.6)):mix(vec3(.42,.43,.45),vec3(.12,.12,.13),pow(-y,.4));ev*=1.-.85*uNight;}
+      float fr=.04+.96*pow(1.-clamp(dot(V2,nn),0.,1.),5.);float rk=clamp((st==0.?.7:.5)+fr*.45,0.,.96);
+      tkRefl=ev*rk*win*(1.-aa*.3)*(1.-tkWS*.35);glass*=1.-rk*.85;}
     diffuseColor.rgb=mix(diffuseColor.rgb,glass*(1.-tkWS*.55),win*(1.-aa*.35));
     float lit=mix(step(.6,tkH(id*1.73+sd+3.1)),.4,aa)*win;em=mix(vec3(1.,.72,.42),vec3(.75,.86,1.),step(.62,rnd))*lit*uNight*(.12+.22*rnd);
     if(id.y<.5&&st<2.5&&v>.35)em=mix(vec3(1.,.82,.55),vec3(.75,.9,1.),step(.5,rnd))*win*mix(.08,.55,uNight);
+    em+=tkRefl;
     diffuseColor.rgb*=mix(.6,1.,smoothstep(0.,3.2,v))*(.9+.1*smoothstep(0.,18.,v));
     diffuseColor.rgb*=.93+.07*tkH(vec2(floor(v/fh),sd));
     if(uUl>.5){
@@ -6688,9 +6690,9 @@ function tkBldMat(){const m=new T3.MeshStandardMaterial({vertexColors:true,flatS
     if(uTx>.5&&st==3.){vec2 q=vec2(vWP.x,-vWP.z)/2.2;diffuseColor.rgb=mix(diffuseColor.rgb,tkL(texture2D(t_rf,q).rgb)*mix(vec3(2.1),vec3(1.6,1.75,2.2),step(.5,fract(sd*.0137))),.9);tkN=texture2D(t_rfN,q).xyz*2.-1.;tkT=vec3(1.,0.,0.);tkBt=vec3(0.,0.,-1.);tkWN=wn;}
     else{diffuseColor.rgb*=(.62+.14*n)*vec3(.95,.96,1.);if(uTx>.5){vec2 q=vWP.xz/3.;diffuseColor.rgb*=tkL(texture2D(t_co,q).rgb)/vec3(.295,.278,.246);tkN=texture2D(t_coN,q).xyz*2.-1.;tkN.xy*=.5;tkT=vec3(1.,0.,0.);tkBt=vec3(0.,0.,-1.);tkWN=wn;}}}
   tkWin=win;tkGl=gl;tkEm=em;`)
-    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(tkRf,.18,tkWin);metalnessFactor=mix(tkMf,.05,tkWin);')
+    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(tkRf,.6,tkWin);metalnessFactor=mix(tkMf,0.,tkWin);')
     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=tkEm;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(uTx>.5&&tkN.z<.999){vec3 pn=normalize(tkT*tkN.x*.85+tkBt*tkN.y*.85+tkWN*tkN.z);normal=normalize((viewMatrix*vec4(pn,0.)).xyz);}')};
-  m.customProgramCacheKey=()=>'tkbld5';return m}
+  m.customProgramCacheKey=()=>'tkbld6';return m}
 const TKPAL=[['#6f7882','#59626c','#838c95','#4c545d','#6d7670'],['#b9b4aa','#9fa2a4','#c4bcae','#948e85','#cfcac2','#8a9096','#a8957d','#8c7b6b'],['#d2cab9','#c2b097','#b0a698','#dcd5c9','#a18b74','#c3bdb3','#b49f8a','#8f8478'],['#ddd5c7','#cdbfa8','#b9ac98','#e4e0d8','#a99c8d','#857a6e','#c5baae'],['#a3a6a9','#8f9498','#b1ada5']];
 const tkStyle=(u,hh)=>u===7?4:u===5||hh<8?3:(hh>=40&&(u===1||u===2||u===0||u===6))?0:(u===3||u===4)?2:(u===1||u===2||u===6)?1:hh>=12?1:2;
 let TKTEX=null;function tkTex(){if(TKTEX)return TKTEX;

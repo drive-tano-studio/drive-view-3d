@@ -7261,7 +7261,8 @@ const HQCRED='3Dモデル「Car Concept」作：Eric Chadwick / Darmstadt Graphi
 const HQ=[{id:'verti',f:'concept',n:'ヴェルティア EV',kind:'電気で走る2ドアのスーパーカー。ドア・内装・ブレーキまで細かく作られた本格モデル',L:4.36,W:2.0,r:.384,c:'#e9ebee',ps:600,kg:1900,z100:2.9,top:300,pr:300000,cred:HQCRED}];
 {const base=CARS.find(c=>c.id==='hyper')||CARS[0];for(const C of HQ){const S=Object.assign({},base,{id:'h_'+C.id,name:C.n,kind:C.kind,L:C.L,W:C.W,wr:C.r,cheap:C,hq:C,col:C.c});CARS.push(S);
   try{SPECS[S.id]={eng:'デュアルモーター（電気）',ps:C.ps,kg:C.kg,drv:'4WD',z100:C.z100,top:C.top};CARPR[S.id]=C.pr}catch(_){}}}
-const hqCache={};function hqGLTF(f){return hqCache[f]||(hqCache[f]=new Promise((ok,ng)=>new T3.GLTFLoader().load('models/hq/'+f+'.json',ok,undefined,ng)).catch(e=>{delete hqCache[f];throw e}))}
+const hqCache={};function hqGLTF(f){return hqCache[f]||(hqCache[f]=(async()=>{const J=await (await fetch('models/hq/'+f+'.json')).json();if(J.parts){const P=await Promise.all(Array.from({length:J.parts},(_,i)=>fetch('models/hq/'+f+'_b'+i+'.json').then(r=>r.json())));J.buffers[0].uri='data:application/octet-stream;base64,'+P.map(p=>p.b64).join('');delete J.parts}
+  return await new Promise((ok,ng)=>new T3.GLTFLoader().parse(JSON.stringify(J),'models/hq/',ok,ng))})().catch(e=>{delete hqCache[f];throw e}))}
 function buildHQCAR(S){const C=S.hq,root=new T3.Group(),body=new T3.Group();root.add(body);const wheels=[],drv=new T3.Object3D();drv.position.set(-.42,.16,-.32);body.add(drv);
   const paint=new T3.MeshPhysicalMaterial({color:col(carCol(S.id)).multiplyScalar(.86),metalness:.05,roughness:.3,clearcoat:1,clearcoatRoughness:.01,envMapIntensity:.85});paint.userData.__gl3=1;
   const tail=new T3.MeshStandardMaterial({color:0x1a0000,emissive:0xff1a1a,emissiveIntensity:.5,roughness:.2});

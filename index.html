@@ -3908,6 +3908,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-25k',d:'12月25日（11）',t:['音を本物の録音に：エンジン音（回転に合わせて高さと響きが変わる）、エンジンをかける音、街の交通のざわめき（渋谷は少し大きめ）、歩く足音','素材：OpenGameArt の CC0（自由に使える）録音']},
  {v:'2026-12-25j',d:'12月25日（10）',t:['ビルの窓を作り直し：窓ガラスは鏡のように、向かいのビル・道路・空を映します（ビルの面全体で1枚の景色としてつながって映り、見る位置で動きます）','窓ごとの色のばらつき（青・黒・白）をやめ、カーテンはごく一部だけ控えめに']},
  {v:'2026-12-25i',d:'12月25日（9）',t:['渋谷の看板を作り直し：金属のケースに入った光る看板、暗い板にネオン、フロア案内、電話番号や営業時間入り（店名はすべて架空）','見る角度でつやが変わる壁：タイルは斜めから見ると光り、コンクリートやしっくいはつや消し、ガラス張りのビルの枠は金属','時間帯で光の色が変わります：朝は青白く、昼は自然な色、夕方は暖かく、夜は青い陰']},
  {v:'2026-12-25h',d:'12月25日（8）',t:['昔の街の外の森を作り直し：まっすぐ伸びる針葉樹と白い幹の白樺、砂利の林道、落ち葉の地面','森の中は金色の光：木の間から差す光の筋、レンズのきらめき、暖かい色合い（画質「中」以上）','林道を車で走ると砂ぼこりが舞います']},
@@ -7151,6 +7152,30 @@ function dayTint(){const hr=(window.__WXON&&typeof GCLK==='number')?GCLK:hourOf(
 // light bounced off the buildings and the road: in the canyons of Tokyo the streets never go black; recapture reflections when the hour changes
 {let tkey='';const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'){if(window.__TKAMB)window.__TKAMB.intensity=0;return}const nt=TKU.night.value;if(!window.__TKAMB){window.__TKAMB=new T3.AmbientLight(0xffffff,0);scene.add(window.__TKAMB)}const A=window.__TKAMB;A.intensity=nt>.9?.32:nt>.4?.45:.06;A.color.set(nt>.9?'#8aa0c8':nt>.4?'#c9b8c4':'#ffffff');if(TK&&TK.MS){const ei=nt>.9?.26:nt>.4?.12:0;for(const k of['road','walk','ground']){const m=TK.MS[k]&&TK.MS[k].material;if(m&&m.emissive){m.emissive.set(k==='road'?'#3a3d44':'#3d3c39');m.emissiveIntensity=ei}}}
   const k=TIME+'|'+(window.__WXON&&typeof GCLK==='number'?Math.floor(GCLK):'');if(k!==tkey){tkey=k;if(typeof TKCUBE!=='undefined'&&TKCUBE)TKCUBE.at=null;TKCT2=0}}}
+// ================= real recorded sounds (CC0, OpenGameArt): engine, engine start, street traffic, footsteps =================
+const RS={buf:null,loading:false,eng:null,amb:null,ok:false,stepT:0,stepK:0};
+async function rsLoad(){if(RS.loading||!ac)return;RS.loading=true;try{const j=await(await fetch('sounds/pack.json')).json();RS.buf={};
+    for(const k of['eng','start','amb','st1','st2']){const bs=atob(j[k]),u=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)u[i]=bs.charCodeAt(i);RS.buf[k]=await new Promise((res,rej)=>ac.decodeAudioData(u.buffer,res,rej))}rsBuild()}catch(e){console.warn('sounds',e);RS.loading=false}}
+function rsBuild(){const B=RS.buf;
+  // engine: the recording looped, two copies half a loop apart so the seam is never heard; pitch follows the revs, tone opens with the throttle
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;lp.Q.value=.7;const g=ac.createGain();g.gain.value=0;lp.connect(g);g.connect(master);
+  const srcs=[0,.5].map(o=>{const s=ac.createBufferSource();s.buffer=B.eng;s.loop=true;const gg=ac.createGain();gg.gain.value=.55;s.connect(gg);gg.connect(lp);s.start(0,o*B.eng.duration);return s});
+  RS.eng={lp,g,srcs};
+  // street traffic in the town and in Shibuya
+  const a=ac.createBufferSource();a.buffer=B.amb;a.loop=true;const ag=ac.createGain();ag.gain.value=0;a.connect(ag);ag.connect(master);a.start();RS.amb={g:ag};
+  // the old synthesized engine is silenced (its other sounds — wind, tyres, rain — stay)
+  try{eg.disconnect();eg.connect(ac.createGain())}catch(_){}
+  RS.ok=true}
+function rsPlay(k,vol=1,rate=1){if(!RS.ok||!RS.buf[k]||muted)return;const s=ac.createBufferSource();s.buffer=RS.buf[k];s.playbackRate.value=rate;const g=ac.createGain();g.gain.value=vol;s.connect(g);g.connect(master);s.start()}
+let RSLT=performance.now();
+{const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(!ac)return;if(!RS.ok){rsLoad();return}const t=ac.currentTime,now=performance.now(),dt=Math.min(.05,(now-RSLT)/1000);RSLT=now;
+  const drv=mode==='drive'||ENGT>0,rev=(typeof PF!=='undefined'&&PF.rev)||7000,x=clamp((rpm-800)/(rev-800),0,1),thr=(inp.up||ENGT>0)?1:0;
+  for(const s of RS.eng.srcs)s.playbackRate.setTargetAtTime(.62+x*1.55,t,.04);
+  RS.eng.lp.frequency.setTargetAtTime(700+x*2600+thr*1400,t,.06);RS.eng.g.gain.setTargetAtTime(drv&&!muted?(.16+.12*x)*(thr?1:.6):0,t,.08);
+  const outside=['city','tokyo','circuit','course'].includes(AREA);RS.amb.g.gain.setTargetAtTime(muted||!outside?0:(AREA==='tokyo'?.16:.1)*(mode==='drive'?.55:1),t,.4);
+  // footsteps while walking, in time with the pace
+  if(mode==='walk'&&!ME.veh&&Math.abs(ME.v||0)>.6&&(ME.y||0)<.05){RS.stepT-=dt;if(RS.stepT<=0){RS.stepT=clamp(.52/(Math.abs(ME.v)/1.5),.24,.6);RS.stepK^=1;rsPlay(RS.stepK?'st1':'st2',.22+Math.random()*.06,.92+Math.random()*.16)}}else RS.stepT=0}}
+{const ec=enterCar;enterCar=function(){const r=ec.apply(this,arguments);try{rsPlay('start',.55)}catch(_){}return r}}
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;

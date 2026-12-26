@@ -3925,6 +3925,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-27a',d:'12月27日',t:['🚗 新しい車を2台追加（もらった本格3Dモデルを使用）：「カゼノ クーペ GT」（80年代の白黒ツートンのクーペ）と「ブルバード V8 \'75」（70年代のアメリカンV8）。ガレージで買えて、カーギャラリーでも見られます','実在のメーカー名・ロゴ・お店の文字は使っていません。作った人の名前はギャラリーに表示しています']},
  {v:'2026-12-25o',d:'12月25日（15）',t:['🌫 土や砂利の上を走ると、大きな砂ぼこりがもくもく上がり、小石が飛ぶように','🌊 森の砂利道に浅い川を追加。走って渡ると、タイヤから大きな水しぶき','🚗 泥よごれ：土の上を走るほど、車の下の方から泥がついていきます（川や雨で落ちます）','📷 ギャラリーの光をよりスタジオらしく']},
  {v:'2026-12-25n',d:'12月25日（14）',t:['🚗 新しい車「ヴェルティア EV」：本物の3Dモデルを使った、ドア・内装・ブレーキまで細かい白いスーパーカー。ガレージで買えて、カーギャラリーでも見られます','3Dモデル「Car Concept」作：Eric Chadwick / Darmstadt Graphics Group（CC BY 4.0）']},
  {v:'2026-12-25m',d:'12月25日（13）',t:['🚗 車をリアルに：丸すぎた車体を角ばらせ、鼻先とおしりをすっきり。グリルを横のフィンに、ライトの丸い「目」をやめて細いLEDラインに','ホイールを2色の削り出し風に。ハイマウントストップランプ、シャークフィンアンテナ、ワイパー、前後の黒いリップを追加。ルーフレールとリアスポイラーが浮いていたのを修正','ギャラリーの「夜」を暗く','📷 ギャラリーのカメラを本物の車の写真のような望遠レンズに。床に車の影','🚗 ガラスを色の濃いスモークに。ボンネットとトランクのすき間、肩のプレスライン、立体的なテールランプ、バンパーの反射板、SUVの黒い樹脂のアーチとサイドシル。うしろの形をより平らに','🪞 ドアミラーの鏡を少し暗く（本物に近く）']},
@@ -7282,6 +7283,48 @@ function buildHQCAR(S){const C=S.hq,root=new T3.Group(),body=new T3.Group();root
     if(window.STU&&STU.on)setTimeout(()=>{try{stuMirror(true)}catch(_){}},100)}).catch(e=>console.warn('hq car',e));
   return{root,body,wheels,paint,tail,eye:1.0,brake(on){tail.emissiveIntensity=on?2.6:.5},lights(){},setBeam(i,d,night){head.emissiveIntensity=i<=0?.15:night?3:1.4},exh:[],drv,noDoor:true,cheap:true}}
 {const b0=buildCheapCAR;buildCheapCAR=function(S){return S.hq?buildHQCAR(S):b0.apply(this,arguments)}}
+// ---- more detailed model cars (given by the player; CC BY 4.0 — credits shown in the gallery). Real makers' names and badges are not used ----
+const HQ2=[
+ {id:'kaze',f:'ae86',n:'カゼノ クーペ GT',kind:'1980年代の小さな後輪駆動クーペ。白と黒のツートン、リトラクタブルライト',L:4.2,W:1.63,r:.3,c:'#eeeeee',ps:130,kg:940,z100:8.5,top:190,pr:120000,rot:Math.PI/2,keepPaint:true,hide:/^Plane\.00[35]/,wheel:/Cylinder/,glass:/^glass$/,
+  cred:'3Dモデル「Toyota AE86 Trueno – Initial D Style」作：SURVIVED（Sketchfab、CC BY 4.0）。店名の文字を消して使用'},
+ {id:'bulv',f:'camaro',n:'ブルバード V8 \'75',kind:'1970年代のアメリカンV8クーペ。長いボンネットと大きなエンジン',L:4.95,W:1.88,r:.34,c:'#e8e8e6',ps:245,kg:1550,z100:7.2,top:200,pr:160000,rot:0,paint:/carpaint/,tire:/^tire$/,glass:/glass/,tail:/redglass/,head:/clearglass/,wheel:/(tire|rim|brakedisk)/,
+  cred:'3Dモデル「Chevrolet Camaro 1975 – HQ 3D Model」作：Q.SARDOR（Sketchfab、CC BY 4.0）'}];
+{const base=CARS.find(c=>c.id==='hyper')||CARS[0];for(const C of HQ2){C.gen=1;const S=Object.assign({},base,{id:'h_'+C.id,name:C.n,kind:C.kind,L:C.L,W:C.W,wr:C.r,cheap:C,hq:C,col:C.c});CARS.push(S);
+  try{SPECS[S.id]={eng:C.id==='bulv'?'5.7L V8':'1.6L 直4 DOHC',ps:C.ps,kg:C.kg,drv:'FR',z100:C.z100,top:C.top};CARPR[S.id]=C.pr}catch(_){}}}
+// split wheel meshes into four spinning wheels by which corner each triangle sits in
+function hqSplitWheels(body,meshes){const inv=new T3.Matrix4().copy(body.matrixWorld).invert(),Q=[0,1,2,3].map(()=>({parts:[],bb:new T3.Box3()})),v3=new T3.Vector3();
+  for(const o of meshes){const G=o.geometry,M=new T3.Matrix4().multiplyMatrices(inv,o.matrixWorld),NM=new T3.Matrix3().getNormalMatrix(M),ix=G.index,P=G.attributes.position,N=G.attributes.normal,U=G.attributes.uv;
+    const tc=ix?ix.count/3:P.count/3,vi=(t,k)=>ix?ix.array[t*3+k]:t*3+k,buck=[[],[],[],[]];
+    const pt=new Float32Array(tc*9);for(let t=0;t<tc;t++)for(let k=0;k<3;k++){const a=vi(t,k);v3.set(hqComp(P,a,0),hqComp(P,a,1),hqComp(P,a,2)).applyMatrix4(M);pt.set([v3.x,v3.y,v3.z],(t*3+k)*3)}
+    for(let t=0;t<tc;t++){const cx=(pt[t*9]+pt[t*9+3]+pt[t*9+6])/3,cz=(pt[t*9+2]+pt[t*9+5]+pt[t*9+8])/3;buck[(cx>0?1:0)+(cz>0?2:0)].push(t)}
+    buck.forEach((ts,q)=>{if(!ts.length)return;const n=ts.length*3,pa=new Float32Array(n*3),na=N?new Float32Array(n*3):null,ua=U?new Float32Array(n*2):null;let w=0;
+      for(const t of ts)for(let k=0;k<3;k++){const a=vi(t,k);pa.set(pt.subarray((t*3+k)*3,(t*3+k)*3+3),w*3);if(na){v3.set(hqComp(N,a,0),hqComp(N,a,1),hqComp(N,a,2)).applyMatrix3(NM).normalize();na.set([v3.x,v3.y,v3.z],w*3)}if(ua){ua[w*2]=hqComp(U,a,0);ua[w*2+1]=hqComp(U,a,1)}w++}
+      const ng=new T3.BufferGeometry();ng.setAttribute('position',new T3.BufferAttribute(pa,3));if(na)ng.setAttribute('normal',new T3.BufferAttribute(na,3));else ng.computeVertexNormals();if(ua)ng.setAttribute('uv',new T3.BufferAttribute(ua,2));
+      ng.computeBoundingBox();Q[q].bb.union(ng.boundingBox);(Array.isArray(o.material)?o.material:[o.material]).forEach(mt=>{if(mt.vertexTangents){mt.vertexTangents=false;mt.needsUpdate=true}});Q[q].parts.push({g:ng,m:o.material})});o.parent.remove(o)}
+  const wheels=[];Q.forEach((q,i)=>{if(!q.parts.length)return;const c=q.bb.getCenter(new T3.Vector3()),p=new T3.Group(),sp=new T3.Group();p.position.copy(c);p.add(sp);body.add(p);
+    for(const pt of q.parts){pt.g.translate(-c.x,-c.y,-c.z);const m=new T3.Mesh(pt.g,pt.m);m.castShadow=true;m.receiveShadow=true;sp.add(m)}wheels.push({piv:p,spin:sp,f:c.z>0})});return wheels}
+function hqComp(A,i,c){let v;if(A.isInterleavedBufferAttribute)v=A.data.array[i*A.data.stride+A.offset+c];else v=A.array[i*A.itemSize+c];if(A.normalized){const a=A.isInterleavedBufferAttribute?A.data.array:A.array;v=a instanceof Int8Array?Math.max(v/127,-1):a instanceof Uint8Array?v/255:a instanceof Int16Array?Math.max(v/32767,-1):a instanceof Uint16Array?v/65535:v}return v}
+function buildHQGEN(S){const C=S.hq,root=new T3.Group(),body=new T3.Group();root.add(body);const wheels=[],drv=new T3.Object3D();drv.position.set(-.36,.12,-.15);body.add(drv);
+  const paint=new T3.MeshPhysicalMaterial({color:col(carCol(S.id)),metalness:.05,roughness:.3,clearcoat:1,clearcoatRoughness:.012,envMapIntensity:1.1});paint.userData.__gl3=1;
+  const tail=new T3.MeshStandardMaterial({color:0x2a0000,emissive:0xff1a1a,emissiveIntensity:.35,roughness:.15});
+  const head=new T3.MeshPhysicalMaterial({color:0xdfe6ee,emissive:col('#e4edff'),emissiveIntensity:.15,roughness:.05,transparent:true,opacity:.6});
+  const glass=new T3.MeshPhysicalMaterial({color:col('#0a0e12'),metalness:.2,roughness:.02,clearcoat:1,transparent:true,opacity:.66,envMapIntensity:2.2,side:T3.DoubleSide,depthWrite:false});
+  const R={root,body,wheels,paint,tail,eye:1.0,brake(on){tail.emissiveIntensity=on?2.6:.35},lights(){},setBeam(i,d,night){head.emissiveIntensity=i<=0?.15:night?2.6:1.2},exh:[],drv,noDoor:true,cheap:true};
+  hqGLTF(C.f).then(gl=>{const m=gl.scene;const hold=new T3.Group();hold.add(m);hold.rotation.y=C.rot||0;body.add(hold);
+    m.traverse(o=>{if(o.isMesh&&C.hide&&(C.hide.test(o.name)||C.hide.test(o.parent&&o.parent.name||'')))o.visible=false});
+    const bb=new T3.Box3();hold.updateMatrixWorld(true);m.traverse(o=>{if(o.isMesh&&o.visible){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld.clone().premultiply(new T3.Matrix4().copy(body.matrixWorld).invert())))}});
+    const sc=C.L/Math.max(.1,bb.max.z-bb.min.z);hold.scale.setScalar(sc);const cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;hold.position.set(-cx*sc,-bb.min.y*sc,-cz*sc);hold.updateMatrixWorld(true);
+    const wm=[];m.traverse(o=>{if(!o.isMesh||!o.visible)return;o.castShadow=true;o.receiveShadow=true;const nm=(o.name||'')+' '+(o.parent&&o.parent.name||''),mn=(o.material&&o.material.name)||'';
+      if(C.tire&&C.tire.test(mn)){o.material=o.material.clone();o.material.color.set('#0c0c0d');o.material.roughness=.93;o.material.metalness=0;o.material.envMapIntensity=.45;o.material.userData.__gl3=1}
+      if(C.wheel&&(C.wheel.test(nm)||C.wheel.test(mn))){wm.push(o);return}
+      const sw=mt=>{const n=mt.name||'';if(C.tail&&C.tail.test(n))return tail;if(C.head&&C.head.test(n))return head;if(C.glass&&C.glass.test(n))return glass;
+        if(!C.keepPaint&&C.paint&&C.paint.test(n))return paint;if(mt.transparent&&mt.opacity<.9&&!C.keepGlass){mt.depthWrite=false}return mt};
+      o.material=Array.isArray(o.material)?o.material.map(sw):sw(o.material)});
+    body.updateMatrixWorld(true);if(wm.length){const ws=hqSplitWheels(body,wm);ws.forEach(w=>wheels.push(w))}
+    if(window.STU&&STU.on)setTimeout(()=>{try{stuMirror(true)}catch(_){}},100)}).catch(e=>console.warn('hq car',e));
+  return R}
+{const b1=buildCheapCAR;buildCheapCAR=function(S){return S.hq&&S.hq.gen?buildHQGEN(S):b1.apply(this,arguments)}}
+
 // ================= rally effects: billowing dust and flying gravel on dirt, a shallow forest stream with big splashes, mud that builds up on the car =================
 const RFX={acD:0,acG:0,acW:0,acM:0,dirt:0,lastCar:null,scanT:0,fordMsg:false,ripT:0};
 // ---- mud on the car: a shader layer that grows from the sills up, with splatter, and makes the paint matte ----

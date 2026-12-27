@@ -3947,6 +3947,8 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-27m',d:'12月27日（13）',t:['🏛️ ロビーが歩ける建物になりました。ゲームを始めるとロビーに立っています','💁 奥の受付に「アイ」さん。話しかけると、車・家・お金のかせぎ方・遊び方を案内してくれます','🚗 左はカーショップ：ステージに車が飾ってあり、カウンターで車を買えます','🏠 右は「お家さがし」：カウンターで家を買えます','🚪 入口の出口から街へ。出るときに遊ぶサーバーを選べます','📱 スマホの「ロビー」アプリで、いつでもロビーに戻れます']},
+ {v:'2026-12-27l',d:'12月27日（12）',t:['📘 チュートリアルをなくしました。はじめての人も、ロビーからすぐ遊べます（わからないことは受付のアイさんへ）']},
  {v:'2026-12-27k',d:'12月27日（11）',t:['💴 車と家の値段を本物に近づけました（車：約480万〜2億9000万円、マンション：約3000万〜5000万円）','💁 ロビーに受付の「アイ」さん。右下の顔を押すと、車や家の買い方、お金のかせぎ方、遊び方、こまったときの答えを教えてくれます']},
  {v:'2026-12-27j',d:'12月27日（10）',t:['🔇 車に乗っている間の「ピコピコ」音（ウインカーの音）をなくしました。ウインカーは、ゆっくり曲がるときだけ光ります','🧍 速く走ると運転手が車の外にずれて見える問題を直しました','🚗 車を、本物の3Dモデルの11台だけにしました。前の車を持っていた人には代金を返します','🏛️ ロビーで「車を買う」「家を買う」ができるようになりました。車は写真つきで選べます','📱 スマホに「ロビー」アプリ。遊んでいる途中でもロビーに戻れます（「街に戻る」でそのまま続きへ）','はじめて遊ぶ人はロビーから始まります']},
  {v:'2026-12-27i',d:'12月27日（9）',t:['🏢 街に東京の本物のビルを2つ置きました。古い雑居ビル（日暮里の実物をスキャンしたもの）と、ガラス張りのオフィスビルです。駅から少し離れた通りで見つかります。看板の文字はぼかしてあります','3Dモデル作者：「Nice building in Nippori」kazugoru／「Building Modern Glass」overfota1988（どちらもSketchfab、CC BY 4.0）']},
@@ -7661,7 +7663,7 @@ body.lobbyOn #carLoad{display:none!important}.lbHome.mine button{background:#1f9
    // a word from アイ when you open each tab
    tb.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||box.hidden)return;const t=b.dataset.t;
      if(t==='car')car();else if(t==='home')home();else say('遊ぶサーバーを選んでくださいね。お友達と遊ぶなら「一部公開サーバー」です。')});
-   {const lo2=window.lobbyOpen;window.lobbyOpen=function(){const was=LOBBY.on;lo2.apply(this,arguments);if(!was)setTimeout(()=>{try{hello()}catch(_){}},400)}}
+   {const lo2=window.lobbyOpen;window.lobbyOpen=function(){const was=LOBBY.on;lo2.apply(this,arguments);if(!was&&!LOBBY.hall)setTimeout(()=>{try{hello()}catch(_){}},400)}}
   }
   // prices like the real thing (yen): a used classic from a few million up to a hypercar
   Object.assign(CARPR,{h_kaze:4800000,h_bulv:6800000,h_camp:8500000,h_r33:9800000,h_ramt:12500000,h_p911:23000000,h_blok:29000000,h_verti:45000000,h_vent:58000000,h_stra:65000000,h_svea:290000000});
@@ -7673,6 +7675,113 @@ body.lobbyOn #carLoad{display:none!important}.lbHome.mine button{background:#1f9
   try{HOMEAPPS.unshift(['lobby','ロビー','<path d="M12 3.6 3.8 8.2v1.6h16.4V8.2L12 3.6Z" fill="#fff"/><path d="M5.6 11h2.2v6.4H5.6zM10.9 11h2.2v6.4h-2.2zM16.2 11h2.2v6.4h-2.2zM4 18.4h16v2H4z" fill="#fff"/>','linear-gradient(160deg,#4f8cff,#1d4ed8)']);appsSync()}catch(_){APPS.splice(0,0,['lobby','ロビー','🏛️','#2f6fdc'])}
   PHA.lobby=()=>{PH.app=null;phToggle(false);LOBBY.played=false;setTimeout(()=>lobbyOpen(),60)};
 }}
+// ================= no tutorial: it never starts, and its settings row is gone =================
+tutStart=function(){};TUT.pending=false;try{if(TUT.on)tutEnd()}catch(_){}
+{const b=$('tutB');if(b){const r=b.closest('.opt');if(r)r.remove();else b.remove()}}
+// ================= the lobby hall: a place you walk around in. Reception (アイ), a car showroom, a home desk, and doors out to town =================
+const HALLP={x:20000,z:-9000};AREAC.hall=HALLP;
+const HALL={grp:null,obs:[],cars:[],people:[],ret:null,ai:null,leave:false};
+function buildHall(){if(HALL.grp)return HALL;const g=new T3.Group();g.visible=false;scene.add(g);HALL.grp=g;const X=HALLP.x,Z=HALLP.z;
+  const M=(c,r=.6,mt=0,ex={})=>new T3.MeshStandardMaterial(Object.assign({color:col(c),roughness:r,metalness:mt},ex));
+  const box=(w,h,d,x,y,z,m,ry=0)=>{const o=new T3.Mesh(new T3.BoxGeometry(w,h,d),m);o.position.set(X+x,y,Z+z);o.rotation.y=ry;o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
+  const plane=(w,h,m,x,y,z,ry=0,flat=false)=>{const p=new T3.PlaneGeometry(w,h);if(flat)p.rotateX(-Math.PI/2);const o=new T3.Mesh(p,m);o.position.set(X+x,y,Z+z);o.rotation.y=ry;o.receiveShadow=true;g.add(o);return o};
+  const cyl=(rt,rb,h,x,y,z,m,seg=40)=>{const o=new T3.Mesh(new T3.CylinderGeometry(rt,rb,h,seg),m);o.position.set(X+x,y,Z+z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
+  const ob=(x,z,hx,hz)=>HALL.obs.push(obBox(X+x,Z+z,hx,hz));
+  const W=20,D=16,HH=7.5;
+  // polished stone floor with soft veins
+  const marble=tex(512,512,(c,w,h)=>{c.fillStyle='#ece9e3';c.fillRect(0,0,w,h);for(let i=0;i<60;i++){c.strokeStyle=`rgba(120,110,100,${.03+Math.random()*.06})`;c.lineWidth=.6+Math.random()*1.8;c.beginPath();let x=Math.random()*w,y=Math.random()*h;c.moveTo(x,y);for(let k=0;k<6;k++){x+=(Math.random()-.5)*120;y+=(Math.random()-.3)*90;c.lineTo(x,y)}c.stroke()}
+    c.strokeStyle='rgba(90,85,80,.22)';c.lineWidth=2;for(let i=0;i<=2;i++){c.beginPath();c.moveTo(i*256,0);c.lineTo(i*256,h);c.moveTo(0,i*256);c.lineTo(w,i*256);c.stroke()}},10,8);
+  plane(W*2,D*2,M('#b3aa9e',.18,0,{map:marble,envMapIntensity:.8}),0,.01,0,0,true);
+  const wallM=M('#d9d3c9',.85),woodM=M('#7a5638',.5),darkM=M('#2b2e33',.5,.2),ceilM=M('#fbfaf7',.95,0,{side:T3.DoubleSide});
+  // walls: wood panelling at the back, plaster at the sides, glass at the front with the doors in the middle
+  box(W*2,HH,.3,0,HH/2,D,woodM);ob(0,D,W,.3);
+  for(const s of[-1,1]){box(.3,HH,D*2,s*W,HH/2,0,wallM);ob(s*W,0,.3,D)}
+  const glassM=new T3.MeshStandardMaterial({color:col('#a9c2d4'),metalness:.4,roughness:.05,transparent:true,opacity:.35,envMapIntensity:1.6});
+  for(const s of[-1,1]){plane(W-3,HH,glassM,s*(W+3)/2,HH/2,-D);box(W-3,.2,.25,s*(W+3)/2,.1,-D,darkM);box(W-3,.25,.25,s*(W+3)/2,HH-.12,-D,darkM);for(let i=0;i<=4;i++)box(.12,HH,.2,s*(3+i*(W-3)/4),HH/2,-D,darkM);ob(s*(W+3)/2,-D,(W-3)/2,.3)}
+  box(6,HH-3.2,.3,0,3.2+(HH-3.2)/2,-D,wallM);
+  const doorM=new T3.MeshStandardMaterial({color:col('#9fc0d6'),metalness:.5,roughness:.05,transparent:true,opacity:.45});for(const s of[-1,1]){plane(2.9,3.1,doorM,s*1.5,1.55,-D+.05);box(.08,3.1,.1,s*1.5,1.55,-D+.05,darkM)}ob(0,-D-.4,3,.3);
+  plane(3.4,.6,new T3.MeshBasicMaterial({map:label(512,96,'#1d4ed8','#ffffff','出口 ・ 街へ',null,54)}),0,3.6,-D+.2);
+  // ceiling with light panels, and real lights
+  plane(W*2,D*2,ceilM,0,HH,0).rotation.x=Math.PI/2;
+  const lightM=new T3.MeshBasicMaterial({color:0xfff7ea});for(let x=-15;x<=15;x+=7.5)for(let z=-10;z<=10;z+=6.6)plane(3.2,.7,lightM,x,HH-.02,z).rotation.x=Math.PI/2;
+  for(const[x,z]of[[-10,-6],[10,-6],[-10,7],[10,7],[0,0]]){const l=new T3.PointLight(0xffe9cf,.45,30,1.6);l.position.set(X+x,HH-.8,Z+z);g.add(l)}
+  // the name on the back wall
+  plane(12,1.6,new T3.MeshBasicMaterial({map:label(1024,136,'#8a6446','#f8f1e4','DRIVE & VIEW  LOBBY',null,84),transparent:false}),0,5.3,D-.17,Math.PI);
+  // reception: a long white desk with a wooden top, アイ stands behind it
+  box(7,1.05,1,0,.53,10.6,M('#fafafa',.35));box(7.2,.07,1.2,0,1.08,10.6,woodM);box(.9,.5,.06,-2.2,1.36,10.3,darkM);ob(0,10.6,3.7,.7);
+  plane(2.6,.5,new T3.MeshBasicMaterial({map:label(512,96,'#ffffff','#1d4ed8','受付　アイ',null,52)}),0,1.0,10.08,Math.PI);
+  HALL.desk={x:X,z:Z+9.4};
+  // car showroom on the left: two cars turning on round stages, and the car desk
+  const stageM=M('#26292e',.3,.5);for(const[z]of[[-6],[4.5]]){cyl(3.1,3.2,.18,-13,.09,z,stageM,56);const rg=new T3.Mesh(new T3.RingGeometry(3.05,3.16,64).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({color:0xdfe6ee}));rg.position.set(X-13,.19,Z+z);g.add(rg);ob(-13,z,3.1,3.1)}
+  box(3.2,1.05,.9,-6.5,.53,-.6,M('#fafafa',.35));box(3.4,.07,1.1,-6.5,1.08,-.6,woodM);ob(-6.5,-.6,1.7,.55);
+  plane(3,.6,new T3.MeshBasicMaterial({map:label(512,100,'#c0392b','#ffffff','カーショップ',null,58)}),-6.5,2.2,-.15,Math.PI);
+  box(.08,1.6,.08,-6.5,1.6,-.15,darkM).visible=false;HALL.carDesk={x:X-6.5,z:Z-1.6};
+  // homes desk on the right, with a board of floor plans and a model of the flats
+  box(3.2,1.05,.9,6.5,.53,-.6,M('#fafafa',.35));box(3.4,.07,1.1,6.5,1.08,-.6,woodM);ob(6.5,-.6,1.7,.55);
+  plane(3,.6,new T3.MeshBasicMaterial({map:label(512,100,'#1f9e6a','#ffffff','お家さがし',null,58)}),6.5,2.2,-.15,Math.PI);HALL.homeDesk={x:X+6.5,z:Z-1.6};
+  const plan=tex(512,320,(c,w,h)=>{c.fillStyle='#f7f5ef';c.fillRect(0,0,w,h);c.strokeStyle='#30343a';c.lineWidth=5;for(let i=0;i<3;i++){const x0=20+i*165,y0=40;c.strokeRect(x0,y0,150,230);c.lineWidth=2.5;c.beginPath();c.moveTo(x0,y0+120);c.lineTo(x0+90,y0+120);c.moveTo(x0+90,y0);c.lineTo(x0+90,y0+70);c.stroke();c.lineWidth=5;c.fillStyle='#30343a';c.font='700 22px sans-serif';c.fillText(['1LDK','2LDK','1K'][i],x0+8,y0-12)}});
+  plane(5,3.1,new T3.MeshStandardMaterial({map:plan,roughness:.8}),19.8,2.6,-4,-Math.PI/2);
+  {const bm=M('#d9dde2',.6),wm=M('#6d8fb0',.2,.3);for(let i=0;i<4;i++){const h_=1+i*.35;box(.55,h_,.55,13.2+(i%2)*.75,.9+h_/2,1.8+Math.floor(i/2)*.75,i%2?bm:wm)}box(2.2,.9,2.2,13.6,.45,2.2,woodM);ob(13.6,2.2,1.2,1.2)}
+  // sofas, plants and low tables in the middle
+  const sofaM=M('#3d4a5c',.85),potM=M('#e8e4dc',.6),leafM=M('#2f6b3a',.8);
+  for(const[x,z,a]of[[-4,-9,0],[4,-9,0],[-14,12.5,Math.PI/2],[14,12.5,-Math.PI/2]]){const s=box(2.4,.45,.9,x,.25,z,sofaM,a);box(2.4,.5,.2,x-Math.sin(a)*.4,.7,z-Math.cos(a)*.4,sofaM,a);ob(x,z,1.3,1.3)}
+  box(1.6,.4,.8,0,.2,-9,woodM);ob(0,-9,.9,.5);
+  for(const[x,z]of[[-18.6,-14.6],[18.6,-14.6],[-18.6,14.6],[18.6,14.6],[-3.8,9.6],[3.8,9.6]]){cyl(.35,.28,.6,x,.3,z,potM,20);const t=new T3.Mesh(new T3.IcosahedronGeometry(.75,1),leafM);t.position.set(X+x,1.35,Z+z);t.scale.y=1.5;t.castShadow=true;g.add(t);ob(x,z,.45,.45)}
+  HALL.door={x:X,z:Z-D+1.2};
+  return HALL}
+// two cars on the stages (the cheapest and the dearest of the real models), turning slowly
+function hallCars(){if(HALL.cars.length)return;const list=CARS.filter(c=>!c.hidden&&c.hq).sort((a,b)=>carPrice(a.id)-carPrice(b.id));if(!list.length)return;const pick2=[list[0],list[list.length-1]];
+  pick2.forEach((S,i)=>{try{const C=buildCheapCAR(S);const r=C.root;r.position.set(HALLP.x-13,.18,HALLP.z+(i?4.5:-6));HALL.grp.add(r);HALL.cars.push({r,S})}catch(e){console.warn('hall car',e)}})}
+function hallPeople(){if(HALL.ai||!Object.keys(PEDMOD.list).length)return;const k=PEDMOD.list.businesswoman?'businesswoman':PEDMOD.list.woman?'woman':Object.keys(PEDMOD.list)[0];
+  const add=(key,x,z,a)=>{const C=pedInstance(key);if(!C)return null;C.g.position.set(HALLP.x+x,0,HALLP.z+z);C.g.rotation.y=a;C.act.time=C.M.standT;C.mixer.update(0);C.c.position.y=C.M.yOff;HALL.grp.add(C.g);HALL.people.push(C);return C};
+  HALL.ai=add(k,0,11.6,Math.PI);add(PEDMOD.list.businessman?'businessman':k,-6.5,.6,Math.PI);add(k,6.5,.6,Math.PI);
+  const tag=new T3.Sprite(new T3.SpriteMaterial({map:label(256,72,'rgba(29,78,216,.92)','#ffffff','アイ',null,44),depthTest:false}));tag.scale.set(.9,.25,1);tag.position.set(HALLP.x,2.25,HALLP.z+11.6);HALL.grp.add(tag)}
+function enterHall(first){if(AREA==='hall')return;if(mode==='drive'){try{exitCar()}catch(_){}}
+  if(AREA==='city'||AREA==='tokyo')HALL.ret={x:ME.p.x,z:ME.p.z,h:ME.h,area:AREA};else if(!HALL.ret)HALL.ret={x:STDOOR.x,z:STDOOR.z,h:STDOOR.yaw,area:'city'};
+  const go=()=>{buildHall();hallPeople();hallCars();if(AREA==='inside'&&inShop)inShop=null;setArea('hall');ME.p.set(HALLP.x,0,HALLP.z-12.5);ME.h=0;ME.v=0;ME.y=0;ME.yb=0;camH=0;snapCam(ME.p,0);
+    flashToast(first?'🏛️ ロビーへようこそ。受付のアイに話しかけてみましょう':'🏛️ ロビーに来ました',2800)};
+  if(first)go();else fadeDo(go)}
+function leaveHall(){if(AREA!=='hall')return;const r=HALL.ret||{x:STDOOR.x,z:STDOOR.z,h:STDOOR.yaw,area:'city'};fadeDo(()=>{if(r.area==='tokyo'&&TK)setArea('tokyo');else{TKFORCE=r.area==='city'&&!TKHOME?false:TKFORCE;setArea('city')}if(AREA==='tokyo'&&r.area!=='tokyo')return;ME.p.set(r.x,0,r.z);ME.h=r.h;ME.v=0;ME.y=groundAt(r.x,r.z);camH=r.h;snapCam(ME.p,r.h);setTimeout(saveGame,60);flashToast('街に出ました',2000)})}
+{const sa=setArea;setArea=function(a){sa.apply(this,arguments);if(HALL.grp)HALL.grp.visible=a==='hall';if(a==='hall'){car.visible=false;$('mm').hidden=true;ground.visible=false}}}
+// while in the hall nothing is written to the save: the last place in town is kept
+{const sg=saveGame;saveGame=function(){if(AREA==='hall')return;return sg.apply(this,arguments)}}
+// the stage cars turn; the people breathe a little
+{const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='hall')return;if(!HALL.ai&&Object.keys(PEDMOD.list).length)try{hallPeople()}catch(_){}const t=performance.now()/1000;HALL.cars.forEach((c,i)=>{c.r.rotation.y=t*.18+i*2})}}
+// talking to アイ (the reception desk)
+function aiTalk(){const n=(()=>{try{return window.CR3D_USER||PNAME||''}catch(_){return''}})(),fp_=(()=>{try{return freePick()}catch(_){return false}})();
+  const menu=()=>talk('受付のアイ',(n?n+'さん、':'')+'ようこそ「ドライブ＆ビュー」のロビーへ。受付のアイです。\nご用件をお選びください。',[['車を買いたい',car,1],['家を買いたい',home],['お金をかせぐには',earn],['遊び方',how],['こまったとき',help],['また今度']]);
+  const back=['ほかの質問',menu];
+  function car(){const can=CARS.filter(S=>!S.hidden&&!OWNED.has(S.id)&&carPrice(S.id)<=INV.money).sort((a,b)=>carPrice(b.id)-carPrice(a.id)),lo=CARS.filter(S=>!S.hidden&&!OWNED.has(S.id)).sort((a,b)=>carPrice(a.id)-carPrice(b.id))[0];
+    const t=fp_?'はじめての1台は無料でお渡ししています！左のカーショップで、好きな1台をお選びください。':can.length?`いまの所持金（${yen(INV.money)}）なら「${can[0].name}」（${yen(carPrice(can[0].id))}）までお買いになれます。`:lo?`いちばんお求めやすいのは「${lo.name}」で ${yen(carPrice(lo.id))} です。あと ${yen(Math.max(0,carPrice(lo.id)-INV.money))} 貯めるとお買いになれます。`:'すべてのお車をお持ちです。すごいです！';
+    talk('受付のアイ',t+'\n左側のカーショップでは、写真を見ながら選べます。ステージの車もぜひ近くでご覧ください。',[['カーショップを開く',()=>hallPanel('car'),1],back])}
+  function home(){try{civicInit();homesInit()}catch(_){}const m=HOMES.find(H=>H.k===MYHOME),v=HOMES.filter(H=>H.vacant),lo=v.slice().sort((a,b)=>a.price-b.price)[0];
+    const t=m?`いまのお家は ${100+m.k*3}号室です。右の「お家さがし」で道の案内や、お引っ越しもできます。`:lo?`いま売りに出ているお部屋は ${v.length}件です。いちばんお手ごろなのは ${100+lo.k*3}号室で ${yen(lo.price)} です。`:'いまは売りに出ているお部屋がありません。';
+    talk('受付のアイ',t,[['お家さがしを開く',()=>hallPanel('home'),1],back])}
+  function earn(){talk('受付のアイ','お金をかせぐ方法はいくつかあります。\n・スマホの「Jobs」でお仕事を受ける\n・サーキットのレースで賞金をもらう\n・空き店舗を買って、自分のお店で売る\n・街の人のお願いを聞く\nこつこつ貯めて、あこがれの車やお家を目指しましょう！',[['街へ出る',()=>hallPanel('play'),1],back])}
+  function how(){talk('受付のアイ','うしろの出口から街へ出られます。出るときに、遊ぶサーバーを選べます。\n・スマホ：左下のスティックで移動、ボタンで乗る・話す\n・パソコン：WASDで移動、Eで乗る・話す、Mでマップ\nスマホの「ロビー」アプリで、いつでもここに戻ってこられます。',[back])}
+  function help(){talk('受付のアイ','こまったときは、こちらをお試しください。\n・動きが重い → 設定の「画質」を下げる\n・車が見つからない → スマホの「ガレージ」\n・道がわからない → スマホの「Maps」\n・セーブは自動で行われます',[back])}
+  menu()}
+// the counters open the shop screens of the lobby (cars, homes, servers)
+function hallPanel(t){LOBBY.tab=t;LOBBY.played=false;LOBBY.hall=true;lobbyOpen()}
+function hallAct(){if(AREA!=='hall'||mode!=='walk')return null;const P=ME.p,d=(o)=>Math.hypot(P.x-o.x,P.z-o.z);
+  if(d(HALL.desk)<2.6)return['💁 アイに話しかける',aiTalk];
+  if(d(HALL.carDesk)<2.4)return['🚗 カーショップで車を見る',()=>hallPanel('car')];
+  for(const c of HALL.cars)if(Math.hypot(P.x-c.r.position.x,P.z-c.r.position.z)<4.6)return['🚗 「'+c.S.name+'」を見る（'+yen(carPrice(c.S.id))+'）',()=>hallPanel('car')];
+  if(d(HALL.homeDesk)<2.4)return['🏠 お家をさがす',()=>hallPanel('home')];
+  if(d(HALL.door)<2.6)return['🚪 街へ出る（遊ぶサーバーを選ぶ）',()=>hallPanel('play')];
+  return null}
+{const pa=pgAct;pgAct=function(){const h=hallAct();if(h)return h;return pa.apply(this,arguments)}}
+// in the lobby screen opened from the hall: 「遊ぶ」 takes you out to town; the top button just closes it
+{const L=$('lobbyX');if(L){L.addEventListener('click',e=>{if(e.target.closest('.lbPlay')||e.target.closest('.lbSub'))HALL.leave=true},true);
+  const lc=window.lobbyClose;window.lobbyClose=function(){lc.apply(this,arguments);const lv=HALL.leave;HALL.leave=false;LOBBY.hall=false;if(lv&&AREA==='hall')setTimeout(leaveHall,200)};
+  const lo=window.lobbyOpen;window.lobbyOpen=function(){lo.apply(this,arguments);const b=$('lbBack');if(b){b.textContent=AREA==='hall'?'ロビーにもどる ›':'街に戻る ›';if(AREA==='hall')b.hidden=false}}}}
+// the phone's 「ロビー」 app walks you into the hall
+PHA.lobby=()=>{PH.app=null;phToggle(false);setTimeout(()=>enterHall(false),80)};
+// first arrival: straight into the game, standing in the hall (no waiting screen)
+LOBBY.played=true;
+{const t=setInterval(()=>{if(!document.getElementById('boot')&&!CCR.on&&!document.getElementById('login')&&$('cc').hidden){if(!window.__GO){const b=$('driveB');if(b)b.click();return}
+    if(TKHOME&&(TKBUSY||AREA!=='tokyo'||!TK))return;if(!TKHOME&&AREA!=='city')return;
+    clearInterval(t);setTimeout(()=>{try{if(!LOBBY.on)enterHall(true)}catch(e){console.warn('hall',e)}},600)}},400)}
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;

@@ -580,7 +580,7 @@ body.menu #qBar,body.lobbyOn #qBar,body.ccOn #qBar,body.gar #qBar,body.talk #qBa
         <div class="opt"><span>主人公の見た目</span><div class="seg"><button id="lookB">変更する</button></div></div>
         <div class="opt"><span>チュートリアル</span><div class="seg"><button id="tutB">もう一度見る</button></div></div>
         <div class="opt"><span>アップデート情報</span><div class="seg"><button id="updB">見る</button></div></div>
-        <div class="opt" hidden><span>時間の流れ</span><div class="seg" id="segF"><button data-v="fix">固定</button><button data-v="slow">ゆっくり（4時間で1日）</button><button data-v="normal">普通（1時間で1日）</button><button data-v="fast">速い（15分で1日）</button></div></div>
+        <div class="opt"><span>時間の流れ</span><div class="seg" id="segF"><button data-v="real">現実の東京と同じ</button><button data-v="fix">固定</button><button data-v="slow">ゆっくり（4時間で1日）</button><button data-v="normal">普通（1時間で1日）</button><button data-v="fast">速い（15分で1日）</button></div></div>
       </div>
       <button class="back" data-m="back">戻る</button>
     </div>
@@ -3598,7 +3598,7 @@ function menuClick(e){const b=e.target.closest('button');if(!b)return;audio();co
   else if(m==='inv'){showMenu(false);openInv()}else if(m==='set')sub('mSet');else if(m==='help')sub('mHelp');else if(m==='back')sub('mMain');
   else if(pid==='segT')setTime(b.dataset.v);else if(pid==='segW'){if(typeof RWX!=='undefined'&&RWX.on)rwxSet(false);setWx(b.dataset.v)}else if(pid==='segWA'){if(b.dataset.v==='2'){rwxSet(true);return}if(typeof RWX!=='undefined'&&RWX.on)rwxSet(false);WXAUTO=b.dataset.v==='1';store.set('wxAuto',WXAUTO);wxT=WX==='clear'?1500+Math.random()*1800:180+Math.random()*240}else if(pid==='segWI')setWxI(+b.dataset.v);else if(pid==='segSnd')setMute(b.dataset.v==='0');
   else if(pid==='segM'){MAPON=b.dataset.v==='1';store.set('map2',MAPON);$('mm').classList.toggle('off',!MAPON)}
-  else if(pid==='segC'){CAMS=+b.dataset.v;store.set('camSens',CAMS)}else if(pid==='segF'){TFLOW=b.dataset.v;store.set('tflow',TFLOW);tflowT=0;GCLK=TIME==='day'?10:TIME==='eve'?17.5:22;skyTick=0;applyEnv()}else if(pid==='segGQ'){applyGfx(b.dataset.v)}else if(pid==='segNM'){NAMEON=b.dataset.v==='1';store.set('nameOn',NAMEON)}else if(pid==='segPQ'){setPedQ(+b.dataset.v)}else if(pid==='segCQ'){setCarQ(+b.dataset.v)}else if(pid==='segCT'){CTLM=b.dataset.v;store.set('ctlMode',CTLM);layoutUI()}else if(pid==='segMP'){MMP=b.dataset.v;store.set('mmPos',MMP);layoutUI()}else if(pid==='segSK'){STK=b.dataset.v;store.set('stick',STK);layoutUI()}else if(pid==='segO'){ORIENT=b.dataset.v;store.set('orient',ORIENT);lockOrient();orientUI()}
+  else if(pid==='segC'){CAMS=+b.dataset.v;store.set('camSens',CAMS)}else if(pid==='segF'){TFLOW=b.dataset.v;store.set('tflow',TFLOW);tflowT=0;GCLK=TFLOW==='real'?tokyoHour():TIME==='day'?10:TIME==='eve'?17.5:22;skyTick=0;applyEnv();if(TFLOW==='real')flashToast('🕒 現実の東京の時間に合わせます（いま '+tokyoClock()+'）',2400)}else if(pid==='segGQ'){applyGfx(b.dataset.v)}else if(pid==='segNM'){NAMEON=b.dataset.v==='1';store.set('nameOn',NAMEON)}else if(pid==='segPQ'){setPedQ(+b.dataset.v)}else if(pid==='segCQ'){setCarQ(+b.dataset.v)}else if(pid==='segCT'){CTLM=b.dataset.v;store.set('ctlMode',CTLM);layoutUI()}else if(pid==='segMP'){MMP=b.dataset.v;store.set('mmPos',MMP);layoutUI()}else if(pid==='segSK'){STK=b.dataset.v;store.set('stick',STK);layoutUI()}else if(pid==='segO'){ORIENT=b.dataset.v;store.set('orient',ORIENT);lockOrient();orientUI()}
   segSel()}
 $('title').addEventListener('click',menuClick);$('phone').addEventListener('click',e=>{if(e.target.closest('.phSet .seg[id]'))menuClick(e)});
 $('menuB').addEventListener('click',()=>{audio();showMenu(true)});
@@ -3926,6 +3926,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-27g',d:'12月27日（7）',t:['🕒 時間を現実の東京と同じにできるように：設定 ›「時間の流れ」›「現実の東京と同じ」。朝・昼・夕方・夜が日本の時計どおりに進みます']},
  {v:'2026-12-27f',d:'12月27日（6）',t:['🌐 天気を現実の東京（渋谷）と同じにできるように：設定 › 天気の変化 ›「現実と同じ」（10分ごとに更新）','💧 雨の日は道に水たまり。空やビルがぼんやり映ります','🌃 雨の夜は、街灯の光が濡れた道に広がるように']},
  {v:'2026-12-27e',d:'12月27日（5）',t:['🚗 形がデコボコしていた6台（軽ワゴン・軽トラ・古いコンパクト・コンパクト・貨物バン・ミニバン）をゲームから外しました。持っていた人には代金を返します。街を走る車は、ゲームのきれいな車に入れ替え','🌫 車が通ったあとに：乾いた道ではうっすら砂ぼこり、雨の道では細かい水しぶき（街の車も）、土の上にはタイヤのあと']},
  {v:'2026-12-27d',d:'12月27日（4）',t:['🚗 安い6台のタイヤのまわりの白い模様（車体のすき間）を、黒いタイヤハウスでふさぎました','🛞 ハッピー キャンパーのタイヤと、ストラーダのホイールも回るように','🎨 写真のような車の色変えのムラを少なく。軽ワゴンの窓に色がつきにくく。街を走る同じ車種の色は変わらないように','✨ スカイラとナインイレブンの後ろに残っていた文字のあとを消しました']},
@@ -7514,6 +7515,13 @@ function pudStep(dt){const on=WET&&(AREA==='tokyo'||AREA==='city')&&!(window.STU
   const P=mode==='walk'?ME.p:pos;PUD.t-=dt;if(PUD.t>0)return;PUD.t=.5;
   for(const m of PUD.list){const far=!m.visible||Math.hypot(m.position.x-P.x,m.position.z-P.z)>90;if(!far)continue;m.visible=false;for(let k=0;k<6;k++){const a=Math.random()*Math.PI*2,r=12+Math.random()*75,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(pudRoadOK(x,z)){let y=.045;try{y=(typeof groundAt==='function'?groundAt(x,z):0)+.045}catch(_){}m.position.set(x,y,z);m.rotation.y=Math.random()*Math.PI;const s=.6+Math.random()*1.3;m.scale.set(s,1,s);m.visible=true;break}}}}
 {const ms=mapStep;let t0=0;mapStep=function(){const r=ms.apply(this,arguments);const t=performance.now(),dt=Math.min(.1,t0?(t-t0)/1000:1/60);t0=t;try{pudStep(dt)}catch(e){if(!PUD.err){PUD.err=1;console.warn('pud',e)}}return r}}
+// ================= time like the real Tokyo: the sky follows the clock in Japan =================
+function tokyoHour(){const d=new Date(),u=d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600;return (u+9)%24}
+function tokyoClock(){const h=tokyoHour(),H=Math.floor(h),M=Math.floor((h-H)*60);return H+':'+String(M).padStart(2,'0')}
+TFRATE.real=1e-9;
+{const cs=clockStep;clockStep=function(dt){if(TFLOW==='real'){GCLK=tokyoHour()}return cs.apply(this,arguments)}}
+// in real time the in-game day keeps pace with Japan even after a long break
+setTimeout(()=>{if(TFLOW==='real'){GCLK=tokyoHour();skyTick=0}},1500);
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;

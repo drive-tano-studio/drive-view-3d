@@ -565,7 +565,7 @@ body.menu #qBar,body.lobbyOn #qBar,body.ccOn #qBar,body.gar #qBar,body.talk #qBa
         <div class="opt"><span>マップ</span><div class="seg" id="segM"><button data-v="1">表示</button><button data-v="0">非表示</button></div></div>
         <div class="opt" hidden><span>時間</span><div class="seg" id="segT"><button data-v="day">昼</button><button data-v="eve">夕方</button><button data-v="night">夜</button></div></div>
         <div class="opt"><span>天気</span><div class="seg" id="segW"><button data-v="clear">晴れ</button><button data-v="cloudy">曇り</button><button data-v="rain">雨</button><button data-v="snow">雪</button></div></div>
-        <div class="opt"><span>天気の変化</span><div class="seg" id="segWA"><button data-v="0">固定</button><button data-v="1">自動で変わる</button></div></div>
+        <div class="opt"><span>天気の変化</span><div class="seg" id="segWA"><button data-v="0">固定</button><button data-v="1">自動で変わる</button><button data-v="2">現実と同じ</button></div></div>
         <div class="opt"><span>雨・雪の強さ</span><div class="seg" id="segWI"><button data-v="0">弱</button><button data-v="1">中</button><button data-v="2">強</button></div></div>
         <div class="opt"><span>カメラ感度</span><div class="seg" id="segC"><button data-v="0.4">1</button><button data-v="0.7">2</button><button data-v="1">3</button><button data-v="1.4">4</button><button data-v="2">5</button></div></div>
         <div class="opt"><span>ミニマップの位置</span><div class="seg" id="segMP"><button data-v="TL">左上</button><button data-v="TR">右上</button><button data-v="BL">左下</button><button data-v="BR">右下</button></div></div>
@@ -3579,7 +3579,7 @@ function camera(dt){
 let inMenu=false,prevView=VIEW==='spin'?'chase':VIEW,started=false,hintDrive=false;
 const sub=id=>['mMain','mSet','mHelp'].forEach(k=>$(k).hidden=k!==id);
 const segSel=()=>{const s=(id,v)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));
-  s('segT',TIME);s('segW',WX);s('segWA',WXAUTO?'1':'0');s('segWI',String(WXI));s('segSnd',muted?'0':'1');s('segM',MAPON?'1':'0');s('segC',String(CAMS));s('segF',TFLOW);s('segO',ORIENT);s('segMP',MMP);s('segSK',STK);s('segCT',CTLM);s('segPQ',String(PEDQ));s('segNM',NAMEON?'1':'0');s('segGQ',window.ULTRA_?'ultra':GFXQ);$('pnIn').value=PNAME;s('segCQ',String(CARQ))};
+  s('segT',TIME);s('segW',WX);s('segWA',(typeof RWX!=='undefined'&&RWX.on)?'2':WXAUTO?'1':'0');s('segWI',String(WXI));s('segSnd',muted?'0':'1');s('segM',MAPON?'1':'0');s('segC',String(CAMS));s('segF',TFLOW);s('segO',ORIENT);s('segMP',MMP);s('segSK',STK);s('segCT',CTLM);s('segPQ',String(PEDQ));s('segNM',NAMEON?'1':'0');s('segGQ',window.ULTRA_?'ultra':GFXQ);$('pnIn').value=PNAME;s('segCQ',String(CARQ))};
 if(!store.get('tf4h',false)){store.set('tf4h',true);store.set('tflow','slow');store.set('wxAuto',true);store.set('wx','clear');store.set('wet',false);WET=false}
 let TFLOW=store.get('tflow','slow'),tflowT=0,GCLK=store.get('gclk',10);// in-game clock (hours) for 'slow': one in-game day per real hour// 'slow': day -> evening -> night every few minutes
 function setMute(m){muted=m;store.set('mute',m);audio();if(master)master.gain.value=m?0:.8;segSel()}
@@ -3596,7 +3596,7 @@ function menuClick(e){const b=e.target.closest('button');if(!b)return;audio();co
   else if(m==='restart'){showMenu(false);talk('確認','セーブを消して、駅前から最初からやり直しますか？　車・場所・設定はすべて最初に戻ります。',[['やり直す',restartGame,1],['やめる']])}
   else if(m==='logout'){saveGame();CR3D_LOGOUT()}else if(m==='old'){saveGame();location.href='old/index.html'}
   else if(m==='inv'){showMenu(false);openInv()}else if(m==='set')sub('mSet');else if(m==='help')sub('mHelp');else if(m==='back')sub('mMain');
-  else if(pid==='segT')setTime(b.dataset.v);else if(pid==='segW')setWx(b.dataset.v);else if(pid==='segWA'){WXAUTO=b.dataset.v==='1';store.set('wxAuto',WXAUTO);wxT=WX==='clear'?1500+Math.random()*1800:180+Math.random()*240}else if(pid==='segWI')setWxI(+b.dataset.v);else if(pid==='segSnd')setMute(b.dataset.v==='0');
+  else if(pid==='segT')setTime(b.dataset.v);else if(pid==='segW'){if(typeof RWX!=='undefined'&&RWX.on)rwxSet(false);setWx(b.dataset.v)}else if(pid==='segWA'){if(b.dataset.v==='2'){rwxSet(true);return}if(typeof RWX!=='undefined'&&RWX.on)rwxSet(false);WXAUTO=b.dataset.v==='1';store.set('wxAuto',WXAUTO);wxT=WX==='clear'?1500+Math.random()*1800:180+Math.random()*240}else if(pid==='segWI')setWxI(+b.dataset.v);else if(pid==='segSnd')setMute(b.dataset.v==='0');
   else if(pid==='segM'){MAPON=b.dataset.v==='1';store.set('map2',MAPON);$('mm').classList.toggle('off',!MAPON)}
   else if(pid==='segC'){CAMS=+b.dataset.v;store.set('camSens',CAMS)}else if(pid==='segF'){TFLOW=b.dataset.v;store.set('tflow',TFLOW);tflowT=0;GCLK=TIME==='day'?10:TIME==='eve'?17.5:22;skyTick=0;applyEnv()}else if(pid==='segGQ'){applyGfx(b.dataset.v)}else if(pid==='segNM'){NAMEON=b.dataset.v==='1';store.set('nameOn',NAMEON)}else if(pid==='segPQ'){setPedQ(+b.dataset.v)}else if(pid==='segCQ'){setCarQ(+b.dataset.v)}else if(pid==='segCT'){CTLM=b.dataset.v;store.set('ctlMode',CTLM);layoutUI()}else if(pid==='segMP'){MMP=b.dataset.v;store.set('mmPos',MMP);layoutUI()}else if(pid==='segSK'){STK=b.dataset.v;store.set('stick',STK);layoutUI()}else if(pid==='segO'){ORIENT=b.dataset.v;store.set('orient',ORIENT);lockOrient();orientUI()}
   segSel()}
@@ -3926,6 +3926,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-27f',d:'12月27日（6）',t:['🌐 天気を現実の東京（渋谷）と同じにできるように：設定 › 天気の変化 ›「現実と同じ」（10分ごとに更新）','💧 雨の日は道に水たまり。空やビルがぼんやり映ります','🌃 雨の夜は、街灯の光が濡れた道に広がるように']},
  {v:'2026-12-27e',d:'12月27日（5）',t:['🚗 形がデコボコしていた6台（軽ワゴン・軽トラ・古いコンパクト・コンパクト・貨物バン・ミニバン）をゲームから外しました。持っていた人には代金を返します。街を走る車は、ゲームのきれいな車に入れ替え','🌫 車が通ったあとに：乾いた道ではうっすら砂ぼこり、雨の道では細かい水しぶき（街の車も）、土の上にはタイヤのあと']},
  {v:'2026-12-27d',d:'12月27日（4）',t:['🚗 安い6台のタイヤのまわりの白い模様（車体のすき間）を、黒いタイヤハウスでふさぎました','🛞 ハッピー キャンパーのタイヤと、ストラーダのホイールも回るように','🎨 写真のような車の色変えのムラを少なく。軽ワゴンの窓に色がつきにくく。街を走る同じ車種の色は変わらないように','✨ スカイラとナインイレブンの後ろに残っていた文字のあとを消しました']},
  {v:'2026-12-27c',d:'12月27日（3）',t:['🎨 カーギャラリーで、どの車も色を変えられるように（下の丸い色ボタン。「元」で元の色）。ゲームの中でもその色で走れます','📷 ギャラリーで、車が光のパネルに隠れて見えなくなるのを直しました。チカッと光る（フラッシュ）のも直しました','🚗 ミニバン・貨物バン・コンパクト・古いコンパクト・軽トラ・軽ワゴンのカクカクした見た目をなめらかに','⏳ 車を読み込んでいる間は「車を読み込み中…」と出るように']},
@@ -7110,7 +7111,7 @@ function tkWallSigns(D){if(D.ws||!D.G)return;D.ws=true;let seed=23;const rnd=()=
     CAN.forEach((a,k)=>{e.set(0,a[2],0);q.setFromEuler(e);m4.compose(v.set(a[0],3.05,a[1]),q,sc.set(a[3],1,1));cm.setMatrixAt(k,m4);cm.setColorAt(k,CC[a[4]])});cm.castShadow=true;cm.receiveShadow=true;D.grp.add(cm)}
   per.forEach((L,i)=>{if(!L.length)return;const m=new T3.InstancedMesh(geo,tex[i],L.length);L.forEach((a,k)=>{e.set(0,a[5],0);q.setFromEuler(e);m4.compose(v.set(a[0],a[1],a[2]),q,sc.set(a[3],a[4],1));m.setMatrixAt(k,m4)});m.castShadow=true;m.receiveShadow=true;D.grp.add(m)})}
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);const on=AREA==='tokyo'&&!!TK;tkShadow(on);if(!on)return;try{tkWallSigns(TK);tkLightPools(TK)}catch(e){if(!window.__tkE4){window.__tkE4=1;console.warn('tkl',e)}}
-  const nt=TKU.night.value;if(TK.pools)TK.pools.opacity=nt*.85;if(TK.wsM)for(const m of TK.wsM)m.emissiveIntensity=.1+nt*(m.userData.lit||1.2);if(UP.mat&&UP.mat.uniforms.bloomS)UP.mat.uniforms.bloomS.value=.3+nt*.7;
+  const nt=TKU.night.value;if(TK.pools)TK.pools.opacity=nt*(WET?1.45:.85);if(TK.wsM)for(const m of TK.wsM)m.emissiveIntensity=.1+nt*(m.userData.lit||1.2);if(UP.mat&&UP.mat.uniforms.bloomS)UP.mat.uniforms.bloomS.value=.3+nt*.7;
   if(UP.mat&&UP.mat.uniforms.aoS)UP.mat.uniforms.aoS.value=1.1}}
 {const sa=setArea;setArea=function(a){sa(a);if(a!=='tokyo'){if(UP.mat&&UP.mat.uniforms.bloomS)UP.mat.uniforms.bloomS.value=0;if(UP.mat&&UP.mat.uniforms.aoS)UP.mat.uniforms.aoS.value=.85}}}
 
@@ -7493,6 +7494,26 @@ function trackAt(x,z,h_,op){const t=TRL.trk[TRL.ti];TRL.ti=(TRL.ti+1)%TRL.trk.le
   // street cars throw spray on wet roads too
   if(wet&&AREA==='city'){const P=mode==='walk'?ME.p:pos;for(const a of AI){const m=a.m;if(!m||!m.visible)continue;const dx=m.position.x-P.x,dz=m.position.z-P.z;if(dx*dx+dz*dz>3600)continue;const sp=a.v||0;if(sp<4||Math.random()>.45)continue;trailFrom(m.position.x,m.position.z,Math.sin(m.rotation.y)*sp,Math.cos(m.rotation.y)*sp,m.rotation.y,true,false,lk,false)}}
   for(const t of TRL.trk){if(!t.m.visible)continue;t.l-=dt;if(t.l<=0){t.m.visible=false;continue}t.m.material.opacity=t.o*Math.min(1,t.l/4)}}catch(e){if(!TRL.err){TRL.err=1;console.warn('trail',e)}}return r}}
+// ================= weather like the real Tokyo (Shibuya) right now, from a free weather service =================
+const RWX={on:store.get('wxReal',false),t:0,last:null,fail:0};
+function rwxMap(code,pr){let w='clear',i=1;if(code>=71&&code<=77||code===85||code===86)w='snow';else if(code>=51&&code<=67||code>=80&&code<=82||code>=95)w='rain';else if(code===2||code===3||code===45||code===48)w='cloudy';
+  if(w==='rain'||w==='snow')i=pr<1?0:pr<4?1:2;if([65,67,75,82,86,99].includes(code))i=2;return[w,i]}
+async function rwxFetch(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=35.658&longitude=139.7016&current=weather_code,precipitation,cloud_cover&timezone=Asia%2FTokyo',{cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json(),c=j.current||{};
+    const[w,i]=rwxMap(c.weather_code|0,+c.precipitation||0);RWX.last={w,i,t:Date.now(),code:c.weather_code};RWX.fail=0;if(WX!==w)setWx(w,true);if(WXI!==i)setWxI(i);return true}
+  catch(e){RWX.fail++;if(RWX.fail===1)try{flashToast('現実の天気を受け取れませんでした（ネットの制限かも）。いまは自動の天気にします',3200)}catch(_){}return false}}
+function rwxSet(on){RWX.on=on;store.set('wxReal',on);if(on){WXAUTO=false;store.set('wxAuto',false);RWX.t=0;rwxFetch().then(ok=>{if(ok&&RWX.last)flashToast('🌐 現実の東京の天気：'+{clear:'晴れ',cloudy:'くもり',rain:'雨',snow:'雪'}[RWX.last.w],2400)})}try{segSel()}catch(_){}}
+setInterval(()=>{if(!RWX.on)return;if(RWX.fail>=3){RWX.on=false;WXAUTO=true;store.set('wxAuto',true);try{segSel()}catch(_){}return}rwxFetch()},10*60*1000);
+setTimeout(()=>{if(RWX.on){WXAUTO=false;rwxFetch()}},5000);
+// ================= puddles on wet roads: dark mirror-like water that shows the sky and buildings =================
+const PUD={grp:null,list:[],t:0};
+function pudBuild(){const g=new T3.Group();scene.add(g);PUD.grp=g;const shp=[];for(let k=0;k<6;k++){const s=new T3.Shape(),n=18,r0=1+Math.random()*.5;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,r=r0*(1+.28*Math.sin(a*3+k)+.15*Math.sin(a*5+k*2));const x=Math.cos(a)*r*1.6,y=Math.sin(a)*r;i?s.lineTo(x,y):s.moveTo(x,y)}shp.push(new T3.ShapeGeometry(s,2).rotateX(-Math.PI/2))}
+  const mat=new T3.MeshPhysicalMaterial({color:col('#14171b'),roughness:.02,metalness:.1,clearcoat:1,clearcoatRoughness:0,envMapIntensity:1.5,transparent:true,opacity:.7,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-6});mat.userData.__gl3=1;
+  for(let i=0;i<48;i++){const m=new T3.Mesh(shp[i%shp.length],mat);m.visible=false;m.renderOrder=2;m.receiveShadow=true;g.add(m);PUD.list.push(m)}PUD.mat=mat}
+function pudRoadOK(x,z){if(AREA==='tokyo'){try{const G=tkGraph(TK);if(!G)return false;const n=tkNear(G,x,z);return n&&n.d<G.E[n.i].w*.42}catch(_){return false}}if(AREA==='city'){try{if(onAsph(x,z))return true;const fx=((x%S)+S)%S,fz=((z%S)+S)%S,k=RW*.6;return surfAt(x,z)===0&&Math.abs(x)<EDGE&&Math.abs(z)<EDGE&&((fx<k||fx>S-k)!==(fz<k||fz>S-k))}catch(_){return false}}return false}
+function pudStep(dt){const on=WET&&(AREA==='tokyo'||AREA==='city')&&!(window.STU&&STU.on);if(!on){if(PUD.grp)PUD.grp.visible=false;return}if(!PUD.grp)pudBuild();PUD.grp.visible=true;
+  const P=mode==='walk'?ME.p:pos;PUD.t-=dt;if(PUD.t>0)return;PUD.t=.5;
+  for(const m of PUD.list){const far=!m.visible||Math.hypot(m.position.x-P.x,m.position.z-P.z)>90;if(!far)continue;m.visible=false;for(let k=0;k<6;k++){const a=Math.random()*Math.PI*2,r=12+Math.random()*75,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(pudRoadOK(x,z)){let y=.045;try{y=(typeof groundAt==='function'?groundAt(x,z):0)+.045}catch(_){}m.position.set(x,y,z);m.rotation.y=Math.random()*Math.PI;const s=.6+Math.random()*1.3;m.scale.set(s,1,s);m.visible=true;break}}}}
+{const ms=mapStep;let t0=0;mapStep=function(){const r=ms.apply(this,arguments);const t=performance.now(),dt=Math.min(.1,t0?(t-t0)/1000:1/60);t0=t;try{pudStep(dt)}catch(e){if(!PUD.err){PUD.err=1;console.warn('pud',e)}}return r}}
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;

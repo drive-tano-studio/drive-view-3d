@@ -3947,6 +3947,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-27k',d:'12月27日（11）',t:['💴 車と家の値段を本物に近づけました（車：約480万〜2億9000万円、マンション：約3000万〜5000万円）','💁 ロビーに受付の「アイ」さん。右下の顔を押すと、車や家の買い方、お金のかせぎ方、遊び方、こまったときの答えを教えてくれます']},
  {v:'2026-12-27j',d:'12月27日（10）',t:['🔇 車に乗っている間の「ピコピコ」音（ウインカーの音）をなくしました。ウインカーは、ゆっくり曲がるときだけ光ります','🧍 速く走ると運転手が車の外にずれて見える問題を直しました','🚗 車を、本物の3Dモデルの11台だけにしました。前の車を持っていた人には代金を返します','🏛️ ロビーで「車を買う」「家を買う」ができるようになりました。車は写真つきで選べます','📱 スマホに「ロビー」アプリ。遊んでいる途中でもロビーに戻れます（「街に戻る」でそのまま続きへ）','はじめて遊ぶ人はロビーから始まります']},
  {v:'2026-12-27i',d:'12月27日（9）',t:['🏢 街に東京の本物のビルを2つ置きました。古い雑居ビル（日暮里の実物をスキャンしたもの）と、ガラス張りのオフィスビルです。駅から少し離れた通りで見つかります。看板の文字はぼかしてあります','3Dモデル作者：「Nice building in Nippori」kazugoru／「Building Modern Glass」overfota1988（どちらもSketchfab、CC BY 4.0）']},
  {v:'2026-12-27h',d:'12月27日（8）',t:['🚗 新しい車が3台ふえました。「ヴェントラ V12」：低くて鋭いV12スーパーカー','「ブロック 4×4 G」：四角くて頑丈な高級オフロード車','「スヴェア ハイパーGT」：羽根のような空力パーツがついたハイパーカー','3台ともロゴやエンブレムは外してあります。車を見る白い部屋で色も変えられます','3Dモデル作者：「Lamborghini Aventador」Blender Studio／「Mercedes G-Class 2018」Burak Ozkan／「Koenigsegg Regera」SABLE（すべてSketchfab、CC BY 4.0）']},
@@ -5461,7 +5462,7 @@ function homesInit(){if(HOMES.length)return;const taken=CIVIC.map(c=>[c.x,c.z]);
   for(const f of FOOT){const[x0,z0,x1,z1]=f,w=x1-x0;if(w<8||w>22)continue;const cx=(x0+x1)/2,bi=Math.floor(cx/S),bj=Math.floor(((z0+z1)/2)/S);const bz0=bj*S+RW+SW;if(z0-bz0>4)continue;if(btype(bi,bj)==='void')continue;
     const dx=cx+(w>12?w*.3:0),dz=z0-1.2;if(SHOPS.some(s=>Math.hypot(s.x-dx,s.z-dz)<7)||taken.some(t=>Math.hypot(t[0]-dx,t[1]-dz)<12)||obstPen(dx,dz)||onRoad(dx,dz))continue;cand.push([bi,bj,dx,dz,z0])}
   cand.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);const step=Math.max(1,Math.floor(cand.length/16));const g=new T3.Group();scene.add(g);CITY_OBJ.push(g);
-  for(let i=0,k=0;i<cand.length&&k<16;i+=step,k++){const[,,dx,dz,z0]=cand[i],vacant=k%4===1,nm=vacant?'空き部屋':HOMENM[k%HOMENM.length]+'さんの家';const H={k,x:dx,z:dz,yaw:Math.PI,vacant,nm,price:65000+(k%3)*15000};HOMES.push(H);
+  for(let i=0,k=0;i<cand.length&&k<16;i+=step,k++){const[,,dx,dz,z0]=cand[i],vacant=k%4===1,nm=vacant?'空き部屋':HOMENM[k%HOMENM.length]+'さんの家';const H={k,x:dx,z:dz,yaw:Math.PI,vacant,nm,price:Math.round((26000000+(k%3)*9000000+Math.max(0,700-Math.hypot(dx+40,dz-166))*15000)/100000)*100000};HOMES.push(H);
     const dr=new T3.Mesh(new T3.PlaneGeometry(1.1,2.2),std({color:col(['#6b4a32','#3a3f46','#8a6a4a'][k%3]),roughness:.5}));dr.position.set(dx,1.1,z0-.05);dr.rotation.y=Math.PI;g.add(dr);
     const pl=new T3.Mesh(new T3.PlaneGeometry(.5,.18),new T3.MeshBasicMaterial({map:label(256,90,'#f2efe6','#2a2c30',(100+k*3)+'号',null,46)}));pl.position.set(dx+.85,1.7,z0-.06);pl.rotation.y=Math.PI;g.add(pl);
     const lp=new T3.Mesh(new T3.SphereGeometry(.09,8,6),lampHeadM);lp.position.set(dx,2.45,z0-.15);g.add(lp)}
@@ -7617,6 +7618,53 @@ body.lobbyOn #carLoad{display:none!important}.lbHome.mine button{background:#1f9
         ask(b,(MYHOME!=null?'今の家を手放して引っ越す？ ':'本当に買う？ ')+yen(H.price),()=>{const old=HOMES.find(o=>o.k===MYHOME);if(old)old.vacant=true;INV.money-=H.price;saveInv();moneyHud();try{addLedger&&addLedger(-H.price,room(H)+'を購入')}catch(_){}
           MYHOME=H.k;H.vacant=false;store.set('home1',H.k);money();drawHomes();msg('🏠 '+room(H)+'を買いました。ここがあなたの家です')})});
       G.appendChild(d)}}
+  // ---- アイ: the lobby receptionist (customer desk): greets you, answers common questions, points you to the right place ----
+  {const st2=document.createElement('style');st2.textContent=`
+#lbAi{position:absolute;right:calc(var(--sr) + 12px);bottom:calc(var(--sb) + 12px);z-index:3;display:flex;align-items:flex-end;gap:8px;max-width:min(430px,60vw);pointer-events:none}
+#lbAi>*{pointer-events:auto}
+#lbAi .aiFace{flex:0 0 58px;width:58px;height:58px;border-radius:50%;border:2px solid #fff;background:#f3e6dc;cursor:pointer;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#lbAi .aiFace svg{width:100%;height:100%;display:block}
+#lbAi .aiBox{background:#fff;color:#1a1c20;border-radius:16px 16px 4px 16px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.35);font:500 12.5px/1.55 var(--ui);order:-1;max-height:62vh;overflow-y:auto}
+#lbAi .aiBox[hidden]{display:none}
+#lbAi .aiBox b{display:block;font:700 12px var(--ui);color:#2f6fdc;margin-bottom:2px}
+#lbAi .aiQ{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+#lbAi .aiQ button{height:28px;padding:0 10px;border-radius:14px;border:1px solid #d5dae2;background:#f4f6f9;color:#1a1c20;font:600 11.5px var(--ui);cursor:pointer}
+#lbAi .aiQ button{flex:0 0 auto;width:auto;min-width:0}
+#lbAi .aiQ button.go{background:#2f6fdc;color:#fff;border-color:#2f6fdc}
+#lbAi .aiX{float:right;border:0;background:none;color:#888;font:700 14px var(--ui);cursor:pointer;padding:0 0 0 8px}`;document.head.appendChild(st2);
+   const A=document.createElement('div');A.id='lbAi';
+   A.innerHTML=`<div class="aiBox" hidden><button class="aiX" aria-label="閉じる">×</button><b>受付のアイ</b><div class="aiT"></div><div class="aiQ"></div></div><div class="aiFace" title="受付のアイ"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#cfe0f5"/><path d="M14 64c1-12 8-18 18-18s17 6 18 18Z" fill="#203a5c"/><path d="M27 46l5 7 5-7Z" fill="#fff"/><path d="M31 49h2l1 6h-4Z" fill="#c0392b"/><rect x="28" y="38" width="8" height="9" rx="3" fill="#f2d2bd"/><ellipse cx="32" cy="29" rx="12" ry="13.5" fill="#f6dccb"/><path d="M19 31c-2-12 4-19 13-19s15 7 13 19c-1-6-4-10-6-11-4 3-11 4-17 3-2 2-3 5-3 8Z" fill="#3b2a24"/><path d="M19 30c-1 7 0 13 3 17l2-1c-2-4-3-9-3-14ZM45 30c1 7 0 13-3 17l-2-1c2-4 3-9 3-14Z" fill="#3b2a24"/><ellipse cx="27.2" cy="30.5" rx="1.5" ry="1.9" fill="#2a1d18"/><ellipse cx="36.8" cy="30.5" rx="1.5" ry="1.9" fill="#2a1d18"/><path d="M28.5 36.5q3.5 2.4 7 0" fill="none" stroke="#b5655a" stroke-width="1.3" stroke-linecap="round"/><path d="M18.5 29a13.5 13.5 0 0 1 27 0" fill="none" stroke="#2b2d31" stroke-width="1.6"/><rect x="16.5" y="27" width="4" height="7" rx="2" fill="#2b2d31"/><path d="M19 33q2 6 8 6" fill="none" stroke="#2b2d31" stroke-width="1.2"/><circle cx="27.5" cy="39" r="1.2" fill="#2b2d31"/></svg></div>`;
+   L.appendChild(A);
+   const box=A.querySelector('.aiBox'),T=A.querySelector('.aiT'),Q=A.querySelector('.aiQ');let seen=false;
+   const own=()=>CARS.filter(S=>!S.hidden&&OWNED.has(S.id)),canBuy=()=>CARS.filter(S=>!S.hidden&&!OWNED.has(S.id)&&carPrice(S.id)<=INV.money).sort((a,b)=>carPrice(b.id)-carPrice(a.id));
+   const cheapest=()=>CARS.filter(S=>!S.hidden&&!OWNED.has(S.id)).sort((a,b)=>carPrice(a.id)-carPrice(b.id))[0];
+   const say=(t,qs)=>{box.hidden=false;T.innerHTML=t;Q.innerHTML='';for(const[l,fn,go]of(qs||menu())){const b=document.createElement('button');b.textContent=l;if(go)b.className='go';b.addEventListener('click',()=>{audio();fn()});Q.appendChild(b)}};
+   const back=['ほかの質問',()=>say('ほかに何かお手伝いできることはありますか？')];
+   const menu=()=>[['車を買いたい',car],['家を買いたい',home],['お金をかせぐには',earn],['遊び方',how],['こまったとき',help]];
+   const nm=()=>{try{return(window.CR3D_USER||PNAME||'')}catch(_){return''}};
+   function hello(){const n=nm(),c=own(),h=HOMES.find(H=>H.k===MYHOME);
+     say(`${n?n+'さん、':''}${seen?'おかえりなさいませ。':'ようこそ「ドライブ＆ビュー」へ！'}<br>受付のアイです。${c.length?'いまのお車は「'+SPEC.name+'」ですね。':''}${h?'':'まだお家がないようでしたら、ご案内しますよ。'}<br>なんでも聞いてくださいね。`);seen=true}
+   function car(){let t;const c=canBuy(),f=fp();
+     if(f)t='はじめての1台は<b style="display:inline;color:#1f9e6a">無料</b>でお渡ししています！「車を買う」から好きな1台を選んでください。';
+     else if(c.length)t=`いまの所持金（${yen(INV.money)}）なら、「${c[0].name}」（${yen(carPrice(c[0].id))}）までお買いになれます。`;
+     else{const k=cheapest();t=k?`いちばんお求めやすいのは「${k.name}」で ${yen(carPrice(k.id))} です。あと ${yen(Math.max(0,carPrice(k.id)-INV.money))} 貯めるとお買いになれます。`:'すべてのお車をお持ちです。すごいです！'}
+     say(t+'<br>買ったお車は、ここやガレージでいつでも乗りかえられます。',[['車を見る',()=>{setTab('car');say('こちらが販売中のお車です。写真の下のボタンで買えます。気になる車があれば聞いてくださいね。')},1],back])}
+   function home(){const v=HOMES.filter(H=>H.vacant),m=HOMES.find(H=>H.k===MYHOME);let t;try{civicInit();homesInit()}catch(_){}
+     if(m)t=`いまのお家は ${100+m.k*3}号室です。「家を買う」から道の案内もできますし、別のお部屋に引っ越すこともできます。`;
+     else{const lo=v.slice().sort((a,b)=>a.price-b.price)[0];t=lo?`いま売りに出ているお部屋は ${v.length}件です。いちばんお手ごろなのは ${100+lo.k*3}号室で ${yen(lo.price)} です。`:'いまは売りに出ているお部屋がありません。'}
+     say(t+'<br>お家を持つと、街の中に自分の部屋ができます。',[['家を見る',()=>{setTab('home');say('こちらが売りに出ているお部屋です。駅から近いほど少しお高めです。')},1],back])}
+   function earn(){say('お金をかせぐ方法はいくつかあります。<br>・スマホの「Jobs」でお仕事を受ける<br>・サーキットのレースで賞金をもらう<br>・空き店舗を買って、自分のお店で売る<br>・街の人のお願いを聞く<br>こつこつ貯めて、あこがれの車やお家を目指しましょう！',[['遊びに行く',()=>{setTab('play');say('「遊ぶ」から、遊ぶサーバーを選んでくださいね。1人で遊ぶなら「個人サーバー」がおすすめです。')},1],back])}
+   function how(){say('「遊ぶ」でサーバーを選ぶと街に出られます。<br>・スマホ：左下のスティックで移動、ボタンで乗る・降りる<br>・パソコン：WASDで移動、Eで乗る・話す、Mでマップ<br>右下のスマホのボタンから、マップやガレージ、そしてこのロビーに戻ることもできます。',[back])}
+   function help(){say('こまったときは、こちらをお試しください。<br>・動きが重い → 設定の「画質」を下げる<br>・車が見つからない → スマホの「ガレージ」<br>・道がわからない → スマホの「Maps」で目的地を決める<br>・セーブは自動で行われます<br>それでも解決しないときは、作った方にお知らせくださいね。',[back])}
+   A.querySelector('.aiFace').addEventListener('click',()=>{audio();if(box.hidden)hello();else box.hidden=true});
+   A.querySelector('.aiX').addEventListener('click',()=>{audio();box.hidden=true});
+   // a word from アイ when you open each tab
+   tb.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||box.hidden)return;const t=b.dataset.t;
+     if(t==='car')car();else if(t==='home')home();else say('遊ぶサーバーを選んでくださいね。お友達と遊ぶなら「一部公開サーバー」です。')});
+   {const lo2=window.lobbyOpen;window.lobbyOpen=function(){const was=LOBBY.on;lo2.apply(this,arguments);if(!was)setTimeout(()=>{try{hello()}catch(_){}},400)}}
+  }
+  // prices like the real thing (yen): a used classic from a few million up to a hypercar
+  Object.assign(CARPR,{h_kaze:4800000,h_bulv:6800000,h_camp:8500000,h_r33:9800000,h_ramt:12500000,h_p911:23000000,h_blok:29000000,h_verti:45000000,h_vent:58000000,h_stra:65000000,h_svea:290000000});
   // back to town without changing server (when the lobby was opened during play)
   $('lbBack').addEventListener('click',()=>{audio();LOBBY.played=true;lobbyClose()});
   {const lo=window.lobbyOpen;window.lobbyOpen=function(){const was=LOBBY.on;lo.apply(this,arguments);if(was)return;setTab(LOBBY.tab||'play');LOBBY.tab=null;$('lbBack').hidden=!window.__GO;money()}}

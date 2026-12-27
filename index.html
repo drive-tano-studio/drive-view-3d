@@ -3926,6 +3926,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-27e',d:'12月27日（5）',t:['🚗 形がデコボコしていた6台（軽ワゴン・軽トラ・古いコンパクト・コンパクト・貨物バン・ミニバン）をゲームから外しました。持っていた人には代金を返します。街を走る車は、ゲームのきれいな車に入れ替え','🌫 車が通ったあとに：乾いた道ではうっすら砂ぼこり、雨の道では細かい水しぶき（街の車も）、土の上にはタイヤのあと']},
  {v:'2026-12-27d',d:'12月27日（4）',t:['🚗 安い6台のタイヤのまわりの白い模様（車体のすき間）を、黒いタイヤハウスでふさぎました','🛞 ハッピー キャンパーのタイヤと、ストラーダのホイールも回るように','🎨 写真のような車の色変えのムラを少なく。軽ワゴンの窓に色がつきにくく。街を走る同じ車種の色は変わらないように','✨ スカイラとナインイレブンの後ろに残っていた文字のあとを消しました']},
  {v:'2026-12-27c',d:'12月27日（3）',t:['🎨 カーギャラリーで、どの車も色を変えられるように（下の丸い色ボタン。「元」で元の色）。ゲームの中でもその色で走れます','📷 ギャラリーで、車が光のパネルに隠れて見えなくなるのを直しました。チカッと光る（フラッシュ）のも直しました','🚗 ミニバン・貨物バン・コンパクト・古いコンパクト・軽トラ・軽ワゴンのカクカクした見た目をなめらかに','⏳ 車を読み込んでいる間は「車を読み込み中…」と出るように']},
  {v:'2026-12-27b',d:'12月27日（2）',t:['🚗 新しい車を5台追加（もらった本格3Dモデル）：「ランバック 2500」（大きなピックアップ）、「ハッピー キャンパー」（レトロなバン）、「ストラーダ HF ラリー」（くさび形のラリーカー）、「スカイラ GT-R33V」（90年代の4WDクーペ）、「ナインイレブン クーペ」（内装つきのスポーツカー）','メーカーのロゴ・車名の文字・スポンサーの柄は外しています。作った人の名前はギャラリーに表示']},
@@ -6345,7 +6346,7 @@ PHA.rcars=()=>{const{U}=raceBoard(),all=Object.entries(U.__all||{}).sort((a,b)=>
 // ---- the grid: choose the car before the countdown ----
 {const W=document.createElement('div');W.id='rWait';W.hidden=true;W.innerHTML=`<div class="rwBox"><div class="rwHead"><div><small>スタート前</small><h3 id="rwT"></h3></div><button id="rwGo">スタート</button></div><p class="rwSub">走る車を選んでください（持っている車）</p><div class="rwList" id="rwList"></div></div>`;document.body.appendChild(W);
   const draw=()=>{const L=$('rwList');L.innerHTML='';$('rwT').textContent=(TRACK?TRACK.name:'レース')+'・3周';
-    const own=CARS.map((c,i)=>[c,i]).filter(([c])=>!window.__OWN||window.__OWN.has(c.id)||OWNED.has(c.id));
+    const own=CARS.map((c,i)=>[c,i]).filter(([c])=>!c.hidden).filter(([c])=>!window.__OWN||window.__OWN.has(c.id)||OWNED.has(c.id));
     for(const[c,i]of own){const p=perfOf(c),b=el(`<button class="rwCar${c.id===SPEC.id?' on':''}"><i style="background:${c.col||'#999'}"></i><span><b></b><small></small></span><em>${p.top?Math.round(p.top*3.6)+'km/h':''}</em></button>`);
       b.querySelector('b').textContent=c.name;b.querySelector('small').textContent=String(c.kind||'').slice(0,26);
       b.addEventListener('click',()=>{audio();if(c.id!==SPEC.id){useCar(i);const R=RACE;if(R)resetCar(R.grid.x,R.grid.z,R.grid.h);snapCam(pos,h)}draw()});L.appendChild(b)}};
@@ -7237,7 +7238,7 @@ function stuEnter(){if(STU.on)return;if(RACE||ME.veh){flashToast('今は入れ�
 function stuExit(){if(!STU.on)return;const p=STU.prev;fadeDo(()=>{STU.on=false;{const a=scene.getObjectByProperty('type','AmbientLight');if(a&&STU.amb0!=null){a.intensity=STU.amb0;STU.amb0=null}}if(STU.exp0!=null){R.toneMappingExposure=STU.exp0;STU.exp0=null}if(STU.fov0!=null){cam.fov=STU.fov0;cam.updateProjectionMatrix();STU.fov0=null}STU.grp.visible=false;stuMirror(false);if(ci!==STU.ci)useCar(STU.ci);document.body.classList.remove('stuOn');const ui=$('stuUI');if(ui)ui.remove();
     scene.environment=p.env;scene.background=p.bg;if(scene.fog){scene.fog.near=p.fn;scene.fog.far=p.ff}sun.intensity=p.sunI;hemi.intensity=p.hemiI;sky.visible=true;stars.visible=true;mtn.visible=true;if(typeof HUM!=='undefined'&&HUM.m)HUM.m.visible=true;
     mode=p.mode==='drive'?'drive':'walk';if(p.area==='tokyo'){TK=TKC_.shibuya||TK;setArea('tokyo');tkPlace({x:p.x,z:p.z,h:p.h,car:p.car})}else arrive(p.area,p.x,p.z,p.h,p.car,'')})}
-function stuName(){const e=$('stuNm');if(e)e.textContent=(SPEC&&(SPEC.name||SPEC.nm||SPEC.id))+'  ('+(ci+1)+'/'+CARS.length+')';const c=$('stuCred');if(c)c.textContent=SPEC&&SPEC.hq&&SPEC.hq.cred||''}
+function stuName(){const e=$('stuNm'),V=CARS.filter(c=>!c.hidden);if(e)e.textContent=(SPEC&&(SPEC.name||SPEC.nm||SPEC.id))+'  ('+(V.indexOf(SPEC)+1)+'/'+V.length+')';const c=$('stuCred');if(c)c.textContent=SPEC&&SPEC.hq&&SPEC.hq.cred||''}
 function stuUI(){if($('stuUI'))return;const d=document.createElement('div');d.id='stuUI';d.innerHTML=`<div class="stuTop"><b>カーギャラリー</b><span>ドラッグで回す・2本指かホイールで近づく</span></div>
   <div class="stuCar"><button id="stuPv">◀</button><span id="stuNm"></span><button id="stuNx">▶</button></div><div id="stuCols"></div><div id="stuCred"></div><div class="stuBar"><button data-p="studio">白いスタジオ</button><button data-p="sunset">夕日</button><button data-p="night">夜</button><button data-p="day">屋外</button><span class="sep"></span><button id="stuRot">自動回転</button><button id="stuLt">ライト</button><button id="stuX">戻る</button></div>`;document.body.appendChild(d);
   d.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>stuPreset(b.dataset.p));{const cw=$('stuCols');cw.innerHTML=STU_COLS.map(c=>'<button class="sw" data-c="'+c+'" style="background:'+c+'"></button>').join('')+'<button class="sw def" data-c="">元</button>';cw.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{const c=b.dataset.c||SPEC.col;stuRecolor(c)})}const sw=k=>{stuMirror(false);useCar(ci+k);stuName();if(SPEC.cheap){const e=$('stuNm');e.textContent+='　読み込み中…';let n=0;const w=setInterval(()=>{if(CAR.body.children.length>1||++n>60){clearInterval(w);stuName();stuMirror(true)}},500)}setTimeout(()=>stuMirror(true),600);setTimeout(()=>stuMirror(true),2000)};$('stuPv').onclick=()=>sw(-1);$('stuNx').onclick=()=>sw(1);stuName();$('stuX').onclick=stuExit;$('stuRot').onclick=e=>{STU.auto=!STU.auto;e.target.classList.toggle('sel',STU.auto)};$('stuRot').classList.toggle('sel',STU.auto);
@@ -7461,6 +7462,37 @@ const RCU={};function rcMat(m,C,u){if(!m||m.userData.rc||!m.map)return;m.userDat
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uRC;uniform float uRCon;\nvec3 rcHsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-10)),d/(q.x+1e-10),q.x);}')
    .replace('#include <map_fragment>','#include <map_fragment>\nif(uRCon>.5){vec3 hv=rcHsv(diffuseColor.rgb);float m='+(C.rc==='all'?'smoothstep(.05,.16,hv.z)*(1.-smoothstep(.93,.99,hv.y))':C.rc==='white'?'(1.-smoothstep(.1,.2,hv.y))*smoothstep('+(C.rcV||.14)+','+((C.rcV||.14)+.16)+',hv.z)':'(1.-smoothstep('+(C.rcTol*.6).toFixed(3)+','+C.rcTol.toFixed(3)+',min(abs(hv.x-'+C.rcHue.toFixed(3)+'),1.-abs(hv.x-'+C.rcHue.toFixed(3)+'))))*smoothstep(.18,.32,hv.y)*smoothstep(.06,.15,hv.z)')+';float lum=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));vec3 nc=uRC*pow(clamp(lum/'+(C.rc==='white'?'.4':(C.rcLum||.12).toFixed(3))+',0.,1.4),'+(C.rc==='all'?'.55':'1.')+');diffuseColor.rgb=mix(diffuseColor.rgb,nc,m);}')};
   const ck=m.customProgramCacheKey;m.customProgramCacheKey=function(){return (ck?ck.call(this):'')+'|rc'+C.id};m.needsUpdate=true}
+// ================= the bumpy bought-car models are gone: street traffic now uses the game's own cars, and those six can't be chosen any more =================
+const TRAF_MAP={kei_wagon:'hatch',kei_truck:'hatch',old_compact:'hatch',compact:'sedan',cargo_van:'suv',minivan:'sedan'},TRAF_CACHE={};
+function trafModel(C){const sid=TRAF_MAP[C.id]||'sedan',S=CARS.find(c=>c.id===sid)||CARS[0],cols=['#f2f2f0','#1a1b1e','#8d9399','#b8bcc2','#22344f','#6d1a1f','#2f4a3a','#c9c2b2',C.c],hex=cols[(Math.random()*cols.length)|0],key=sid+hex;
+  let B=TRAF_CACHE[key];if(!B){B=buildCar(S,hex);B.wheels.forEach((w,i)=>{w.spin.name='tw_'+i;w.spin.userData.f=w.f});TRAF_CACHE[key]=B}
+  const m=B.root.clone(true);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});const wh=[];for(let i=0;i<B.wheels.length;i++){const o=m.getObjectByName('tw_'+i);if(o){o.rotation.order='YXZ';wh.push({o,f:!!B.wheels[i].f})}}return{m,wh}}
+{const cm=cheapModel;cheapModel=function(C){if(C&&C.hq)return cm.apply(this,arguments);try{return Promise.resolve(trafModel(C))}catch(e){return cm.apply(this,arguments)}}}
+for(const C of CHEAP){const S=CARS.find(c=>c.id==='c_'+C.id);if(S)S.hidden=true}
+{const u0=useCar;useCar=function(i){const N=CARS.length;let n=((i%N)+N)%N;const d=i<ci?-1:1;let g=0;while(CARS[n].hidden&&g++<N)n=((n+d)%N+N)%N;return u0.call(this,n)}}
+// anyone who owned one gets the money back once, and drives a normal car
+setTimeout(function refundHidden(){try{if(typeof OWNED==='undefined'||!window.__GO){setTimeout(refundHidden,2000);return}let back=0;for(const S of CARS)if(S.hidden&&OWNED.has(S.id)){back+=carPrice(S.id);OWNED.delete(S.id)}
+  if(back&&!store.get('refund6',false)){store.set('refund6',true);INV.money+=back;saveInv();moneyHud();try{addLedger&&addLedger(back,'なくなった車の代金を返金')}catch(_){}flashToast('🚗 一部の車がなくなったので、代金 '+yen(back)+' を返しました',3600);try{saveGame()}catch(_){}}
+  if(SPEC.hidden){const k=CARS.findIndex(c=>!c.hidden&&OWNED.has(c.id));useCar(k>=0?k:0)}}catch(e){console.warn('refund',e)}},4000);
+// ================= what cars leave behind: a light dust trail on dry roads, fine spray on wet roads, faint tyre tracks on dirt =================
+const TRL={acc:0,trk:[],ti:0};
+const trkM=new T3.MeshBasicMaterial({color:0x2a2218,transparent:true,opacity:.0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});
+for(let i=0;i<220;i++){const m=new T3.Mesh(new T3.PlaneGeometry(.22,.7).rotateX(-Math.PI/2),trkM.clone());m.visible=false;m.renderOrder=1;scene.add(m);TRL.trk.push({m,l:0})}
+function trailFrom(x,z,vx_,vz_,h_,wet,dirt,lk,big){const v=Math.hypot(vx_,vz_);if(v<4)return;const fx=Math.sin(h_),fz=Math.cos(h_),k=Math.min(1,v/30);
+  if(wet){if(Math.random()<.5+.5*k){rfxC.set('#d9dde0').multiplyScalar(lk);dustCloud(x-fx*1.9+(Math.random()-.5)*1.2,.25+Math.random()*.25,z-fz*1.9+(Math.random()-.5)*1.2,-fx*v*.12+vx_*.2,.2+Math.random()*.3,-fz*v*.12+vz_*.2,.4+k*.4,1.4+k*2.4,.9+k*.8,.16+.16*k,rfxC)}
+    for(let j=0;j<Math.ceil(k*12);j++){const i=drI;drI=(drI+1)%NDR;const s=Math.random()<.5?-1:1;drP[i*3]=x-fx*1.6+fz*s*.75;drP[i*3+1]=.08;drP[i*3+2]=z-fz*1.6-fx*s*.75;drV[i*3]=-fx*(1+Math.random()*2)+fz*s*(.6+Math.random())+vx_*.35;drV[i*3+1]=.6+Math.random()*1.6;drV[i*3+2]=-fz*(1+Math.random()*2)-fx*s*(.6+Math.random())+vz_*.35;drL[i]=.6}}
+  else if(dirt){}
+  else if(big&&v>12&&Math.random()<.25*k){rfxC.set('#b9b3a6').multiplyScalar(lk);dustCloud(x-fx*2.1+(Math.random()-.5),.2,z-fz*2.1+(Math.random()-.5),-fx*v*.08+vx_*.1,.15,-fz*v*.08+vz_*.1,.6,2+k*2,1.4,.035+.03*k,rfxC)}}
+function trackAt(x,z,h_,op){const t=TRL.trk[TRL.ti];TRL.ti=(TRL.ti+1)%TRL.trk.length;t.m.visible=true;t.m.position.set(x,.055,z);t.m.rotation.y=h_;t.l=14;t.o=op;t.m.material.opacity=op}
+{const ms=mapStep;let t0=0,tk=0;mapStep=function(){const r=ms.apply(this,arguments);try{const t=performance.now(),dt=Math.min(.05,t0?(t-t0)/1000:1/60);t0=t;if(window.STU&&STU.on)return r;
+  const lk=clamp(.22+sun.intensity*.28+hemi.intensity*.25,.18,1.05),wet=!!WET;
+  if(mode==='drive'){const gravel=AREA==='city'&&typeof FZ!=='undefined'&&FZ.on&&Math.abs(Math.hypot(pos.x,pos.z)-RR)<7;let dirt=gravel;try{dirt=dirt||(AREA==='city'&&surfAt(pos.x,pos.z)===2)}catch(_){}
+    const water=AREA==='city'&&typeof inFord==='function'&&inFord(pos.x,pos.z);if(!water)trailFrom(pos.x,pos.z,vx,vz,h,wet,dirt,lk,true);
+    // tyre tracks on dirt and gravel
+    tk-=dt*Math.hypot(vx,vz);if(dirt&&!water&&tk<=0&&Math.hypot(vx,vz)>1.5&&CAR&&CAR.wheels){tk=.6;for(const w of CAR.wheels){if(w.f)continue;w.piv.getWorldPosition(rfxV);trackAt(rfxV.x,rfxV.z,h,.32)}}}
+  // street cars throw spray on wet roads too
+  if(wet&&AREA==='city'){const P=mode==='walk'?ME.p:pos;for(const a of AI){const m=a.m;if(!m||!m.visible)continue;const dx=m.position.x-P.x,dz=m.position.z-P.z;if(dx*dx+dz*dz>3600)continue;const sp=a.v||0;if(sp<4||Math.random()>.45)continue;trailFrom(m.position.x,m.position.z,Math.sin(m.rotation.y)*sp,Math.cos(m.rotation.y)*sp,m.rotation.y,true,false,lk,false)}}
+  for(const t of TRL.trk){if(!t.m.visible)continue;t.l-=dt;if(t.l<=0){t.m.visible=false;continue}t.m.material.opacity=t.o*Math.min(1,t.l/4)}}catch(e){if(!TRL.err){TRL.err=1;console.warn('trail',e)}}return r}}
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;

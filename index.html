@@ -3508,8 +3508,8 @@ function update(dt){
   if(r.gf>0&&v>4)shake=Math.max(shake,.06*r.gf*Math.min(1,v/25));
   CAR.brake(r.brk&&r.vF>0);
   // indicators follow the steering input (and keep blinking briefly after), reverse lamps when backing up
-  const stIn=live?inp.left-inp.right:0;if(stIn){blinkDir=stIn;blinkHold=1.1}else{blinkHold-=dt;if(blinkHold<=0)blinkDir=0}
-  blinkT=blinkDir?blinkT+dt:0;const bOn=blinkDir!==0&&Math.floor(blinkT*3)%2===0;if(bOn!==lastBlink){lastBlink=bOn;if(blinkDir)tick(bOn)}
+  const stIn=live&&Math.hypot(vx,vz)<6.5?inp.left-inp.right:0;if(stIn){blinkDir=stIn;blinkHold=1.1}else{blinkHold-=dt;if(blinkHold<=0)blinkDir=0}
+  blinkT=blinkDir?blinkT+dt:0;const bOn=blinkDir!==0&&Math.floor(blinkT*3)%2===0;if(bOn!==lastBlink){lastBlink=bOn}
   CAR.lights(gear<0&&(r.vF<-.2||(live&&inp.down&&Math.abs(r.vF)<.6)),bOn&&blinkDir>0,bOn&&blinkDir<0);
   // a little exhaust haze pulling away and under hard acceleration
   if(live&&r.thr&&gear>0&&(r.vF<6||(acc>PF.acc*.5&&rpm>PF.rev*.55))&&Math.random()<(r.vF<6?.45:.25)){const e=CAR.exh[(Math.random()*CAR.exh.length)|0];if(e){
@@ -3947,6 +3947,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-27j',d:'12月27日（10）',t:['🔇 車に乗っている間の「ピコピコ」音（ウインカーの音）をなくしました。ウインカーは、ゆっくり曲がるときだけ光ります','🧍 速く走ると運転手が車の外にずれて見える問題を直しました','🚗 車を、本物の3Dモデルの11台だけにしました。前の車を持っていた人には代金を返します','🏛️ ロビーで「車を買う」「家を買う」ができるようになりました。車は写真つきで選べます','📱 スマホに「ロビー」アプリ。遊んでいる途中でもロビーに戻れます（「街に戻る」でそのまま続きへ）','はじめて遊ぶ人はロビーから始まります']},
  {v:'2026-12-27i',d:'12月27日（9）',t:['🏢 街に東京の本物のビルを2つ置きました。古い雑居ビル（日暮里の実物をスキャンしたもの）と、ガラス張りのオフィスビルです。駅から少し離れた通りで見つかります。看板の文字はぼかしてあります','3Dモデル作者：「Nice building in Nippori」kazugoru／「Building Modern Glass」overfota1988（どちらもSketchfab、CC BY 4.0）']},
  {v:'2026-12-27h',d:'12月27日（8）',t:['🚗 新しい車が3台ふえました。「ヴェントラ V12」：低くて鋭いV12スーパーカー','「ブロック 4×4 G」：四角くて頑丈な高級オフロード車','「スヴェア ハイパーGT」：羽根のような空力パーツがついたハイパーカー','3台ともロゴやエンブレムは外してあります。車を見る白い部屋で色も変えられます','3Dモデル作者：「Lamborghini Aventador」Blender Studio／「Mercedes G-Class 2018」Burak Ozkan／「Koenigsegg Regera」SABLE（すべてSketchfab、CC BY 4.0）']},
  {v:'2026-12-27g',d:'12月27日（7）',t:['🕒 時間を現実の東京と同じにできるように：設定 ›「時間の流れ」›「現実の東京と同じ」。朝・昼・夕方・夜が日本の時計どおりに進みます']},
@@ -5469,7 +5470,7 @@ function homeAct(){if(AREA!=='city'||mode!=='walk'||(ME.yb||0)>1)return null;civ
   for(const c of CIVIC){if(Math.hypot(ME.p.x-c.x,ME.p.z-c.z)<2.6)return[c.name+'に入る',()=>enterShop(Object.assign({},c,{x:c.x,z:c.z}))]}
   for(const H of HOMES){if(Math.hypot(ME.p.x-H.x,ME.p.z-H.z)>2.2)continue;
     if(MYHOME===H.k)return['🏠 自宅に入る',()=>enterShop({x:H.x,z:H.z,yaw:H.yaw,name:'自宅',color:'#8a6a4a',home:1})];
-    if(H.vacant&&MYHOME==null)return['🏠 この部屋を借りる（'+yen(H.price)+'・自宅にする）',()=>{if(INV.money<H.price){flashToast('お金が足りません（'+yen(H.price)+'）',2000);return}INV.money-=H.price;saveInv();moneyHud();MYHOME=H.k;H.vacant=false;store.set('home1',H.k);flashToast('🏠 '+(100+H.k*3)+'号室を借りました。ここがあなたの家です',2800)}];
+    if(H.vacant&&MYHOME==null)return['🏠 この部屋を買う（'+yen(H.price)+'・自宅にする）',()=>{if(INV.money<H.price){flashToast('お金が足りません（'+yen(H.price)+'）',2000);return}INV.money-=H.price;saveInv();moneyHud();MYHOME=H.k;H.vacant=false;store.set('home1',H.k);flashToast('🏠 '+(100+H.k*3)+'号室を買いました。ここがあなたの家です',2800)}];
     if(H.vacant)return['空き部屋（引っ越すには今の家を解約）',()=>talk('不動産のお知らせ','今の家を解約して、この部屋に引っ越しますか？',[['解約して引っ越す',()=>{MYHOME=null;store.set('home1',null);flashToast('解約しました。もう一度押すと借りられます',2200)},1],['やめる']])];
     return['🔒 '+H.nm+'（入れません）',()=>flashToast('🔒 ほかの人の家です。勝手には入れません',1800)]}return null}
 // inside your home: bed, sofa, table, TV; sleeping skips to morning and saves
@@ -7500,11 +7501,13 @@ function trafModel(C){const sid=TRAF_MAP[C.id]||'sedan',S=CARS.find(c=>c.id===si
   const m=B.root.clone(true);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});const wh=[];for(let i=0;i<B.wheels.length;i++){const o=m.getObjectByName('tw_'+i);if(o){o.rotation.order='YXZ';wh.push({o,f:!!B.wheels[i].f})}}return{m,wh}}
 {const cm=cheapModel;cheapModel=function(C){if(C&&C.hq)return cm.apply(this,arguments);try{return Promise.resolve(trafModel(C))}catch(e){return cm.apply(this,arguments)}}}
 for(const C of CHEAP){const S=CARS.find(c=>c.id==='c_'+C.id);if(S)S.hidden=true}
+// only the real 3D-model cars stay: the game's own drawn cars now only drive as street traffic
+for(const id of['road','rgt','gt','hyper','sedan','hatch','suv']){const S=CARS.find(c=>c.id===id);if(S)S.hidden=true}
 {const u0=useCar;useCar=function(i){const N=CARS.length;let n=((i%N)+N)%N;const d=i<ci?-1:1;let g=0;while(CARS[n].hidden&&g++<N)n=((n+d)%N+N)%N;return u0.call(this,n)}}
 // anyone who owned one gets the money back once, and drives a normal car
-setTimeout(function refundHidden(){try{if(typeof OWNED==='undefined'||!window.__GO){setTimeout(refundHidden,2000);return}let back=0;for(const S of CARS)if(S.hidden&&OWNED.has(S.id)){back+=carPrice(S.id);OWNED.delete(S.id)}
-  if(back&&!store.get('refund6',false)){store.set('refund6',true);INV.money+=back;saveInv();moneyHud();try{addLedger&&addLedger(back,'なくなった車の代金を返金')}catch(_){}flashToast('🚗 一部の車がなくなったので、代金 '+yen(back)+' を返しました',3600);try{saveGame()}catch(_){}}
-  if(SPEC.hidden){const k=CARS.findIndex(c=>!c.hidden&&OWNED.has(c.id));useCar(k>=0?k:0)}}catch(e){console.warn('refund',e)}},4000);
+setTimeout(function refundHidden(){try{if(typeof OWNED==='undefined'||!window.__GO){setTimeout(refundHidden,2000);return}let back=0;const done=store.get('refundIds',null)||(store.get('refund6',false)?CHEAP.map(C=>'c_'+C.id):[]);for(const S of CARS)if(S.hidden&&OWNED.has(S.id)){if(!done.includes(S.id)){back+=carPrice(S.id);done.push(S.id)}OWNED.delete(S.id)}
+  if(back){store.set('refundIds',done);store.set('refund6',true);INV.money+=back;saveInv();moneyHud();try{addLedger&&addLedger(back,'なくなった車の代金を返金')}catch(_){}flashToast('🚗 一部の車がなくなったので、代金 '+yen(back)+' を返しました',3600);try{saveGame()}catch(_){}}
+  if(SPEC.hidden){let k=CARS.findIndex(c=>!c.hidden&&OWNED.has(c.id));if(k<0){k=CARS.findIndex(c=>c.id==='h_kaze');if(k>=0){OWNED.add('h_kaze');try{saveGame()}catch(_){}}}useCar(k>=0?k:0)}}catch(e){console.warn('refund',e)}},4000);
 // ================= what cars leave behind: a light dust trail on dry roads, fine spray on wet roads, faint tyre tracks on dirt =================
 const TRL={acc:0,trk:[],ti:0};
 const trkM=new T3.MeshBasicMaterial({color:0x2a2218,transparent:true,opacity:.0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});
@@ -7551,6 +7554,77 @@ TFRATE.real=1e-9;
 {const cs=clockStep;clockStep=function(dt){if(TFLOW==='real'){GCLK=tokyoHour()}return cs.apply(this,arguments)}}
 // in real time the in-game day keeps pace with Japan even after a long break
 setTimeout(()=>{if(TFLOW==='real'){GCLK=tokyoHour();skyTick=0}},1500);
+// ================= the lobby is the hub: 遊ぶ (servers) / 車を買う / 家を買う; the phone's 「ロビー」 app brings you back to it =================
+{const L=$('lobbyX');if(L){
+  const st=document.createElement('style');st.textContent=`
+.lbTabs{display:flex;align-items:center;gap:6px;margin:6px 0 8px;flex-wrap:wrap}
+.lbTabs button{height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font:700 13.5px var(--ui);cursor:pointer}
+.lbTabs button.on{background:#fff;color:#111;border-color:#fff}
+.lbTabs .lbMoney{margin-left:auto;font:700 13px var(--ui);color:#ffd36a}
+.lbTabs #lbBack{background:#2f6fdc;border-color:#2f6fdc}
+.lbBody[hidden],.lbShop[hidden],.lbTabs [hidden]{display:none!important}
+#lobbyX.lbShopOn{background:#0e1116}
+.lbShop{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 10px}
+.lbShop h4{margin:4px 2px 8px;font:700 14px var(--ui)}
+.lbShop .lbNote{margin:0 2px 10px;font:400 12px/1.5 var(--ui);color:rgba(255,255,255,.7)}
+.lbMsg{min-height:20px;margin:0 2px 8px;font:700 13px var(--ui);color:#7fe0a8}
+.lbGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.lbCar,.lbHome{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);min-width:0}
+.lbCar.now{border-color:#7fe0a8}
+.lbCar img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#e9ecef}
+.lbCar b,.lbHome b{font:700 14px var(--ui)}
+.lbCar small,.lbHome small{font:400 11px/1.45 var(--ui);color:rgba(255,255,255,.66)}
+.lbSp{font:500 11px var(--ui);color:rgba(255,255,255,.85)}
+.lbCar button,.lbHome button{margin-top:auto;height:34px;border-radius:17px;border:0;background:#fff;color:#111;font:700 13px var(--ui);cursor:pointer}
+.lbCar.own button{background:#1f9e6a;color:#fff}.lbCar.now button{background:rgba(255,255,255,.15);color:#fff}
+.lbCar button.ask,.lbHome button.ask{background:#ff9500;color:#111}
+.lbHome .lbPic{height:64px;border-radius:9px;display:grid;place-items:center;font-size:34px;background:linear-gradient(135deg,#3a4250,#232831)}
+.lbHome.mine{border-color:#7fe0a8}
+body.lobbyOn #carLoad{display:none!important}.lbHome.mine button{background:#1f9e6a;color:#fff}`;document.head.appendChild(st);
+  const tb=document.createElement('div');tb.className='lbTabs';
+  tb.innerHTML='<button data-t="play" class="on">🎮 遊ぶ</button><button data-t="car">🚗 車を買う</button><button data-t="home">🏠 家を買う</button><span class="lbMoney" id="lbMoney"></span><button id="lbBack" hidden>街に戻る ›</button>';
+  L.querySelector('.lbTop').after(tb);
+  const P=document.createElement('div');P.className='lbShop';P.hidden=true;L.appendChild(P);
+  let tab='play',msgT=0;
+  const money=()=>{try{$('lbMoney').textContent='所持金 '+yen(INV.money)}catch(_){}};
+  const msg=(t,bad)=>{const m=P.querySelector('.lbMsg');if(!m)return;m.textContent=t;m.style.color=bad?'#ff8a80':'#7fe0a8';clearTimeout(msgT);msgT=setTimeout(()=>{m.textContent=''},4000)};
+  const ask=(b,txt,fn)=>{if(b.classList.contains('ask')){fn();return}for(const o of P.querySelectorAll('button.ask')){o.classList.remove('ask');o.textContent=o.dataset.t0}b.dataset.t0=b.textContent;b.classList.add('ask');b.textContent=txt};
+  const setTab=t=>{tab=t;for(const b of tb.querySelectorAll('[data-t]'))b.classList.toggle('on',b.dataset.t===t);L.querySelector('.lbBody').hidden=t!=='play';P.hidden=t==='play';L.classList.toggle('lbShopOn',t!=='play');money();if(t==='car')drawCars();if(t==='home')drawHomes()};
+  tb.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){audio();setTab(b.dataset.t)}});
+  const fp=()=>{try{return freePick()}catch(_){return false}};
+  function drawCars(){const list=CARS.map((S,i)=>[S,i]).filter(([S])=>!S.hidden);
+    P.innerHTML=`<h4>車を買う</h4><p class="lbNote">${fp()?'🎁 はじめの1台は無料です。好きな車を選んでください。':'買った車は、いつでもここやガレージで乗りかえられます。'}</p><div class="lbMsg"></div><div class="lbGrid"></div>`;const G=P.querySelector('.lbGrid');
+    for(const[S,i]of list){const own=OWNED.has(S.id),pr=carPrice(S.id),sp=(typeof SPECS!=='undefined'&&SPECS[S.id])||{};const d=document.createElement('div');d.className='lbCar'+(own?' own':'')+(own&&i===ci?' now':'');
+      d.innerHTML=`<img src="models/thumb/${S.id}.jpg" alt="" loading="lazy"><b></b><small></small><div class="lbSp">${sp.ps?sp.ps+'馬力':''}${sp.top?'・最高 '+sp.top+'km/h':''}</div><button></button>`;
+      d.querySelector('b').textContent=S.name;d.querySelector('small').textContent=S.kind||'';const im=d.querySelector('img');im.onerror=()=>{im.style.visibility='hidden'};
+      const b=d.querySelector('button');b.textContent=own?(i===ci?'いま乗っている車':'この車に乗る'):fp()?'🎁 無料でもらう':'買う　'+yen(pr);
+      b.addEventListener('click',()=>{audio();
+        if(own){if(i!==ci){useCar(i);try{saveGame()}catch(_){}drawCars();msg('🚗 '+S.name+'に乗りかえました')}return}
+        if(fp()){ask(b,'これにする？（無料）',()=>{store.set('freePick',true);OWNED.clear();OWNED.add(S.id);useCar(i);try{saveGame()}catch(_){}drawCars();msg('🎁 '+S.name+'があなたの車になりました')});return}
+        if(INV.money<pr){msg('お金が足りません（'+yen(pr)+' 必要・所持金 '+yen(INV.money)+'）',true);return}
+        ask(b,'本当に買う？ '+yen(pr),()=>{INV.money-=pr;saveInv();moneyHud();OWNED.add(S.id);try{addLedger&&addLedger(-pr,S.name+'を購入')}catch(_){}useCar(i);try{saveGame()}catch(_){}money();drawCars();msg('🚗 '+S.name+'を買いました。乗りかえました')})});
+      G.appendChild(d)}}
+  function drawHomes(){try{civicInit();homesInit()}catch(_){}
+    const my=HOMES.find(H=>H.k===MYHOME),room=H=>(100+H.k*3)+'号室',fromSt=H=>Math.round(Math.hypot(H.x+40,H.z-166)/10)*10;
+    P.innerHTML=`<h4>家を買う</h4><p class="lbNote">${my?'いまの家：'+room(my)+'（駅から約'+fromSt(my)+'m）':'まだ家がありません。家を買うと、街の中に自分の部屋ができます。'}</p><div class="lbMsg"></div><div class="lbGrid"></div>`;const G=P.querySelector('.lbGrid');
+    const list=HOMES.filter(H=>H.vacant||H.k===MYHOME);if(!list.length){G.innerHTML='<p class="lbNote">いま売りに出ている家はありません。</p>';return}
+    for(const H of list){const mine=H.k===MYHOME,d=document.createElement('div');d.className='lbHome'+(mine?' mine':'');
+      d.innerHTML=`<div class="lbPic">${mine?'🏠':'🏢'}</div><b>${room(H)}</b><small>マンションの1室・駅から約${fromSt(H)}m</small><div class="lbSp">${mine?'あなたの家':yen(H.price)}</div><button></button>`;
+      const b=d.querySelector('button');b.textContent=mine?'家までの道を案内':MYHOME!=null?'ここに引っ越す　'+yen(H.price):'買う　'+yen(H.price);
+      b.addEventListener('click',()=>{audio();
+        if(mine){try{guideTo('自宅',H.x,H.z)}catch(_){}msg('🏠 自宅を目的地にしました。街に出ると矢印が出ます');return}
+        if(INV.money<H.price){msg('お金が足りません（'+yen(H.price)+' 必要・所持金 '+yen(INV.money)+'）',true);return}
+        ask(b,(MYHOME!=null?'今の家を手放して引っ越す？ ':'本当に買う？ ')+yen(H.price),()=>{const old=HOMES.find(o=>o.k===MYHOME);if(old)old.vacant=true;INV.money-=H.price;saveInv();moneyHud();try{addLedger&&addLedger(-H.price,room(H)+'を購入')}catch(_){}
+          MYHOME=H.k;H.vacant=false;store.set('home1',H.k);money();drawHomes();msg('🏠 '+room(H)+'を買いました。ここがあなたの家です')})});
+      G.appendChild(d)}}
+  // back to town without changing server (when the lobby was opened during play)
+  $('lbBack').addEventListener('click',()=>{audio();LOBBY.played=true;lobbyClose()});
+  {const lo=window.lobbyOpen;window.lobbyOpen=function(){const was=LOBBY.on;lo.apply(this,arguments);if(was)return;setTab(LOBBY.tab||'play');LOBBY.tab=null;$('lbBack').hidden=!window.__GO;money()}}
+  {const lc=window.lobbyClose;window.lobbyClose=function(){lc.apply(this,arguments);L.classList.remove('lbShopOn')}}
+  // the phone app
+  try{HOMEAPPS.unshift(['lobby','ロビー','<path d="M12 3.6 3.8 8.2v1.6h16.4V8.2L12 3.6Z" fill="#fff"/><path d="M5.6 11h2.2v6.4H5.6zM10.9 11h2.2v6.4h-2.2zM16.2 11h2.2v6.4h-2.2zM4 18.4h16v2H4z" fill="#fff"/>','linear-gradient(160deg,#4f8cff,#1d4ed8)']);appsSync()}catch(_){APPS.splice(0,0,['lobby','ロビー','🏛️','#2f6fdc'])}
+  PHA.lobby=()=>{PH.app=null;phToggle(false);LOBBY.played=false;setTimeout(()=>lobbyOpen(),60)};
+}}
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;
@@ -7586,7 +7660,7 @@ let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
   if(CCR.on){ccFrame(dt);return}
   tutStep(dt);misStep(dt);jobStep(dt);vehStepAll(dt);stationStep(dt);parkPeopleStep(dt);combatStep(dt);nameStep();
-  update(dt);car.position.copy(pos);car.rotation.y=h;if(turntable.visible){turntable.position.set(pos.x,carY-.03,pos.z);PERS.g.visible=false}DOORS.visible=AREA==='city';if(DOORS.visible){doorStep(dt);const k=.5+.5*Math.sin(now/300);{const c=DOORS.userData.cent;if(c){c.ring.material.opacity=.35+.45*k;c.ar.position.y=4.55+.15*k;c.bm.emissiveIntensity=.25+(window.LITK||0)*.6}}DOORS.userData.ringM.opacity=.45+.4*k;DOORS.userData.arM.opacity=.55+.4*k}if(carMarkT>0){carMarkT-=dt;carMark.visible=carMarkT>0&&mode==='walk'&&$('gar').hidden;carMark.position.set(pos.x,carY,pos.z);carMark.getObjectByName('c').position.y=2.4+Math.sin(now/220)*.18}if(CAR&&CAR.drv)CAR.drv.visible=mode==='drive'&&VIEW!=='hood';
+  update(dt);car.position.copy(pos);car.rotation.y=h;if(mode==='drive'){car.updateMatrixWorld(true);try{seatPerson()}catch(_){}}if(turntable.visible){turntable.position.set(pos.x,carY-.03,pos.z);PERS.g.visible=false}DOORS.visible=AREA==='city';if(DOORS.visible){doorStep(dt);const k=.5+.5*Math.sin(now/300);{const c=DOORS.userData.cent;if(c){c.ring.material.opacity=.35+.45*k;c.ar.position.y=4.55+.15*k;c.bm.emissiveIntensity=.25+(window.LITK||0)*.6}}DOORS.userData.ringM.opacity=.45+.4*k;DOORS.userData.arM.opacity=.55+.4*k}if(carMarkT>0){carMarkT-=dt;carMark.visible=carMarkT>0&&mode==='walk'&&$('gar').hidden;carMark.position.set(pos.x,carY,pos.z);carMark.getObjectByName('c').position.y=2.4+Math.sin(now/220)*.18}if(CAR&&CAR.drv)CAR.drv.visible=mode==='drive'&&VIEW!=='hood';
   camera(dt);placeSun(pos);
   if(hintT>0){hintT-=dt;if(hintT<=0)$('hint').classList.remove('on')}
   clockStep(dt);

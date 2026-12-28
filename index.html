@@ -3947,6 +3947,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-28b',d:'12月28日（2）',t:['💥 ぶつかると車が壊れるようになりました。ボディがへこみ、窓が割れ、破片が飛び散ります','🎬 大きな事故の瞬間は、少しだけスローモーションになります','💨 壊れるほどボンネットから煙。大破すると火が出ます（ガレージの「修理する」で元どおり）','👥 フレンドがオンラインになると「◯◯ が参加しました」と出ます']},
  {v:'2026-12-28a',d:'12月28日',t:['🎁 はじめの無料の1台は、お求めやすい3台（カゼノ クーペ GT・ブルバード V8・ハッピー キャンパー）から選ぶ形になりました']},
  {v:'2026-12-27m',d:'12月27日（13）',t:['🏛️ ロビーが歩ける建物になりました。ゲームを始めるとロビーに立っています','💁 奥の受付に「アイ」さん。話しかけると、車・家・お金のかせぎ方・遊び方を案内してくれます','🚗 左はカーショップ：ステージに車が飾ってあり、カウンターで車を買えます','🏠 右は「お家さがし」：カウンターで家を買えます','🚪 入口の出口から街へ。出るときに遊ぶサーバーを選べます','📱 スマホの「ロビー」アプリで、いつでもロビーに戻れます']},
  {v:'2026-12-27l',d:'12月27日（12）',t:['📘 チュートリアルをなくしました。はじめての人も、ロビーからすぐ遊べます（わからないことは受付のアイさんへ）']},
@@ -5630,8 +5631,7 @@ function hovStep(dt){if(!HOV)return;HOV.t+=dt/.55;const k=Math.min(1,HOV.t);HOV.
   if(HOV.t>=1.35){scene.remove(HOV.sp);const d=HOV.done;HOV=null;d()}}
 // ================= no car damage; heliport on the map; your own helicopters, bought and called out at the heliport =================
 // Bumps no longer dent, crack or wear anything; the bump still counts for jobs and missions (taxi stars etc.) as before.
-dentCar=function(wx,wz,dv){try{misEvent('hit',dv);jobHit(dv)}catch(_){}};
-dmgHud=function(){DMG=0;$('dmg').textContent=''};DMG=0;
+// (car damage came back on 2026-12-28 at the player's request: see the crash section near the end)
 vehRepairAct=function(){return null};
 // ---- helicopters you own: four paint schemes of the same machine ----
 const HELIS=[{id:'std',n:'スタンダード（白）',tint:'#ffffff',pr:180000},{id:'red',n:'レッド',tint:'#e46a62',pr:200000},{id:'navy',n:'ネイビー',tint:'#7d93c4',pr:220000},{id:'black',n:'ブラック',tint:'#5d6168',pr:250000}];
@@ -7785,6 +7785,40 @@ LOBBY.played=true;
 {const t=setInterval(()=>{if(!document.getElementById('boot')&&!CCR.on&&!document.getElementById('login')&&$('cc').hidden){if(!window.__GO){const b=$('driveB');if(b)b.click();return}
     if(TKHOME&&(TKBUSY||AREA!=='tokyo'||!TK))return;if(!TKHOME&&AREA!=='city')return;
     clearInterval(t);setTimeout(()=>{try{if(!LOBBY.on)enterHall(true)}catch(e){console.warn('hall',e)}},600)}},400)}
+// ================= crashes look the part: dents on every car (also the detailed models), bits flying off, a moment of slow motion on big hits, smoke and fire as the car gets wrecked =================
+{const pm0=paintMeshes;paintMeshes=function(){let L=[];if(!CAR||!CAR.body)return L;const wh=new Set();for(const w of CAR.wheels||[])(w.piv||w.spin||w).traverse&&(w.piv||w.spin||w).traverse(o=>wh.add(o));
+    CAR.body.traverse(o=>{if(!o.isMesh||wh.has(o)||!o.geometry.attributes.normal||!o.visible)return;const ms=Array.isArray(o.material)?o.material:[o.material];if(ms.includes(CAR.paint))L.push(o)});
+    if(!L.length)CAR.body.traverse(o=>{if(!o.isMesh||wh.has(o)||!o.geometry.attributes.normal||!o.visible)return;const ms=Array.isArray(o.material)?o.material:[o.material];if(ms.some(m=>m&&(m.userData.glass||m.transparent)))return;const b=o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere);if(b&&b.radius*(o.getWorldScale(new T3.Vector3()).x||1)>.6)L.push(o)});
+    // each car gets its own copy before it is bent, so the cars on show elsewhere stay straight
+    for(const m of L)if(!m.userData.ownGeo){m.geometry=m.geometry.clone();m.userData.ownGeo=true}return L}}
+const DEB=(()=>{const N=90,geo=new T3.BoxGeometry(1,1,1),m=new T3.InstancedMesh(geo,new T3.MeshStandardMaterial({roughness:.45,metalness:.3}),N);m.count=0;m.frustumCulled=false;m.castShadow=true;m.instanceColor=new T3.InstancedBufferAttribute(new Float32Array(N*3),3);scene.add(m);return{m,N,L:[]}})();
+const SLOMO={k:1,t:0};let WRECK=0;
+function debrisAt(x,z,nx,nz,dv,big){if(!CAR)return;const pc=CAR.paint&&CAR.paint.color?CAR.paint.color:new T3.Color(.5,.5,.5),n=Math.min(18,Math.round(dv*.5))+(big?4:0);
+  for(let k=0;k<n;k++){if(DEB.L.length>=DEB.N)DEB.L.shift();const kind=Math.random(),c=kind<.55?pc.clone():kind<.85?new T3.Color(.06,.06,.07):new T3.Color(.75,.77,.8);
+    const s=big&&k<2?V3(rnd(.35,.7),rnd(.04,.07),rnd(.18,.3)):V3(rnd(.03,.14),rnd(.012,.04),rnd(.03,.11)),sp=rnd(2,4.5)+dv*.12;
+    DEB.L.push({p:V3(x+rnd(-.3,.3),carY+rnd(.3,.9),z+rnd(-.3,.3)),v:V3(-nx*sp+rnd(-1.5,1.5)+vx*.35,rnd(1.5,4.5)+dv*.05,-nz*sp+rnd(-1.5,1.5)+vz*.35),r:V3(rnd(0,6),rnd(0,6),rnd(0,6)),w:V3(rnd(-12,12),rnd(-12,12),rnd(-12,12)),s,c,t:rnd(9,14),rest:false})}}
+function debrisStep(dt){const D=DEB;if(!D.L.length){D.m.count=0;return}const m4=new T3.Matrix4(),e=new T3.Euler(),q=new T3.Quaternion(),sc=new T3.Vector3();D.L=D.L.filter(d=>(d.t-=dt)>0);
+  D.L.forEach((d,i)=>{if(!d.rest){d.v.y-=9.8*dt;d.p.addScaledVector(d.v,dt);d.r.addScaledVector(d.w,dt);const g=groundAt(d.p.x,d.p.z)+d.s.y/2;if(d.p.y<g){d.p.y=g;d.v.y*=-.28;d.v.x*=.55;d.v.z*=.55;d.w.multiplyScalar(.5);if(Math.abs(d.v.y)<.4&&Math.hypot(d.v.x,d.v.z)<.3){d.rest=true;d.r.x=0;d.r.z=0}}}
+    e.set(d.r.x,d.r.y,d.r.z);sc.copy(d.s).multiplyScalar(Math.min(1,d.t*.8));m4.compose(d.p,q.setFromEuler(e),sc);D.m.setMatrixAt(i,m4);D.m.instanceColor.setXYZ(i,d.c.r,d.c.g,d.c.b)});
+  D.m.count=D.L.length;D.m.instanceMatrix.needsUpdate=true;D.m.instanceColor.needsUpdate=true}
+{const dc=dentCar;dentCar=function(wx,wz,dv){const before=DMG;dc.apply(this,arguments);if(!CAR)return;
+  // a second, deeper push on hard hits, so the metal really folds
+  if(dv>14){const k=DMG;dc.call(this,wx,wz,Math.min(40,dv*.8));DMG=Math.min(100,k+dv*.6);dmgHud()}
+  const nx=(wx-pos.x),nz=(wz-pos.z),nl=Math.hypot(nx,nz)||1;
+  if(dv>7)debrisAt(wx,wz,-nx/nl,-nz/nl,dv,dv>20);
+  if(dv>20&&SLOMO.t<=0&&!RACE){SLOMO.t=.55;try{shake=Math.max(shake,.6)}catch(_){}}
+  if(before<100&&DMG>=100){WRECK=1;flashToast('💥 大破！ガレージで修理できます',2600)}}}
+{const rc=repairCar;repairCar=function(){rc.apply(this,arguments);WRECK=0;for(const m of paintMeshes())m.userData.ownGeo=true}}
+// smoke from the engine bay as the damage grows; flames when the car is wrecked
+let SMK_T=0;function wreckStep(dt){debrisStep(dt);if(!CAR||mode!=='drive'&&mode!=='walk')return;if(AREA==='hall'||AREA==='studio'||AREA==='inside'||DMG<35)return;SMK_T-=dt;if(SMK_T>0)return;
+  const v=Math.hypot(vx,vz),f=SPEC.L*.32,x=pos.x+Math.sin(h)*f,z=pos.z+Math.cos(h)*f,y=carY+.95;SMK_T=DMG>=90?.05:DMG>=70?.09:.16;
+  const dark=DMG>=70;puff(x+rnd(-.3,.3),y,z+rnd(-.3,.3),dark?'#2b2b2b':'#bfbfbf',.5+DMG*.008,2.2,dark?.55:.35,-vx*.3+rnd(-.3,.3),1.2+rnd(0,.8),-vz*.3+rnd(-.3,.3));
+  if(DMG>=90)for(let k=0;k<2;k++)puff(x+rnd(-.25,.25),y-.1,z+rnd(-.25,.25),Math.random()<.5?'#ff7a1a':'#ffb347',.28+Math.random()*.25,.35,.9,-vx*.2,2.2+rnd(0,1),-vz*.2)}
+{const ms=mapStep;mapStep=function(dt){ms.apply(this,arguments);try{wreckStep(typeof dt==='number'&&dt>0&&dt<.2?dt:1/60)}catch(_){}}}
+// ================= friends: a note when one of them comes online =================
+{const was={};let first=true;setInterval(()=>{try{if(!NET2.ready||!FRIENDS.length)return;const on=[];
+  for(const u of FRIENDS){const o=plOnline(u);if(o&&was[u]===false)flashToast('👥 '+plName(u)+' が参加しました',3200);if(o&&first)on.push(plName(u));was[u]=o}
+  if(first){first=false;if(on.length)setTimeout(()=>flashToast('👥 フレンドの '+on.slice(0,3).join('、')+(on.length>3?' ほか':'')+' がオンラインです',3200),4000)}}catch(_){}},4000)}
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;
@@ -7817,7 +7851,7 @@ OWNED.add(SPEC.id);setCtl();setView(VIEW);showMenu(true);segSel();orientUI();set
 {const td=new Date().toLocaleDateString('ja-JP');if(store.get('daily','')!==td){store.set('daily',td);if(!LOOK_NEW)phNote('🎁 デイリーボーナス','今日のログインボーナスです。下のボタンで受け取れます。',null,{data:{bonus:1000}})}}
 if(innerHeight>innerWidth)setTimeout(()=>flashToast('📱 横向きがおすすめです',3000),900);
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/1000);last=now;if(typeof SLOMO!=='undefined'&&SLOMO.t>0){SLOMO.t-=dt;dt*=.3}
   if(CCR.on){ccFrame(dt);return}
   tutStep(dt);misStep(dt);jobStep(dt);vehStepAll(dt);stationStep(dt);parkPeopleStep(dt);combatStep(dt);nameStep();
   update(dt);car.position.copy(pos);car.rotation.y=h;if(mode==='drive'){car.updateMatrixWorld(true);try{seatPerson()}catch(_){}}if(turntable.visible){turntable.position.set(pos.x,carY-.03,pos.z);PERS.g.visible=false}DOORS.visible=AREA==='city';if(DOORS.visible){doorStep(dt);const k=.5+.5*Math.sin(now/300);{const c=DOORS.userData.cent;if(c){c.ring.material.opacity=.35+.45*k;c.ar.position.y=4.55+.15*k;c.bm.emissiveIntensity=.25+(window.LITK||0)*.6}}DOORS.userData.ringM.opacity=.45+.4*k;DOORS.userData.arM.opacity=.55+.4*k}if(carMarkT>0){carMarkT-=dt;carMark.visible=carMarkT>0&&mode==='walk'&&$('gar').hidden;carMark.position.set(pos.x,carY,pos.z);carMark.getObjectByName('c').position.y=2.4+Math.sin(now/220)*.18}if(CAR&&CAR.drv)CAR.drv.visible=mode==='drive'&&VIEW!=='hood';

@@ -3947,6 +3947,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-28c',d:'12月28日（3）',t:['🚗 新しい車が5台ふえました：「ヴォルテクス V10」「グランツ GT クーペ」「ヴァルカ スーパーSUV」「ツムジ RZ」「ハヤテ GTX」（エンブレムと文字は外してあります）','🎁 はじめの無料の3台は、カゼノ クーペ GT・ツムジ RZ・ブルバード V8 になりました','3Dモデル作者：「Audi R8 V10 (Type 42)」「BMW M8 E31」「Lamborghini Urus SE」Mona x Supercars／「Mazda RX-7」「Nissan Skyline GT-R R34」SidewalkNZ（すべてSketchfab、CC BY 4.0）']},
  {v:'2026-12-28b',d:'12月28日（2）',t:['💥 ぶつかると車が壊れるようになりました。ボディがへこみ、窓が割れ、破片が飛び散ります','🎬 大きな事故の瞬間は、少しだけスローモーションになります','💨 壊れるほどボンネットから煙。大破すると火が出ます（ガレージの「修理する」で元どおり）','👥 フレンドがオンラインになると「◯◯ が参加しました」と出ます']},
  {v:'2026-12-28a',d:'12月28日',t:['🎁 はじめの無料の1台は、お求めやすい3台（カゼノ クーペ GT・ブルバード V8・ハッピー キャンパー）から選ぶ形になりました']},
  {v:'2026-12-27m',d:'12月27日（13）',t:['🏛️ ロビーが歩ける建物になりました。ゲームを始めるとロビーに立っています','💁 奥の受付に「アイ」さん。話しかけると、車・家・お金のかせぎ方・遊び方を案内してくれます','🚗 左はカーショップ：ステージに車が飾ってあり、カウンターで車を買えます','🏠 右は「お家さがし」：カウンターで家を買えます','🚪 入口の出口から街へ。出るときに遊ぶサーバーを選べます','📱 スマホの「ロビー」アプリで、いつでもロビーに戻れます']},
@@ -7343,7 +7344,12 @@ const HQ2=[
  {id:'blok',f:'gclass',n:'ブロック 4×4 G',kind:'四角いボディの本格クロカン。どんな道でも進める',L:4.82,W:1.93,r:.4,c:'#eeeeee',ps:422,kg:2450,z100:5.9,top:210,pr:250000,rot:0,paint:/^base_nardo$/,wheelAuto:{mat:/^(frendisk|Material\.01[347])$/,r:.4,xin:.36},cut:[[/^Material\.015$/,[-0.35,0.35,0.6,1.4,2.05,2.9,9]],[/^Material\.012$/,[-0.7,0.03,0.94,1.45,-2.6,-2.455,9]],[/^(base_nardo)?$/,[-0.253,0.01,1.03,1.31,-2.6,-2.481,0.066]]],glass:/^(cam|farcam)$/,
   cred:'3Dモデル「Mercedes G-Class 2018」作：Burak Ozkan（Sketchfab、CC BY 4.0）。エンブレムを外して使用'},
  {id:'svea',f:'regera',n:'スヴェア ハイパーGT',kind:'北欧生まれ風のハイパーカー。なめらかなボディと大きなリアウイング',L:4.56,W:2.05,r:.36,c:'#eeeeee',ps:1500,kg:1590,z100:2.8,top:400,pr:500000,rot:0,paint:/^KOP_Body_Shd$/,wheelAuto:{mat:/^(KOP_Rims_Shd|KOP_Tyre_Shd|KOP_DiskBrake_Shd)$/,r:.36,xin:.36},cut:[[/^KOP_Seats_Shd$/,[-0.12,0.12,0.35,0.65,2.0,2.4,9]],[/^KOP_Grills_Shd$/,[-0.3,0.3,0.6,1.0,-2.4,-2.0,0.03]]],glass:/glass/i,
-  cred:'3Dモデル「Koenigsegg Regera」作：SABLE（Sketchfab、CC BY 4.0）。エンブレムを外して使用'},];
+  cred:'3Dモデル「Koenigsegg Regera」作：SABLE（Sketchfab、CC BY 4.0）。エンブレムを外して使用'},
+ {id:'vrtx',f:'r8',n:'ヴォルテクス V10',kind:'エンジンを背中に積んだ、毎日乗れるミッドシップV10スーパーカー',L:4.43,W:1.94,r:.35,c:'#9aa1a8',ps:620,kg:1595,z100:3.1,top:330,pr:28000000,rot:0,paint:/Paint_Material1$/,glass:/Window_Material1$/,hide:/BadgeA|ManufacturerPlate|CalliperBadge/,cut:[[/Paint_Material1|Coloured_Material1/,[-0.22,0.22,0.48,0.64,2.1,2.32,0.05]],[/Paint_Material1|Coloured_Material1/,[-0.22,0.22,0.7,0.86,-2.22,-2.06,0.05]]],wheel:/Wheel1A/,cred:'3Dモデル「Audi R8 V10 (Type 42)」作：Mona x Supercars（Sketchfab、CC BY 4.0）。エンブレムを外して使用'},
+ {id:'glnz',f:'m8',n:'グランツ GT クーペ',kind:'90年代の大きくて低い高級クーペ。リトラクタブルライトとV12の余裕',L:4.78,W:1.86,r:.33,c:'#c81e1e',ps:380,kg:1790,z100:6.0,top:250,pr:12000000,rot:Math.PI/2,paint:/^Paint$/,glass:/^Windows$/,hide:/^(material|Blue|White)$/,cut:[[/^Chrome$/,[-0.14,0.07,0.6,0.74,2.28,2.42,0.06]],[/^Chrome$/,[-0.8,0.05,0.84,0.98,-2.42,-2.24,9]]],wheelAuto:{mat:/^(Plastic|Chrome|Chrome\.002)$/,r:.33,xin:.34},cred:'3Dモデル「BMW M8 E31」作：Mona x Supercars（Sketchfab、CC BY 4.0）。エンブレムと文字を外して使用'},
+ {id:'valk',f:'urus',n:'ヴァルカ スーパーSUV',kind:'背の高いSUVなのに、スーパーカー並みに速い。家族も乗れるV8ターボ',L:5.12,W:2.02,r:.41,c:'#f2a900',ps:666,kg:2150,z100:3.4,top:312,pr:35000000,rot:0,paint:/LKit1_Paint_Geo|^pant_2$|LBadge_Geo/,glass:/LWindow_Geo/,hide:/LManufacturerPlate|LCalliperBadge/,cut:[[/LBadge_Geo/,[-1.5,1.5,0,2,-3,1.5,9]],[/LBadge_Geo/,[-1.5,-0.55,0,2,-3,3,9]],[/LBadge_Geo/,[0.55,1.5,0,2,-3,3,9]]],wheel:/L3DWheel/,cred:'3Dモデル「Lamborghini Urus SE」作：Mona x Supercars（Sketchfab、CC BY 4.0）。エンブレムを外して使用'},
+ {id:'tsmj',f:'rx7',n:'ツムジ RZ',kind:'軽くて低い、ロータリーエンジンの90年代スポーツカー。峠でよく曲がる',L:4.29,W:1.75,r:.32,c:'#f2f2f0',ps:280,kg:1260,z100:5.0,top:250,pr:6500000,rot:0,paint:/^Paint_Competition_Yellow_Mica/,glass:/^(WINDSHIELD|BRAKELIGHTGLASS)/,tire:/^RUBBER$/,wheel:/^(MAGSILVER|RUBBER|BRAKEDISC)$/,cred:'3Dモデル「Mazda RX-7」作：SidewalkNZ（Sketchfab、CC BY 4.0）。エンブレムと文字を外して使用'},
+ {id:'hyte',f:'r34',n:'ハヤテ GTX',kind:'4WDとツインターボの、90年代を代表する日本のスポーツセダン',L:4.6,W:1.79,r:.33,c:'#1f3fa8',ps:280,kg:1560,z100:4.9,top:250,pr:30000000,rot:0,paint:/^Paint_Bayside_Blue/,glass:/^(WINDSHIELD|HEADLIGHTGLASS)/,tire:/^RUBBER$/,wheel:/^(MAGSILVER|RUBBER|BRAKEDISC)$/,cred:'3Dモデル「Nissan Skyline GT-R R34」作：SidewalkNZ（Sketchfab、CC BY 4.0）。エンブレムと文字を外して使用'},];
 {const base=CARS.find(c=>c.id==='hyper')||CARS[0];for(const C of HQ2){C.gen=1;const S=Object.assign({},base,{id:'h_'+C.id,name:C.n,kind:C.kind,L:C.L,W:C.W,wr:C.r,cheap:C,hq:C,col:C.c});CARS.push(S);
   try{SPECS[S.id]={eng:C.id==='bulv'?'5.7L V8':'1.6L 直4 DOHC',ps:C.ps,kg:C.kg,drv:'FR',z100:C.z100,top:C.top};CARPR[S.id]=C.pr}catch(_){}}}
 // split wheel meshes into four spinning wheels by which corner each triangle sits in
@@ -7669,7 +7675,7 @@ body.lobbyOn #carLoad{display:none!important}.lbHome.mine button{background:#1f9
    {const lo2=window.lobbyOpen;window.lobbyOpen=function(){const was=LOBBY.on;lo2.apply(this,arguments);if(!was&&!LOBBY.hall)setTimeout(()=>{try{hello()}catch(_){}},400)}}
   }
   // prices like the real thing (yen): a used classic from a few million up to a hypercar
-  Object.assign(CARPR,{h_kaze:4800000,h_bulv:6800000,h_camp:8500000,h_r33:9800000,h_ramt:12500000,h_p911:23000000,h_blok:29000000,h_verti:45000000,h_vent:58000000,h_stra:65000000,h_svea:290000000});
+  Object.assign(CARPR,{h_tsmj:6500000,h_glnz:12000000,h_vrtx:28000000,h_hyte:30000000,h_valk:35000000,h_kaze:4800000,h_bulv:6800000,h_camp:8500000,h_r33:9800000,h_ramt:12500000,h_p911:23000000,h_blok:29000000,h_verti:45000000,h_vent:58000000,h_stra:65000000,h_svea:290000000});
   // back to town without changing server (when the lobby was opened during play)
   $('lbBack').addEventListener('click',()=>{audio();LOBBY.played=true;lobbyClose()});
   {const lo=window.lobbyOpen;window.lobbyOpen=function(){const was=LOBBY.on;lo.apply(this,arguments);if(was)return;setTab(LOBBY.tab||'play');LOBBY.tab=null;$('lbBack').hidden=!window.__GO;money()}}
@@ -7745,7 +7751,7 @@ function enterHall(first){if(AREA==='hall')return;if(mode==='drive'){try{exitCar
     flashToast(first?'🏛️ ロビーへようこそ。受付のアイに話しかけてみましょう':'🏛️ ロビーに来ました',2800)};
   if(first)go();else fadeDo(go)}
 function leaveHall(){if(AREA!=='hall')return;const r=HALL.ret||{x:STDOOR.x,z:STDOOR.z,h:STDOOR.yaw,area:'city'};fadeDo(()=>{if(r.area==='tokyo'&&TK)setArea('tokyo');else{TKFORCE=r.area==='city'&&!TKHOME?false:TKFORCE;setArea('city')}if(AREA==='tokyo'&&r.area!=='tokyo')return;ME.p.set(r.x,0,r.z);ME.h=r.h;ME.v=0;ME.y=groundAt(r.x,r.z);camH=r.h;snapCam(ME.p,r.h);setTimeout(saveGame,60);flashToast('街に出ました',2000)})}
-{const sa=setArea;setArea=function(a){sa.apply(this,arguments);if(HALL.grp)HALL.grp.visible=a==='hall';if(a==='hall'){car.visible=false;$('mm').hidden=true;ground.visible=false}}}
+{const sa=setArea;setArea=function(a){const was=AREA;sa.apply(this,arguments);if(HALL.grp)HALL.grp.visible=a==='hall';if(a==='hall'){car.visible=false;$('mm').hidden=true;ground.visible=false}else if(was==='hall'){if(a!=='inside'&&a!=='station')car.visible=true;ground.visible=a!=='station';$('mm').hidden=false}}}
 // while in the hall nothing is written to the save: the last place in town is kept
 {const sg=saveGame;saveGame=function(){if(AREA==='hall')return;return sg.apply(this,arguments)}}
 // the stage cars turn; the people breathe a little
@@ -7784,7 +7790,7 @@ PHA.lobby=()=>{PH.app=null;phToggle(false);setTimeout(()=>enterHall(false),80)};
 LOBBY.played=true;
 {const t=setInterval(()=>{if(!document.getElementById('boot')&&!CCR.on&&!document.getElementById('login')&&$('cc').hidden){if(!window.__GO){const b=$('driveB');if(b)b.click();return}
     if(TKHOME&&(TKBUSY||AREA!=='tokyo'||!TK))return;if(!TKHOME&&AREA!=='city')return;
-    clearInterval(t);setTimeout(()=>{try{if(!LOBBY.on)enterHall(true)}catch(e){console.warn('hall',e)}},600)}},400)}
+    clearInterval(t);setTimeout(()=>{try{if(!LOBBY.on&&!STU.on&&(AREA==='city'||AREA==='tokyo')&&!RACE)enterHall(true)}catch(e){console.warn('hall',e)}},600)}},400)}
 // ================= crashes look the part: dents on every car (also the detailed models), bits flying off, a moment of slow motion on big hits, smoke and fire as the car gets wrecked =================
 {const pm0=paintMeshes;paintMeshes=function(){let L=[];if(!CAR||!CAR.body)return L;const wh=new Set();for(const w of CAR.wheels||[])(w.piv||w.spin||w).traverse&&(w.piv||w.spin||w).traverse(o=>wh.add(o));
     CAR.body.traverse(o=>{if(!o.isMesh||wh.has(o)||!o.geometry.attributes.normal||!o.visible)return;const ms=Array.isArray(o.material)?o.material:[o.material];if(ms.includes(CAR.paint))L.push(o)});

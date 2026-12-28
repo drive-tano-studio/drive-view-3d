@@ -3947,6 +3947,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2026-12-28a',d:'12月28日',t:['🎁 はじめの無料の1台は、お求めやすい3台（カゼノ クーペ GT・ブルバード V8・ハッピー キャンパー）から選ぶ形になりました']},
  {v:'2026-12-27m',d:'12月27日（13）',t:['🏛️ ロビーが歩ける建物になりました。ゲームを始めるとロビーに立っています','💁 奥の受付に「アイ」さん。話しかけると、車・家・お金のかせぎ方・遊び方を案内してくれます','🚗 左はカーショップ：ステージに車が飾ってあり、カウンターで車を買えます','🏠 右は「お家さがし」：カウンターで家を買えます','🚪 入口の出口から街へ。出るときに遊ぶサーバーを選べます','📱 スマホの「ロビー」アプリで、いつでもロビーに戻れます']},
  {v:'2026-12-27l',d:'12月27日（12）',t:['📘 チュートリアルをなくしました。はじめての人も、ロビーからすぐ遊べます（わからないことは受付のアイさんへ）']},
  {v:'2026-12-27k',d:'12月27日（11）',t:['💴 車と家の値段を本物に近づけました（車：約480万〜2億9000万円、マンション：約3000万〜5000万円）','💁 ロビーに受付の「アイ」さん。右下の顔を押すと、車や家の買い方、お金のかせぎ方、遊び方、こまったときの答えを教えてくれます']},
@@ -5302,9 +5303,11 @@ function buildCheapCAR(S){const C=S.cheap,root=new T3.Group(),body=new T3.Group(
 if(!store.get('own1',false)){store.set('own1',true);const keep=SPEC.id;OWNED.clear();OWNED.add(keep)}if(!OWNED.size)OWNED.add(SPEC.id);window.__OWN=OWNED;
 if(!OWNED.has(SPEC.id)){const i=CARS.findIndex(c=>OWNED.has(c.id));if(i>=0)useCar(i)}
 let shopPrev=ci;{const og=openGarage;openGarage=function(){shopPrev=OWNED.has(SPEC.id)?ci:CARS.findIndex(c=>OWNED.has(c.id));og();shopLbl()}}
-function shopLbl(){if($('gar').hidden)return;const own=OWNED.has(SPEC.id);$('cKind').textContent=SPEC.kind+'　'+(own?'✅ 持っている':'💴 '+yen(carPrice(SPEC.id)));$('go').textContent=own?'この車に乗る':freePick()?'🎁 この車にする（はじめの1台は無料）':'買う '+yen(carPrice(SPEC.id))}
+function shopLbl(){if($('gar').hidden)return;const own=OWNED.has(SPEC.id);$('cKind').textContent=SPEC.kind+'　'+(own?'✅ 持っている':'💴 '+yen(carPrice(SPEC.id)));$('go').textContent=own?'この車に乗る':freeFor(SPEC.id)?'🎁 この車にする（はじめの1台は無料）':'買う '+yen(carPrice(SPEC.id))+(freePick()?'（無料は安い3台だけ）':'')}
+function starter3(){return CARS.filter(c=>!c.hidden).sort((a,b)=>carPrice(a.id)-carPrice(b.id)).slice(0,3).map(c=>c.id)}
+function freeFor(id){return freePick()&&starter3().includes(id)}
 const freePick=()=>{try{return !store.get('freePick',false)&&!tutDone()}catch(_){return false}};
-$('go').addEventListener('click',e=>{if($('gar').hidden||OWNED.has(SPEC.id))return;if(freePick()){store.set('freePick',true);OWNED.clear();OWNED.add(SPEC.id);flashToast('🎁 はじめの1台は無料です。'+SPEC.name+'があなたの車になりました',2800);return}const p=carPrice(SPEC.id);if(INV.money<p){e.stopImmediatePropagation();flashToast('お金が足りません（'+yen(p)+'）',2000);return}
+$('go').addEventListener('click',e=>{if($('gar').hidden||OWNED.has(SPEC.id))return;if(freeFor(SPEC.id)){store.set('freePick',true);OWNED.clear();OWNED.add(SPEC.id);flashToast('🎁 はじめの1台は無料です。'+SPEC.name+'があなたの車になりました',2800);return}const p=carPrice(SPEC.id);if(INV.money<p){e.stopImmediatePropagation();flashToast('お金が足りません（'+yen(p)+'）',2000);return}
   INV.money-=p;saveInv();moneyHud();OWNED.add(SPEC.id);try{addLedger&&addLedger(-p,SPEC.name+'を購入')}catch(_){}flashToast('🚗 '+SPEC.name+'を買いました（'+yen(p)+'）。駐車場にも置いておけます',2800)},true);
 $('garX').addEventListener('click',()=>{if(!OWNED.has(SPEC.id)&&shopPrev>=0)useCar(shopPrev)},true);
 document.querySelector('#gar .ghead h2').textContent='車ショップ';
@@ -7595,15 +7598,15 @@ body.lobbyOn #carLoad{display:none!important}.lbHome.mine button{background:#1f9
   const setTab=t=>{tab=t;for(const b of tb.querySelectorAll('[data-t]'))b.classList.toggle('on',b.dataset.t===t);L.querySelector('.lbBody').hidden=t!=='play';P.hidden=t==='play';L.classList.toggle('lbShopOn',t!=='play');money();if(t==='car')drawCars();if(t==='home')drawHomes()};
   tb.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){audio();setTab(b.dataset.t)}});
   const fp=()=>{try{return freePick()}catch(_){return false}};
-  function drawCars(){const list=CARS.map((S,i)=>[S,i]).filter(([S])=>!S.hidden);
-    P.innerHTML=`<h4>車を買う</h4><p class="lbNote">${fp()?'🎁 はじめの1台は無料です。好きな車を選んでください。':'買った車は、いつでもここやガレージで乗りかえられます。'}</p><div class="lbMsg"></div><div class="lbGrid"></div>`;const G=P.querySelector('.lbGrid');
+  function drawCars(){const list=CARS.map((S,i)=>[S,i]).filter(([S])=>!S.hidden).sort((a,b)=>carPrice(a[0].id)-carPrice(b[0].id));
+    P.innerHTML=`<h4>車を買う</h4><p class="lbNote">${fp()?'🎁 はじめの1台は無料です。安い3台（'+starter3().map(id=>CARS.find(c=>c.id===id).name).join('・')+'）の中から選んでください。':'買った車は、いつでもここやガレージで乗りかえられます。'}</p><div class="lbMsg"></div><div class="lbGrid"></div>`;const G=P.querySelector('.lbGrid');
     for(const[S,i]of list){const own=OWNED.has(S.id),pr=carPrice(S.id),sp=(typeof SPECS!=='undefined'&&SPECS[S.id])||{};const d=document.createElement('div');d.className='lbCar'+(own?' own':'')+(own&&i===ci?' now':'');
       d.innerHTML=`<img src="models/thumb/${S.id}.jpg" alt="" loading="lazy"><b></b><small></small><div class="lbSp">${sp.ps?sp.ps+'馬力':''}${sp.top?'・最高 '+sp.top+'km/h':''}</div><button></button>`;
       d.querySelector('b').textContent=S.name;d.querySelector('small').textContent=S.kind||'';const im=d.querySelector('img');im.onerror=()=>{im.style.visibility='hidden'};
-      const b=d.querySelector('button');b.textContent=own?(i===ci?'いま乗っている車':'この車に乗る'):fp()?'🎁 無料でもらう':'買う　'+yen(pr);
+      const b=d.querySelector('button');const fr=fp()&&starter3().includes(S.id);b.textContent=own?(i===ci?'いま乗っている車':'この車に乗る'):fr?'🎁 無料でもらう':'買う　'+yen(pr);
       b.addEventListener('click',()=>{audio();
         if(own){if(i!==ci){useCar(i);try{saveGame()}catch(_){}drawCars();msg('🚗 '+S.name+'に乗りかえました')}return}
-        if(fp()){ask(b,'これにする？（無料）',()=>{store.set('freePick',true);OWNED.clear();OWNED.add(S.id);useCar(i);try{saveGame()}catch(_){}drawCars();msg('🎁 '+S.name+'があなたの車になりました')});return}
+        if(fr){ask(b,'これにする？（無料）',()=>{store.set('freePick',true);OWNED.clear();OWNED.add(S.id);useCar(i);try{saveGame()}catch(_){}drawCars();msg('🎁 '+S.name+'があなたの車になりました')});return}
         if(INV.money<pr){msg('お金が足りません（'+yen(pr)+' 必要・所持金 '+yen(INV.money)+'）',true);return}
         ask(b,'本当に買う？ '+yen(pr),()=>{INV.money-=pr;saveInv();moneyHud();OWNED.add(S.id);try{addLedger&&addLedger(-pr,S.name+'を購入')}catch(_){}useCar(i);try{saveGame()}catch(_){}money();drawCars();msg('🚗 '+S.name+'を買いました。乗りかえました')})});
       G.appendChild(d)}}
@@ -7647,7 +7650,7 @@ body.lobbyOn #carLoad{display:none!important}.lbHome.mine button{background:#1f9
    function hello(){const n=nm(),c=own(),h=HOMES.find(H=>H.k===MYHOME);
      say(`${n?n+'さん、':''}${seen?'おかえりなさいませ。':'ようこそ「ドライブ＆ビュー」へ！'}<br>受付のアイです。${c.length?'いまのお車は「'+SPEC.name+'」ですね。':''}${h?'':'まだお家がないようでしたら、ご案内しますよ。'}<br>なんでも聞いてくださいね。`);seen=true}
    function car(){let t;const c=canBuy(),f=fp();
-     if(f)t='はじめての1台は<b style="display:inline;color:#1f9e6a">無料</b>でお渡ししています！「車を買う」から好きな1台を選んでください。';
+     if(f)t='はじめての1台は<b style="display:inline;color:#1f9e6a">無料</b>でお渡ししています！お求めやすい3台（'+starter3().map(id=>CARS.find(c=>c.id===id).name).join('・')+'）からお選びください。';
      else if(c.length)t=`いまの所持金（${yen(INV.money)}）なら、「${c[0].name}」（${yen(carPrice(c[0].id))}）までお買いになれます。`;
      else{const k=cheapest();t=k?`いちばんお求めやすいのは「${k.name}」で ${yen(carPrice(k.id))} です。あと ${yen(Math.max(0,carPrice(k.id)-INV.money))} 貯めるとお買いになれます。`:'すべてのお車をお持ちです。すごいです！'}
      say(t+'<br>買ったお車は、ここやガレージでいつでも乗りかえられます。',[['車を見る',()=>{setTab('car');say('こちらが販売中のお車です。写真の下のボタンで買えます。気になる車があれば聞いてくださいね。')},1],back])}
@@ -7752,7 +7755,7 @@ function aiTalk(){const n=(()=>{try{return window.CR3D_USER||PNAME||''}catch(_){
   const menu=()=>talk('受付のアイ',(n?n+'さん、':'')+'ようこそ「ドライブ＆ビュー」のロビーへ。受付のアイです。\nご用件をお選びください。',[['車を買いたい',car,1],['家を買いたい',home],['お金をかせぐには',earn],['遊び方',how],['こまったとき',help],['また今度']]);
   const back=['ほかの質問',menu];
   function car(){const can=CARS.filter(S=>!S.hidden&&!OWNED.has(S.id)&&carPrice(S.id)<=INV.money).sort((a,b)=>carPrice(b.id)-carPrice(a.id)),lo=CARS.filter(S=>!S.hidden&&!OWNED.has(S.id)).sort((a,b)=>carPrice(a.id)-carPrice(b.id))[0];
-    const t=fp_?'はじめての1台は無料でお渡ししています！左のカーショップで、好きな1台をお選びください。':can.length?`いまの所持金（${yen(INV.money)}）なら「${can[0].name}」（${yen(carPrice(can[0].id))}）までお買いになれます。`:lo?`いちばんお求めやすいのは「${lo.name}」で ${yen(carPrice(lo.id))} です。あと ${yen(Math.max(0,carPrice(lo.id)-INV.money))} 貯めるとお買いになれます。`:'すべてのお車をお持ちです。すごいです！';
+    const t=fp_?'はじめての1台は無料でお渡ししています！お求めやすい3台（'+starter3().map(id=>CARS.find(c=>c.id===id).name).join('・')+'）からお選びください。左のカーショップで選べます。':can.length?`いまの所持金（${yen(INV.money)}）なら「${can[0].name}」（${yen(carPrice(can[0].id))}）までお買いになれます。`:lo?`いちばんお求めやすいのは「${lo.name}」で ${yen(carPrice(lo.id))} です。あと ${yen(Math.max(0,carPrice(lo.id)-INV.money))} 貯めるとお買いになれます。`:'すべてのお車をお持ちです。すごいです！';
     talk('受付のアイ',t+'\n左側のカーショップでは、写真を見ながら選べます。ステージの車もぜひ近くでご覧ください。',[['カーショップを開く',()=>hallPanel('car'),1],back])}
   function home(){try{civicInit();homesInit()}catch(_){}const m=HOMES.find(H=>H.k===MYHOME),v=HOMES.filter(H=>H.vacant),lo=v.slice().sort((a,b)=>a.price-b.price)[0];
     const t=m?`いまのお家は ${100+m.k*3}号室です。右の「お家さがし」で道の案内や、お引っ越しもできます。`:lo?`いま売りに出ているお部屋は ${v.length}件です。いちばんお手ごろなのは ${100+lo.k*3}号室で ${yen(lo.price)} です。`:'いまは売りに出ているお部屋がありません。';

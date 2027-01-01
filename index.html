@@ -3093,7 +3093,7 @@ function buildStation(){if(STN)return STN;const grp=new T3.Group();scene.add(grp
   box(PW*2+1.6,.25,70,0,4.1,35,M('#e9e6df',.6));for(let z=5;z<70;z+=10){box(.32,4,.32,0,2,z,M('#8e9196',.4,.6));obs.push(obCirc(X,Z+z,.3))}
   for(let z=3;z<70;z+=6)plane(.3,4,lightM,0,3.95,z).rotation.x=Math.PI/2;
   const benchM=M('#2f6fb3',.5);for(const z of[12,32,52])for(const s of[-1,1]){box(1.6,.08,.45,s*1.3,.45,z,benchM,Math.PI/2);box(1.6,.4,.06,s*1.55,.68,z,benchM,Math.PI/2);ob(s*1.3,z,.3,.85)}
-  const nameT=label(1024,256,'#ffffff','#1d2733','中央駅','ちゅうおう  CHUO',150);for(const z of[22,47]){box(3.2,.9,.08,0,2.95,z,M('#ffffff',.5));for(const s of[-1,1]){const p=plane(3.1,.82,new T3.MeshStandardMaterial({map:nameT,roughness:.5}),0,2.95,z+s*.05,s<0?Math.PI:0)}}
+  const nameT=TKHOME?label(1024,256,'#ffffff','#1d2733','渋谷','しぶや  SHIBUYA',150):label(1024,256,'#ffffff','#1d2733','中央駅','ちゅうおう  CHUO',150);for(const z of[22,47]){box(3.2,.9,.08,0,2.95,z,M('#ffffff',.5));for(const s of[-1,1]){const p=plane(3.1,.82,new T3.MeshStandardMaterial({map:nameT,roughness:.5}),0,2.95,z+s*.05,s<0?Math.PI:0)}}
   const trkT=n=>label(512,128,'#1f3b5a','#ffffff',n+'番線',n==='1'?'普通 港町方面':'快速 空港方面',58);
   for(const z of[8,40,62]){for(const[s,n]of[[1,'1'],[-1,'2']]){const p=plane(1.6,.4,new T3.MeshBasicMaterial({map:trkT(n)}),s*.9,3.55,z,s>0?Math.PI/2:-Math.PI/2)}}
   {box(.95,1.83,.72,2.6,.92,27,M('#e9ebee',.4,.2),Math.PI/2);plane(.8,1.2,new T3.MeshBasicMaterial({map:tex(128,192,(g,w,h)=>{g.fillStyle='#f4f8ff';g.fillRect(0,0,w,h);for(let r=0;r<4;r++)for(let c=0;c<5;c++){g.fillStyle=pick(['#c8102e','#1d6fb8','#f2c12e','#2a8a3c','#6b3a1f','#ff8a00']);g.fillRect(8+c*24,10+r*44,14,30)}g.fillStyle='#c8102e';g.fillRect(0,h-14,w,14)})}),2.11,1.15,27,-Math.PI/2);ob(2.6,27,.37,.48)}
@@ -3957,6 +3957,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2027-01-01a',d:'1月1日',t:['🚃 スタートが駅になりました。電車を降りてホームを歩き、改札を出たところから始まります（「スキップ」で飛ばせます）','🏛️ ロビーをなくしました。車はガレージ（宮下パーク）、家は街の家や不動産屋で買えます。スマホの「ロビー」アプリもなくしました','🏷️ 頭の上の名前を大きく・くっきりさせ、遠くでも同じ大きさで読めるようにしました']},
  {v:'2026-12-29a',d:'12月29日',t:['🎨 キャラメイクが新しくなりました：土台14体（男6・女8）、髪・目・肌・服（上・下・靴）の色、身長・体の幅・肩幅・頭の大きさ、アクセサリー18種、ワンタップのコーデ12種、ランダムと最初に戻す','💾 見た目はアカウントに保存され、次に開いても同じ姿。前の見た目は近い土台に引きつがれます','👥 ほかのプレイヤーにも同じ見た目（色・体格・アクセサリー）で見えます','✂️ 髪と服の色の境目のズレ（首や肩に髪の色がのる等）を直しました','土台モデル・アクセサリー：Mint（CC0）']},
  {v:'2026-12-28c',d:'12月28日（3）',t:['🚗 新しい車が5台ふえました：「ヴォルテクス V10」「グランツ GT クーペ」「ヴァルカ スーパーSUV」「ツムジ RZ」「ハヤテ GTX」（エンブレムと文字は外してあります）','🎁 はじめの無料の3台は、カゼノ クーペ GT・ツムジ RZ・ブルバード V8 になりました','3Dモデル作者：「Audi R8 V10 (Type 42)」「BMW M8 E31」「Lamborghini Urus SE」Mona x Supercars／「Mazda RX-7」「Nissan Skyline GT-R R34」SidewalkNZ（すべてSketchfab、CC BY 4.0）']},
  {v:'2026-12-28b',d:'12月28日（2）',t:['💥 ぶつかると車が壊れるようになりました。ボディがへこみ、窓が割れ、破片が飛び散ります','🎬 大きな事故の瞬間は、少しだけスローモーションになります','💨 壊れるほどボンネットから煙。大破すると火が出ます（ガレージの「修理する」で元どおり）','👥 フレンドがオンラインになると「◯◯ が参加しました」と出ます']},
@@ -7798,11 +7799,11 @@ function hallAct(){if(AREA!=='hall'||mode!=='walk')return null;const P=ME.p,d=(o
   const lo=window.lobbyOpen;window.lobbyOpen=function(){lo.apply(this,arguments);const b=$('lbBack');if(b){b.textContent=AREA==='hall'?'ロビーにもどる ›':'街に戻る ›';if(AREA==='hall')b.hidden=false}}}}
 // the phone's 「ロビー」 app walks you into the hall
 PHA.lobby=()=>{PH.app=null;phToggle(false);setTimeout(()=>enterHall(false),80)};
-// first arrival: straight into the game, standing in the hall (no waiting screen)
+// every start: straight into the game, stepping off a train at the station (no waiting screen)
 LOBBY.played=true;
 {const t=setInterval(()=>{if(!document.getElementById('boot')&&!CCR.on&&!document.getElementById('login')&&$('cc').hidden){if(!window.__GO){const b=$('driveB');if(b)b.click();return}
-    if(TKHOME&&(TKBUSY||AREA!=='tokyo'||!TK))return;if(!TKHOME&&AREA!=='city')return;
-    clearInterval(t);setTimeout(()=>{try{if(!LOBBY.on&&!STU.on&&(AREA==='city'||AREA==='tokyo')&&!RACE)enterHall(true)}catch(e){console.warn('hall',e)}},600)}},400)}
+    if(AREA!=='city'&&AREA!=='tokyo')return;
+    clearInterval(t);setTimeout(()=>{try{if(!LOBBY.on&&!STU.on&&(AREA==='city'||AREA==='tokyo')&&!RACE)stIntro()}catch(e){console.warn('intro',e)}},300)}},300)}
 // ================= crashes look the part: dents on every car (also the detailed models), bits flying off, a moment of slow motion on big hits, smoke and fire as the car gets wrecked =================
 {const pm0=paintMeshes;paintMeshes=function(){let L=[];if(!CAR||!CAR.body)return L;const wh=new Set();for(const w of CAR.wheels||[])(w.piv||w.spin||w).traverse&&(w.piv||w.spin||w).traverse(o=>wh.add(o));
     CAR.body.traverse(o=>{if(!o.isMesh||wh.has(o)||!o.geometry.attributes.normal||!o.visible)return;const ms=Array.isArray(o.material)?o.material:[o.material];if(ms.includes(CAR.paint))L.push(o)});
@@ -7957,6 +7958,71 @@ window.__CCFREE=true;// every base and every colour can be chosen in the makeup 
   // the screen works on its own copy of the look
   {const co=ccOpen;ccOpen=function(){co.apply(this,arguments);CCR.L=normLook(JSON.parse(JSON.stringify(LOOK)));tab='base';msg('');draw();ccModel()}}
   window.cmDraw=draw}
+
+// ================= the start: you step off a train at the station, walk along the platform and out through the gates; outside, the game begins =================
+const INTRO={on:false,i:0,wait:0,path:null};
+{const st=document.createElement('style');st.textContent=`
+#introX{position:fixed;inset:0;z-index:60;pointer-events:auto;touch-action:none}
+#introX:before,#introX:after{content:'';position:absolute;left:0;right:0;height:9vh;background:#000;transition:transform .6s}
+#introX:before{top:0}#introX:after{bottom:0}
+#introX .inCap{position:absolute;left:50%;bottom:calc(9vh + 14px);transform:translateX(-50%);padding:8px 16px;border-radius:18px;background:rgba(10,12,16,.6);color:#fff;font:700 14px var(--ui);white-space:nowrap}
+body.introOn #carLoad,body.introOn #mm,body.introOn #act,body.introOn #entB{display:none!important}
+#introX .inSkip{position:absolute;right:calc(var(--sr) + 14px);bottom:calc(9vh + 12px);height:36px;padding:0 16px;border-radius:18px;border:1px solid rgba(255,255,255,.4);background:rgba(10,12,16,.55);color:#fff;font:700 13px var(--ui);cursor:pointer}`;document.head.appendChild(st);
+  const d=document.createElement('div');d.id='introX';d.hidden=true;d.innerHTML='<div class="inCap" id="inCap"></div><button class="inSkip" id="inSkip">スキップ ›</button>';document.body.appendChild(d);
+  d.addEventListener('pointerdown',e=>{if(!e.target.closest('#inSkip'))e.preventDefault()});
+  $('inSkip').addEventListener('click',e=>{e.stopPropagation();audio();introEnd()})}
+addEventListener('keydown',e=>{if(!INTRO.on)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;if(e.code==='Enter'||e.code==='Escape'){introEnd()}e.preventDefault();e.stopImmediatePropagation()},true);
+function stIntro(){if(INTRO.on)return;if(mode==='drive'){try{exitCar()}catch(_){}}if(PH.on)phToggle(false);
+  // Shibuya loads in the background while you walk
+  if(TKHOME&&!TKC_.shibuya&&!TKBUSY){TKBUSY=true;tkLoad(TKMAPS[0]).then(D=>{TK=D;try{tkFacilities()}catch(_){}}).catch(e=>console.warn('tk',e)).finally(()=>{TKBUSY=false})}
+  fadeDo(()=>{buildStation();stPeople();
+    setArea('station');const X=STP.x,Z=STP.z,T=STN.trains[0];
+    T.st='stop';T.t=15;T.z=4;T.v=0;T.g.visible=true;T.doors.forEach(o=>o.m.visible=o.s===T.side);T.g.position.set(X+T.tx,0,Z+T.z);
+    // out of the train door, along the platform, through a gate, to the exit
+    INTRO.path=[[3.2,15.6],[3.2,6.5],[2.2,3],[.85,-.8],[.85,-5.2],[0,-10.2]].map(([x,z])=>[X+x,Z+z]);INTRO.i=0;INTRO.wait=1.1;
+    ME.p.set(X+5.3,0,Z+16.03);ME.h=-Math.PI/2;ME.v=0;ME.y=ME.yb=0;ME.emo=null;ME.crouch=false;camH=ME.h-.9;snapCam(ME.p,camH);drawBoard();
+    INTRO.on=true;INTRO.lt=0;$('introX').hidden=false;document.body.classList.add('introOn');$('inCap').textContent=TKHOME?'🚃 渋谷駅に着きました':'🚃 中央駅に着きました'})}
+function introEnd(){if(!INTRO.on)return;
+  // still loading the town: wait at the exit
+  if(TKHOME&&!TKC_.shibuya&&(TKBUSY||INTRO.w0==null)){if(INTRO.w0==null){INTRO.w0=1;if(!TKBUSY){TKBUSY=true;tkLoad(TKMAPS[0]).then(D=>{TK=D}).catch(_=>{}).finally(()=>{TKBUSY=false})}}
+    INTRO.hold=true;$('inCap').textContent='⏳ 渋谷の街を読み込み中…';$('inSkip').hidden=true;clearTimeout(INTRO.tw);INTRO.tw=setTimeout(()=>{INTRO.on=true;introEnd()},500);return}
+  INTRO.on=false;INTRO.hold=false;INTRO.w0=null;$('introX').hidden=true;document.body.classList.remove('introOn');$('inSkip').hidden=false;ME.v=0;
+  // where you come out: the station entrance in Shibuya (or the old town's station doors)
+  if(TKHOME&&TKC_.shibuya){TK=TKC_.shibuya;try{const F=tkFacilities(),f=F&&F.list.find(q=>q.k==='stn');if(f)tkLeaveFrom(f.x,f.z,F.spawn?Math.atan2(F.spawn.x-f.x,F.spawn.z-f.z):Math.PI)}catch(_){}}// come out facing the scramble crossing
+  leaveStation();setTimeout(()=>{
+    // face the way out: in Shibuya towards the scramble crossing
+    try{const F=AREA==='tokyo'&&tkFacilities();if(F&&F.spawn&&mode==='walk'){const bh=Math.atan2(F.spawn.x-ME.p.x,F.spawn.z-ME.p.z);ME.h=bh;camH=bh;snapCam(ME.p,bh)}}catch(_){}
+    flashToast('🚶 スタート！',2200);
+    try{if(freePick()&&!OWNED.size)setTimeout(()=>flashToast('🎁 ガレージ（宮下パーク）で、はじめの1台を無料で選べます',3600),2400)}catch(_){}},700)}
+{const ws=walkStep;walkStep=function(dt,live){if(!INTRO.on||AREA!=='station')return ws.apply(this,arguments);
+  {const n=performance.now();dt=Math.min(.25,Math.max(dt,(n-(INTRO.lt||n))/1000));INTRO.lt=n}// slow phones still walk at the right pace
+  if(INTRO.hold){ME.v=0;return}if(INTRO.wait>0){INTRO.wait-=dt;ME.v=0;return}
+  let P=INTRO.path[INTRO.i],dx=P[0]-ME.p.x,dz=P[1]-ME.p.z,d=Math.hypot(dx,dz);
+  if(d<.4){INTRO.i++;if(INTRO.i>=INTRO.path.length){introEnd();return}P=INTRO.path[INTRO.i];dx=P[0]-ME.p.x;dz=P[1]-ME.p.z;d=Math.hypot(dx,dz)}
+  if(INTRO.i===1)$('inCap').textContent='ホームから改札へ';if(INTRO.i===4)$('inCap').textContent='改札を出ます';
+  let a=Math.atan2(dx,dz)-ME.h;a=Math.atan2(Math.sin(a),Math.cos(a));ME.h+=clamp(a,-dt*3,dt*3);
+  ME.v+=clamp(1.35*Math.max(.35,Math.cos(a))-ME.v,-5*dt,2.5*dt);ME.p.x+=Math.sin(ME.h)*ME.v*dt;ME.p.z+=Math.cos(ME.h)*ME.v*dt;ME.y=ME.yb=0}}
+// while the start plays, nothing else may move you out of the station
+{const sa=setArea;setArea=function(a){if(INTRO.on&&a!=='station')return;return sa.apply(this,arguments)}}
+{const tp=tkPlace;tkPlace=function(){if(INTRO.on)return;return tp.apply(this,arguments)}}
+{const tr=tkResume;tkResume=async function(){if(INTRO.on||AREA==='station'){if(!TKC_.shibuya&&!TKBUSY){TKBUSY=true;try{TK=await tkLoad(TKMAPS[0])}catch(_){}TKBUSY=false}return}return tr.apply(this,arguments)}}
+{const as=actStep;actStep=function(){if(INTRO.on){$('act').hidden=true;$('entB').hidden=true;return}return as.apply(this,arguments)}}
+// the lobby is gone: no 「ロビー」 app on the phone
+try{for(const L of[typeof HOMEAPPS!=='undefined'?HOMEAPPS:null,typeof APPS!=='undefined'?APPS:null])if(L){const i=L.findIndex(a=>a&&a[0]==='lobby');if(i>=0)L.splice(i,1)}appsSync()}catch(_){}
+delete PHA.lobby;
+
+// ================= names over heads: bigger, sharper and always the same size on screen =================
+nameCanvas=function(t){const c=document.createElement('canvas'),g=c.getContext('2d'),F='800 64px "Noto Sans JP","M PLUS 1p",sans-serif';g.font=F;const w=Math.ceil(g.measureText(t).width)+70;c.width=w;c.height=96;g.font=F;
+  g.fillStyle='rgba(8,10,14,.78)';g.beginPath();if(g.roundRect)g.roundRect(2,6,w-4,84,42);else g.rect(2,6,w-4,84);g.fill();g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=3;g.stroke();
+  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=8;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(t,w/2,50);g.fillStyle='#ffffff';g.fillText(t,w/2,50);return c};
+const NTAGS=new Set();
+{const mk=makeNameTag;makeNameTag=function(t){const s=mk(t);s.userData.asp=s.material.map.image.width/s.material.map.image.height;s.material.map.anisotropy=8;s.material.map.encoding=T3.sRGBEncoding;NTAGS.add(s);return s}
+ retag=function(s,t){const c=nameCanvas(t);s.material.map.dispose();const T=new T3.CanvasTexture(c);T.anisotropy=8;T.encoding=T3.sRGBEncoding;s.material.map=T;s.material.needsUpdate=true;s.userData.asp=c.width/c.height;NTAGS.add(s)}}
+retag(NTAG,PNAME);
+function tagSize(){const H=innerHeight,px=clamp(H*.068,25,42),k=2*Math.tan(cam.fov*Math.PI/360)/H;
+  for(const s of NTAGS){if(!s.visible||!s.parent)continue;const d=cam.position.distanceTo(s.position);if(d>140){s.visible=false;continue}const hh=clamp(px*d*k,.2,1.6);s.scale.set(hh*(s.userData.asp||4),hh,1)}}
+{const ns=nameStep;nameStep=function(){ns.apply(this,arguments);try{if(NTAG.visible&&mode==='walk'&&!ME.veh&&!ME.down){const hs=(LOOK.cm&&LOOK.cm.heightScale)||1;NTAG.position.y=ME.y+(heroSex(LOOK.model)==='female'?1.72:1.82)*hs+.22}tagSize()}catch(_){}}}
+{const rt=remoteTag;remoteTag=function(id,name,x,y,z){rt.apply(this,arguments);const T=RTAGS.get(id);if(T)T.s.visible=NAMEON&&(AREA==='city'||AREA==='tokyo')}}
 // map pins
 const TKPINC={civ:'#e03131',stn:'#1d6fd1',gar:'#ff8a00',circ:'#19d27a',heli:'#e8a317',shop:'#d9488b'};
 {const ms=mapStep;mapStep=function(){ms.apply(this,arguments);if(AREA!=='tokyo'||!TK||!MAPON||!TKFAC)return;const P_=mode==='walk'?ME.p:pos,g=mmx,R_=120,k=.62,C=TK.map;

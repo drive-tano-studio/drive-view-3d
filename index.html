@@ -2592,11 +2592,36 @@ let LOOK=store.get('look1',null);const LOOK_NEW=!LOOK,LOOK_OLDM=LOOK&&(!LOOK.cm|
 const heroCache={};
 function heroGLTF(id){if(heroCache[id])return heroCache[id];return heroCache[id]=new Promise((ok,ng)=>{if(!T3.GLTFLoader){ng('no loader');return}const L=new T3.GLTFLoader();L.__now=true;L.load('models/heroes2/'+id+'.json',ok,undefined,ng)})
   // the per-texel tint mask (R hair, G top, B pants, A skin) made from the pack's tint_* regions
+  .then(gl=>{try{heroSoftW(gl)}catch(e){console.warn('soft',e)}return gl})
   .then(gl=>{const ex=(gl.parser&&gl.parser.json.asset&&gl.parser.json.asset.extras)||{};gl.userData.lum=ex.tintLum||{hair:.1,shirt:.1,pants:.1};
     if(ex.tintMask==null)return gl;const lt=i=>gl.parser.getDependency('texture',i).then(t=>{t.encoding=T3.LinearEncoding;t.flipY=false;return t});
     // hair/top/pants in an opaque RGB mask and skin in its own picture: some phones throw away colour where a PNG is transparent
     return Promise.all([lt(ex.tintMask),ex.tintSkin!=null?lt(ex.tintSkin):null]).then(([t,k])=>{gl.userData.mask=t;gl.userData.skinM=k;return gl})})
   .catch(e=>{delete heroCache[id];throw e})}
+// soft edges between hair, skin and clothes: every vertex knows how much of each part meets there, and the shader blends them,
+// so the line between a sleeve and the arm runs smoothly across triangles instead of zig-zagging along them (it looked torn when moving)
+const TW_ORDER=['tint_hair','tint_skin','tint_shirt','tint_pants','tint_shoes'];
+function heroSoftW(gl){const by=new Map();gl.scene.traverse(o=>{if(!o.isMesh||!o.material||!/^tint_/.test(o.material.name))return;const P=o.geometry.attributes.position;(by.get(P)||by.set(P,[]).get(P)).push(o)});
+  for(const[P,ms]of by){if(ms.length<2)continue;const n=P.count,W=new Float32Array(n*5);
+    for(const o of ms){const k=TW_ORDER.indexOf(o.material.name),I=o.geometry.index;if(k<0||!I)continue;const a=I.array;for(let t=0;t<a.length;t++)W[a[t]*5+k]+=1}
+    // copies of one point (the parts were separate before) share their weights
+    const G=new Map(),gid=new Int32Array(n),q=v=>Math.round(P.getX(v)*2e4)+','+Math.round(P.getY(v)*2e4)+','+Math.round(P.getZ(v)*2e4);
+    for(let v=0;v<n;v++){const h=q(v);let g=G.get(h);if(g==null){g=G.size;G.set(h,g)}gid[v]=g}
+    const S=new Float32Array(G.size*5);for(let v=0;v<n;v++)for(let k=0;k<5;k++)S[gid[v]*5+k]+=W[v*5+k];
+    const A=new Float32Array(n*4);for(let v=0;v<n;v++){const g=gid[v];let s=0;for(let k=0;k<5;k++)s+=S[g*5+k];s=s||1;for(let k=0;k<4;k++)A[v*4+k]=S[g*5+k]/s}
+    const at=new T3.BufferAttribute(A,4);for(const o of ms)o.geometry.setAttribute('tw',at);
+    // copies of one point must bend the same way, or the surface opens into cracks when an arm or leg moves
+    const si=ms[0].geometry.attributes.skinIndex,sw=ms[0].geometry.attributes.skinWeight;if(si&&sw){const rep=new Int32Array(G.size).fill(-1);
+      for(let v=0;v<n;v++){const g=gid[v];if(rep[g]<0){rep[g]=v;continue}const r=rep[g];si.setXYZW(v,si.getX(r),si.getY(r),si.getZ(r),si.getW(r));sw.setXYZW(v,sw.getX(r),sw.getY(r),sw.getZ(r),sw.getW(r))}
+      si.needsUpdate=sw.needsUpdate=true}}}
+function heroSoftCompile(sh){sh.uniforms.tC=this.userData.soft;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 tw;varying vec4 vTw;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTw=tw;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 tC[5];varying vec4 vTw;')
+   .replace('#include <map_fragment>',`#include <map_fragment>
+{vec4 q_=clamp(vTw,0.,1.);float w4=clamp(1.-q_.x-q_.y-q_.z-q_.w,0.,1.);
+ q_*=q_;q_*=q_;q_*=q_;w4*=w4;w4*=w4;w4*=w4;float w0=q_.x,w1=q_.y,w2=q_.z,w3=q_.w,s_=w0+w1+w2+w3+w4;
+ if(s_<1e-5){w2=1.;s_=1.;}
+ diffuseColor.rgb*=(tC[0]*w0+tC[1]*w1+tC[2]*w2+tC[3]*w3+tC[4]*w4)/s_;}`)}
 function heroTintCompile(sh){const u=this.userData.tu;Object.assign(sh.uniforms,u);
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uMask,uSkinM;uniform float uSk2;uniform vec3 uHair,uTop,uPants,uSkin,uMix,uLum;')
    .replace('#include <map_fragment>','#include <map_fragment>\n{vec4 k_=texture2D(uMask,vUv);k_.a=mix(k_.a,texture2D(uSkinM,vUv).r,uSk2);float l_=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));vec3 q_=clamp(vec3(l_)/uLum,0.,2.2),c_=diffuseColor.rgb;\nc_=mix(c_,uHair*q_.x,k_.r*uMix.x);c_=mix(c_,uTop*q_.y,k_.g*uMix.y);c_=mix(c_,uPants*q_.z,k_.b*uMix.z);c_*=mix(vec3(1.),uSkin,k_.a);diffuseColor.rgb=c_;}')}
@@ -2605,9 +2630,10 @@ function heroInstance(gl,id){const m=cloneSkinned(gl.scene),U=gl.userData,lum=U.
   const tu={uMask:{value:U.mask||null},uSkinM:{value:U.skinM||U.mask||null},uSk2:{value:U.skinM?1:0},uHair:{value:new T3.Color(1,1,1)},uTop:{value:new T3.Color(1,1,1)},uPants:{value:new T3.Color(1,1,1)},uSkin:{value:new T3.Color(1,1,1)},
     uMix:{value:new T3.Vector3()},uLum:{value:new T3.Vector3(lum.hair||.1,lum.shirt||.1,lum.pants||.1)}};m.userData.tu=tu;
   m.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
-    o.material=o.material.clone();const mt=o.material;mt.roughness=.85;mt.metalness=0;if(/^tint_/.test(mt.name)){const T=m.userData.tm||(m.userData.tm={});(T[mt.name]=T[mt.name]||[]).push(mt);mt.userData.c0=mt.color.clone();return}mt.color.setRGB(1,1,1);
+    o.material=o.material.clone();const mt=o.material;mt.roughness=.85;mt.metalness=0;if(/^tint_/.test(mt.name)){const T=m.userData.tm||(m.userData.tm={});(T[mt.name]=T[mt.name]||[]).push(mt);mt.userData.c0=mt.color.clone();
+      if(o.geometry.attributes.tw){const tc=m.userData.tc||(m.userData.tc={value:TW_ORDER.map(()=>new T3.Color(1,1,1))});const i=TW_ORDER.indexOf(mt.name);if(i>=0)tc.value[i].copy(mt.color);mt.userData.soft=tc;mt.color.setRGB(1,1,1);mt.onBeforeCompile=heroSoftCompile;mt.customProgramCacheKey=()=>'heroSoft'}return}mt.color.setRGB(1,1,1);
     if(U.mask&&mt.map){mt.userData={tu};mt.onBeforeCompile=heroTintCompile;mt.customProgramCacheKey=()=>'heroMask'}});return m}
-function tintHero(m,L){if(m.userData.tm){const C=(L&&L.cm)||{},T=m.userData.tm,set=(k,hx)=>{for(const mt of T[k]||[]){if(hx)mt.color.setStyle(hx).convertSRGBToLinear();else mt.color.copy(mt.userData.c0)}};
+function tintHero(m,L){if(m.userData.tm){const C=(L&&L.cm)||{},T=m.userData.tm,set=(k,hx)=>{for(const mt of T[k]||[]){const S=mt.userData.soft,tgt=S?S.value[TW_ORDER.indexOf(k)]:mt.color;if(hx)tgt.setStyle(hx).convertSRGBToLinear();else tgt.copy(mt.userData.c0)}};
   set('tint_hair',C.hairColor);set('tint_skin',C.skinColor);set('tint_shirt',C.shirtColor);set('tint_pants',C.pantsColor);set('tint_shoes',C.shoesColor);m.userData.cmB=C;try{cmAcc(m,L)}catch(e){console.warn('acc',e)}return}
   const u=m.userData.tu;if(!u)return;const set=(c,k,ax)=>{u.uMix.value[ax]=c?1:0;if(c)u[k].value.setStyle(c).convertSRGBToLinear()};
   set(L.hair,'uHair','x');set(L.top,'uTop','y');set(L.pants,'uPants','z');u.uSkin.value.setRGB(...SKINS[L.skin][1].map(v=>v**2.2))}
@@ -3957,6 +3983,7 @@ PHA.ach=()=>{const g=goalNext();card(`<h4>目標　達成率 ${goalRate()}%</h4>
 
 // ---- what's new: shown once after an update (newest first; add an entry at the top with each update) ----
 const UPDATES=[
+ {v:'2027-01-02a',d:'1月2日',t:['👕 歩いたり走ったりすると服が破れたように見えるのを直しました（服のつなぎ目が開く・袖や裾がギザギザ・ズボンに白い点）']},
  {v:'2027-01-01a',d:'1月1日',t:['🚃 スタートが駅になりました。電車を降りてホームを歩き、改札を出たところから始まります（「スキップ」で飛ばせます）','🏛️ ロビーをなくしました。車はガレージ（宮下パーク）、家は街の家や不動産屋で買えます。スマホの「ロビー」アプリもなくしました','🏷️ 頭の上の名前を大きく・くっきりさせ、遠くでも同じ大きさで読めるようにしました']},
  {v:'2026-12-29a',d:'12月29日',t:['🎨 キャラメイクが新しくなりました：土台14体（男6・女8）、髪・目・肌・服（上・下・靴）の色、身長・体の幅・肩幅・頭の大きさ、アクセサリー18種、ワンタップのコーデ12種、ランダムと最初に戻す','💾 見た目はアカウントに保存され、次に開いても同じ姿。前の見た目は近い土台に引きつがれます','👥 ほかのプレイヤーにも同じ見た目（色・体格・アクセサリー）で見えます','✂️ 髪と服の色の境目のズレ（首や肩に髪の色がのる等）を直しました','土台モデル・アクセサリー：Mint（CC0）']},
  {v:'2026-12-28c',d:'12月28日（3）',t:['🚗 新しい車が5台ふえました：「ヴォルテクス V10」「グランツ GT クーペ」「ヴァルカ スーパーSUV」「ツムジ RZ」「ハヤテ GTX」（エンブレムと文字は外してあります）','🎁 はじめの無料の3台は、カゼノ クーペ GT・ツムジ RZ・ブルバード V8 になりました','3Dモデル作者：「Audi R8 V10 (Type 42)」「BMW M8 E31」「Lamborghini Urus SE」Mona x Supercars／「Mazda RX-7」「Nissan Skyline GT-R R34」SidewalkNZ（すべてSketchfab、CC BY 4.0）']},
@@ -7873,8 +7900,12 @@ function cmAcc(m,L){const C=(L&&L.cm)||{},want=new Map();for(const a of C.access
 // (the last factors are taken off before each update, so a bone the clip doesn't touch this frame never grows twice)
 {const up=T3.AnimationMixer.prototype.update;T3.AnimationMixer.prototype.update=function(dt){const m=this._root;if(m&&m.userData&&m.userData.cmA)try{cmBones(m,true)}catch(_){}const r=up.call(this,dt);if(m&&m.userData&&m.userData.cmB)try{cmBones(m,false)}catch(_){}return r}}
 function cmBones(m,undo){const B=m.userData.cmBn||(m.userData.cmBn={head:m.getObjectByName('head'),uaL:m.getObjectByName('upper_armL'),uaR:m.getObjectByName('upper_armR')});
-  if(undo){const a=m.userData.cmA;m.userData.cmA=null;if(B.head&&a[0]!==1)B.head.scale.divideScalar(a[0]);if(a[1]!==1){if(B.uaL)B.uaL.position.x/=a[1];if(B.uaR)B.uaR.position.x/=a[1]}return}
-  const C=m.userData.cmB,hs=C.headScale||1,ss=C.shoulderScale||1;if(B.head&&hs!==1)B.head.scale.multiplyScalar(hs);if(ss!==1){if(B.uaL)B.uaL.position.x*=ss;if(B.uaR)B.uaR.position.x*=ss}m.userData.cmA=[hs,ss]}
+  if(undo){const a=m.userData.cmA;m.userData.cmA=null;if(B.head&&a[0]!==1)B.head.scale.divideScalar(a[0]);if(a[1]!==1){if(B.uaL)B.uaL.position.x/=a[1];if(B.uaR)B.uaR.position.x/=a[1]}if(a[2]&&B.uaL&&B.uaR){B.uaL.quaternion.premultiply(cmQ(CM_AX,-a[2]));B.uaR.quaternion.premultiply(cmQ(CM_AX,a[2]))}return}
+  const C=m.userData.cmB,hs=C.headScale||1,ss=C.shoulderScale||1;if(B.head&&hs!==1)B.head.scale.multiplyScalar(hs);if(ss!==1){if(B.uaL)B.uaL.position.x*=ss;if(B.uaR)B.uaR.position.x*=ss}
+  // arms a little away from the body, so swinging hands don't sink into the hips
+  const ab=window.__AB!=null?window.__AB:CM_ARM;if(ab&&B.uaL&&B.uaR){B.uaL.quaternion.premultiply(cmQ(CM_AX,ab));B.uaR.quaternion.premultiply(cmQ(CM_AX,-ab))}
+  m.userData.cmA=[hs,ss,ab]}
+let CM_ARM=0;const CM_AX=new T3.Vector3(0,0,1),cmQq=new T3.Quaternion();function cmQ(ax,a){return cmQq.setFromAxisAngle(window.__AX||ax,a)}
 window.__CCFREE=true;// every base and every colour can be chosen in the makeup screen
 // ---- the makeup screen: tabs on the right (below on a phone held upright), the person on the left, drag to turn ----
 {const st=document.createElement('style');st.textContent=`
